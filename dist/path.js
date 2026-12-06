@@ -289,6 +289,77 @@
   root.querySelector('.cp-code-body').scrollTop=returnTo.scroll;
   returnTo.opener.focus({preventScroll:true});
  }
+ // Lesson figures (data.figures, checked by scripts/build-path.cjs) draw states or steps and what moves
+ // between them. A point scene draws its figure in full; each part with a source row is a nav link to the
+ // code scene that marks that row. A code scene draws the same figure small, with the parts it reads
+ // highlighted and no links.
+ let figJump=null;
+ const figSceneOf=(lesson,list,context)=>list.findIndex(s=>s.kind==='code'&&lesson.order.trails[s.trail].steps[s.step].context===context)+1;
+ // Columns are the framed nodes an edge touches (a group shares one column), in authored order. An edge
+ // between neighbouring columns sits in the gap between them; any other edge leaves from under its column.
+ function figLayout(f){
+  const nodes=f[f.kind],touched=new Set(f.edges.flatMap(e=>[e.from,e.to])),cols=[];
+  for(const n of nodes){
+   if(n.outside||!(touched.has(n.id)||n.group))continue;
+   const key=n.group||n.id;let c=cols.find(x=>x.key===key);
+   if(!c)cols.push(c={key,group:n.group||null,nodes:[]});
+   c.nodes.push(n);
+  }
+  const colOf=id=>cols.findIndex(c=>c.nodes.some(n=>n.id===id));
+  const gaps=cols.slice(1).map(()=>[]),exits=cols.map(()=>[]);
+  for(const e of f.edges){
+   const a=colOf(e.from),b=colOf(e.to);
+   if(a>=0&&b>=0&&Math.abs(a-b)===1)gaps[Math.min(a,b)].push({e,dir:b>a?'fwd':'back'});
+   else exits[Math.max(a,0)].push(e);
+  }
+  const node=id=>nodes.find(n=>n.id===id);
+  return {cols,gaps,exits,rest:nodes.filter(n=>!n.outside&&colOf(n.id)<0),node,name:id=>node(id).name};
+ }
+ function figLink(lesson,list,x,cls,body,mini){
+  if(mini||!x.at)return `<span class="${cls}">${body}</span>`;
+  return `<a class="${cls}" data-cp-kind="nav" data-cp-fig-line="${x.at.line}" href="${href(lesson.id,figSceneOf(lesson,list,x.at.context))}">${body}</a>`;
+ }
+ const figAt=x=>x.at?`<span class="cp-fig-at">${esc(data.contexts[x.at.context].source.path.split('/').pop())} L${x.at.line}</span>`:'';
+ function figNodeHtml(lesson,list,n,mini,focus){
+  const cls='cp-fig-node'+(n.outside?' cp-fig-out':'')+(focus?.includes(n.id)?' cp-fig-on':'');
+  return figLink(lesson,list,n,cls,mini?`<strong class="cp-fig-name">${esc(n.short||n.name)}</strong>`:`<strong class="cp-fig-name">${esc(n.name)}</strong> <span class="cp-fig-meaning">${esc(n.meaning)}</span> ${figAt(n)}`,mini);
+ }
+ function figEdgeHtml(lesson,list,L,e,dir,mini,on){
+  const cls='cp-fig-edge'+(e.kind==='notify'?' cp-fig-notify':'')+(on?' cp-fig-on':'');
+  return figLink(lesson,list,e,cls,`<span class="cp-fig-arrow" data-cp-dir="${dir}"></span><span class="cp-fig-label"><span class="cp-fig-sr">${esc(L.name(e.from))} から ${esc(L.name(e.to))} へ：</span>${mini?'':`<span class="cp-fig-when">${esc(e.when)}</span> ${figAt(e)}`}</span>`,mini);
+ }
+ // focus is null for the full figure, or the ids a code scene reads. Small, a gap shows one arrow per
+ // direction, highlighted when the scene reads any edge it stands for, and parts off the band show only
+ // when the scene reads them.
+ function figureHtml(lesson,list,f,focus){
+  const mini=!!focus,L=figLayout(f),on=x=>!!focus?.includes(x.id),nodeHtml=n=>figNodeHtml(lesson,list,n,mini,focus);
+  const col=c=>c.group?`<div class="cp-fig-group">${mini?'':`<span class="cp-fig-group-name">${esc(c.group)}</span>`}<div class="cp-fig-group-nodes">${c.nodes.map(nodeHtml).join('')}</div></div>`:nodeHtml(c.nodes[0]);
+  const gap=g=>`<div class="cp-fig-gap">${(mini?['fwd','back'].map(d=>g.filter(x=>x.dir===d)).filter(x=>x.length).map(x=>({...x[0],on:x.some(y=>on(y.e))})):g.map(x=>({...x,on:false}))).map(x=>figEdgeHtml(lesson,list,L,x.e,x.dir,mini,x.on)).join('')}</div>`;
+  const band=`<div class="cp-fig-band">${L.cols.map((c,i)=>(i?gap(L.gaps[i-1]):'')+`<div class="cp-fig-cell${c.group?' cp-fig-cell-group':''}">${col(c)}</div>`).join('')}</div>`;
+  const rest=L.rest.filter(n=>!mini||on(n)),exits=L.exits.map(es=>es.filter(e=>!mini||on(e)||on(L.node(e.to))));
+  const restHtml=rest.length?`<div class="cp-fig-rest">${rest.map(nodeHtml).join('')}</div>`:'';
+  const exitsHtml=exits.some(x=>x.length)?`<div class="cp-fig-exits">${L.cols.map((c,i)=>(i?'<div class="cp-fig-gap"></div>':'')+`<div class="cp-fig-cell">${exits[i].map(e=>`<div class="cp-fig-exit">${figEdgeHtml(lesson,list,L,e,'down',mini,on(e))}${nodeHtml(L.node(e.to))}</div>`).join('')}</div>`).join('')}</div>`:'';
+  const body=f.frame?`<div class="cp-fig-frame"><span class="cp-fig-frame-name">${esc(f.frame)}</span>${band}${restHtml}</div>${exitsHtml}`:band+restHtml+exitsHtml;
+  const read=mini?f.edges.filter(on):[];
+  return `<figure class="cp-fig cp-fig-${esc(f.kind)}${mini?' cp-fig-mini':''}"><figcaption class="${mini?'cp-fig-sr':'cp-fig-title'}">${mini?'図での位置：':''}${esc(f.title)}</figcaption>${body}`+
+   (mini?(read.length?`<ul class="cp-fig-read">${read.map(e=>`<li>${esc(L.name(e.from))} → ${esc(L.name(e.to))}：${esc(e.when)}</li>`).join('')}</ul>`:''):`<p class="cp-fig-caption">${esc(f.caption)}<span class="cp-fig-hint">枠や矢印を押すと、根拠の行を示す場面へ進みます。</span></p>`)+'</figure>';
+ }
+ // Adds the figure a scene names: in full beside a point's text, or small under a code scene's title. After a
+ // figure link, the code pane scrolls to the row the link named.
+ function drawFigures(lesson,list,n){
+  const s=list[n-1],jump=figJump;figJump=null;
+  if(s.kind==='point'){
+   const ref=lesson.paragraphs[s.index][2],f=ref&&data.figures?.[ref.replace(/^figure:/,'')];
+   if(!f)return;
+   const scene=root.querySelector('.cp-scene');scene.classList.add('cp-scene-fig');scene.insertAdjacentHTML('beforeend',figureHtml(lesson,list,f,null));
+  }
+  if(s.kind!=='code')return;
+  const m=lesson.order.trails[s.trail].steps[s.step].map,f=m&&data.figures?.[m.figure];
+  if(f)root.querySelector('.cp-explain h2')?.insertAdjacentHTML('afterend',figureHtml(lesson,list,f,m.focus));
+  const pane=root.querySelector('.cp-code-body'),row=jump?.hash===location.hash&&pane?.querySelector(`.cp-line[data-cp-line="${jump.line}"]`);
+  if(row){row.classList.add('cp-fig-target');pane.scrollTop=Math.max(0,row.offsetTop-pane.offsetTop-Math.round(pane.clientHeight/3));}
+ }
+ root.addEventListener('click',e=>{const a=e.target.closest('[data-cp-fig-line]');if(a)figJump={hash:a.getAttribute('href'),line:Number(a.dataset.cpFigLine)};});
 
  function render(){
   if(!data){root.innerHTML='<p>データを読み込めませんでした。</p>';return;}
@@ -307,6 +378,7 @@
    if(s.kind==='code'){const ctx=data.contexts[lesson.order.trails[s.trail].steps[s.step].context];current={path:ctx.source.path,start:ctx.source.start,end:ctx.source.end,heading:ctx.title};}
    const pane=root.querySelector('.cp-code-body'),first=pane?.querySelector('.cp-line.is-marked');
    if(pane&&first){const top=first.offsetTop-pane.offsetTop;if(top+first.offsetHeight>pane.clientHeight-24)pane.scrollTop=Math.max(0,top-24);}
+   drawFigures(lesson,list,n);
   }
   decorate();
   scrollTo(0,0);

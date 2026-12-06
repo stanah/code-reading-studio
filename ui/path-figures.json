@@ -5,7 +5,8 @@
   "subpool": {
    "kind": "states",
    "title": "TxPool の中の SubPool と、移る主な条件",
-   "caption": "枠の中の4つが SubPool で、取引はどれか1つに入ります。矢印は、ほかの旗がそろっている場合の主な移動です。",
+   "frame": "TxPool",
+   "caption": "矢印は、ほかの旗がそろっている場合の主な移動です。",
    "states": [
     {
      "id": "queued",
@@ -50,6 +51,7 @@
     {
      "id": "removed",
      "name": "プールから削除",
+     "short": "削除",
      "meaning": "どの SubPool からも消える",
      "outside": true
     }
@@ -70,7 +72,7 @@
      "id": "e-gap-block",
      "from": "queued",
      "to": "pending",
-     "when": "ブロックで口座の nonce が進み、次の取引になった",
+     "when": "ブロックの後、nonce の抜けがなくなった",
      "at": {
       "context": "txpool:update-txs",
       "line": 1688,
@@ -103,7 +105,7 @@
      "id": "e-fee-up",
      "from": "pending",
      "to": "basefee",
-     "when": "base fee が上がり、手数料の上限が届かなくなった",
+     "when": "base fee が上がり、手数料の上限を超えた",
      "at": {
       "context": "txpool:update-basefee",
       "line": 340,
@@ -114,7 +116,7 @@
      "id": "e-fee-down",
      "from": "basefee",
      "to": "pending",
-     "when": "base fee が下がり、手数料の上限が届いた",
+     "when": "base fee が下がり、手数料の上限以下になった",
      "at": {
       "context": "txpool:tx-fees",
       "line": 1798,
@@ -142,6 +144,7 @@
     {
      "id": "tree",
      "name": "engine tree",
+     "short": "tree",
      "meaning": "採用中の履歴を新しいブロックへ進める",
      "at": {
       "context": "area:journey-block-canonical-state",
@@ -152,6 +155,7 @@
     {
      "id": "maint",
      "name": "txpool maintenance task",
+     "short": "maintain",
      "meaning": "次のブロックの base fee、変わった口座、ブロックに入った取引を集める",
      "at": {
       "context": "txpool:maintain-commit",
@@ -162,6 +166,7 @@
     {
      "id": "pool",
      "name": "Pool → PoolInner",
+     "short": "Pool",
      "meaning": "TxPool を書き換える権利を取る",
      "at": {
       "context": "txpool:pool-forward",
@@ -172,6 +177,7 @@
     {
      "id": "prune",
      "name": "1. 取引を消す",
+     "short": "1 消す",
      "meaning": "ブロックに入った取引",
      "group": "TxPool::on_canonical_state_change",
      "at": {
@@ -183,6 +189,7 @@
     {
      "id": "accounts",
      "name": "2. 口座で付け直す",
+     "short": "2 口座",
      "meaning": "nonce と残高、新しい base fee で旗を付け直して移す",
      "group": "TxPool::on_canonical_state_change",
      "at": {
@@ -194,6 +201,7 @@
     {
      "id": "fees",
      "name": "3. base fee で移す",
+     "short": "3 base fee",
      "meaning": "前の base fee と比べて移す",
      "group": "TxPool::on_canonical_state_change",
      "at": {

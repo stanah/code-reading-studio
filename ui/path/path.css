@@ -145,6 +145,59 @@ h2{font-size:22px;line-height:1.45;margin:4px 0 12px}
  .cp-scene-code .cp-code{display:flex;flex-direction:column}
  .cp-scene-code .cp-code-body{flex:1}
 }
+/* Lesson figures (path.js figureHtml): a point scene draws one in full beside its text, a code scene draws it small. */
+.cp-scene-point .cp-scene.cp-scene-fig{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);grid-template-rows:auto auto 1fr;column-gap:32px;align-items:start}
+.cp-scene-fig>.cp-kicker,.cp-scene-fig>h2,.cp-scene-fig>.cp-point{grid-column:1}
+.cp-scene-fig>.cp-fig{grid-column:2;grid-row:1/span 3}
+.cp-fig{--cp-fig-ink:var(--cp-muted);margin:0;padding:12px 16px;border:1px solid var(--cp-line);border-radius:10px;background:var(--cp-surface)}
+.cp-fig-title{margin-bottom:12px;font-weight:700;font-size:15px;line-height:1.5}
+.cp-fig-frame{position:relative;padding:18px 10px 10px;border:2px solid var(--cp-accent);border-radius:12px}
+.cp-fig-frame-name{position:absolute;top:-11px;left:12px;padding:0 6px;background:var(--cp-surface);color:var(--cp-accent);font:700 13px/20px var(--cp-mono)}
+.cp-fig-band,.cp-fig-exits{display:flex;align-items:center}
+.cp-fig-exits{align-items:flex-start;padding:0 12px}
+.cp-fig-cell{flex:1 1 0;min-width:0}
+.cp-fig-gap{flex:2 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;padding:0 6px}
+.cp-fig-node{display:block;padding:6px 10px;border:1px solid var(--cp-line);border-radius:8px;background:var(--cp-bg);color:var(--cp-text);font-size:13px;line-height:1.45;text-decoration:none}
+.cp-fig-name{display:block;font:700 14px/1.4 var(--cp-mono);overflow-wrap:anywhere}
+.cp-fig-meaning{color:var(--cp-muted)}
+.cp-fig-at{color:var(--cp-accent);font:12px/1.45 var(--cp-mono);white-space:nowrap}
+.cp-fig-out{border-style:dashed;background:var(--cp-surface)}
+.cp-fig-group{position:relative;padding:16px 8px 8px;border:1px dashed var(--cp-muted);border-radius:10px}
+.cp-fig-group-name{position:absolute;top:-10px;left:8px;padding:0 4px;background:var(--cp-surface);color:var(--cp-muted);font:600 12px/18px var(--cp-mono)}
+.cp-fig-group-nodes{display:flex;gap:6px}
+.cp-fig-group-nodes>*{flex:1 1 0;min-width:0}
+.cp-fig-rest{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cp-fig-rest .cp-fig-name,.cp-fig-exit .cp-fig-name,.cp-fig-steps .cp-fig-name{display:inline;margin-right:6px}
+.cp-fig-exit{display:flex;flex-direction:column;align-items:flex-start;width:max-content;max-width:min(360px,70vw)}
+.cp-fig-edge{display:block;padding:2px 4px;border:1px solid transparent;border-radius:6px;color:var(--cp-text);font-size:13px;line-height:1.45;text-decoration:none}
+a.cp-fig-node:hover,a.cp-fig-edge:hover{border-color:var(--cp-accent)}
+.cp-fig-arrow{display:block;height:12px;margin:2px 0;background:var(--cp-fig-ink);clip-path:polygon(0 5px,calc(100% - 10px) 5px,calc(100% - 10px) 0,100% 6px,calc(100% - 10px) 12px,calc(100% - 10px) 7px,0 7px)}
+.cp-fig-arrow[data-cp-dir="back"]{clip-path:polygon(10px 0,10px 5px,100% 5px,100% 7px,10px 7px,10px 12px,0 6px)}
+.cp-fig-notify .cp-fig-arrow{background:linear-gradient(to left,var(--cp-fig-ink) 10px,transparent 10px),repeating-linear-gradient(90deg,var(--cp-fig-ink) 0 6px,transparent 6px 10px)}
+.cp-fig-exit .cp-fig-edge,.cp-fig-steps:not(.cp-fig-mini) .cp-fig-edge{display:flex;gap:8px;padding-left:10px}
+.cp-fig-exit .cp-fig-arrow,.cp-fig-steps:not(.cp-fig-mini) .cp-fig-arrow{flex:none;width:12px;height:auto;min-height:26px;margin:0;clip-path:polygon(5px 0,7px 0,7px calc(100% - 10px),12px calc(100% - 10px),6px 100%,0 calc(100% - 10px),5px calc(100% - 10px))}
+.cp-fig-steps:not(.cp-fig-mini) .cp-fig-notify .cp-fig-arrow{background:linear-gradient(to top,var(--cp-fig-ink) 10px,transparent 10px),repeating-linear-gradient(180deg,var(--cp-fig-ink) 0 6px,transparent 6px 10px)}
+.cp-fig-steps:not(.cp-fig-mini) .cp-fig-band{flex-direction:column;align-items:stretch}
+.cp-fig-steps:not(.cp-fig-mini) .cp-fig-gap{padding:4px 0}
+.cp-fig-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cp-fig-caption{margin:10px 0 0;color:var(--cp-muted);font-size:13px;line-height:1.6}
+.cp-fig-hint{margin-left:8px;color:var(--cp-accent);font-weight:600}
+.cp-fig-on{--cp-fig-ink:var(--cp-accent)}
+.cp-fig-node.cp-fig-on{border:2px solid var(--cp-accent);background:var(--cp-accent-soft)}
+.cp-fig-mini{margin:0 0 10px;padding:8px 10px;background:var(--cp-bg)}
+.cp-fig-mini .cp-fig-frame{margin-top:6px;padding:8px 6px 5px}
+.cp-fig-mini .cp-fig-frame-name{top:-9px;background:var(--cp-bg);font-size:11px;line-height:16px}
+.cp-fig-mini .cp-fig-node{padding:0 4px;background:var(--cp-surface);text-align:center}
+.cp-fig-mini .cp-fig-name{display:block;margin:0;font-size:12px;overflow-wrap:normal;white-space:nowrap}
+.cp-fig-mini .cp-fig-gap{flex:.45 1 0;gap:2px;padding:0 3px}
+.cp-fig-mini .cp-fig-cell-group{flex:1.4 1 0}
+.cp-fig-mini .cp-fig-group{padding:3px}
+.cp-fig-mini .cp-fig-group-nodes{flex-direction:column;gap:2px}
+.cp-fig-mini .cp-fig-edge{padding:0}
+.cp-fig-mini .cp-fig-exit .cp-fig-arrow{min-height:14px}
+.cp-fig-read{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.5}
+.cp-fig-read li{margin-top:2px;padding-left:8px;border-left:3px solid var(--cp-accent)}
+.cp-line.cp-fig-target{box-shadow:inset 4px 0 0 var(--cp-note-head)}
 
 @media (max-width:899px){
  .cp-split{grid-template-columns:minmax(0,1fr)}
@@ -155,4 +208,12 @@ h2{font-size:22px;line-height:1.45;margin:4px 0 12px}
  .cp-tag-slot{min-width:5.5em}
  .cp-note{margin-left:12px}
  .cp-viewer-main.is-asking{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .cp-scene-point .cp-scene.cp-scene-fig{display:block}
+ .cp-scene-fig>.cp-fig{margin-top:12px}
+ .cp-fig:not(.cp-fig-mini) .cp-fig-band,.cp-fig:not(.cp-fig-mini) .cp-fig-exits{flex-direction:column;align-items:stretch}
+ .cp-fig:not(.cp-fig-mini) .cp-fig-gap{padding:4px 0}
+ .cp-fig:not(.cp-fig-mini) .cp-fig-group-nodes{flex-direction:column}
+ .cp-fig:not(.cp-fig-mini) .cp-fig-edge{display:flex;gap:8px;padding-left:10px}
+ .cp-fig:not(.cp-fig-mini) .cp-fig-arrow{flex:none;width:12px;height:auto;min-height:26px;margin:0;clip-path:polygon(5px 0,7px 0,7px calc(100% - 10px),12px calc(100% - 10px),6px 100%,0 calc(100% - 10px),5px calc(100% - 10px))}
+ .cp-fig:not(.cp-fig-mini) .cp-fig-arrow[data-cp-dir="back"]{clip-path:polygon(6px 0,12px 10px,7px 10px,7px 100%,5px 100%,5px 10px,0 10px)}
 }

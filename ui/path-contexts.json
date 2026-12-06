@@ -4172,8 +4172,7 @@
    "terms": [
     "lesson:txpool:3",
     "lesson:txpool:2",
-    "for-implementation",
-    "if"
+    "for-implementation"
    ],
    "lines": [
     {
@@ -4298,8 +4297,7 @@
    "terms": [
     "lesson:txpool:0",
     "lesson:txpool:3",
-    "option",
-    "if"
+    "option"
    ],
    "lines": [
     {
@@ -4347,8 +4345,7 @@
    "terms": [
     "lesson:txpool:0",
     "lesson:ethereum:0",
-    "for-loop",
-    "if"
+    "for-loop"
    ],
    "lines": [
     {
@@ -4391,26 +4388,25 @@
    }
   },
   "txpool:update-txs": {
-   "title": "ブロックの後、口座の nonce と残高で付け直す",
-   "intro": "ブロックで変わった口座の情報（info）を使って、その送り主の取引の旗を付け直します。info はブロックの後の nonce（state_nonce）と残高を持ちます。",
+   "title": "ブロックの後に、旗を付け直す",
+   "intro": "ブロックの後の nonce と残高で、旗を付け直します。",
    "terms": [
     "lesson:txpool:0",
     "lesson:ethereum:0",
-    "option",
-    "if"
+    "option"
    ],
    "lines": [
     {
      "line": 1687,
      "match": "if ancestor.is_none()",
      "label": "口座の次の取引になった",
-     "explanation": "ブロックで口座の nonce が進み、この取引の nonce と同じになれば、抜けなしの旗を立てます。"
+     "explanation": "ブロックで口座の nonce（info.state_nonce）が進み、この取引の nonce と同じになれば、抜けなしの旗を立てます。"
     },
     {
      "line": 1691,
      "match": "if tx.transaction.cost() > &info.balance",
      "label": "残高の旗",
-     "explanation": "費用が新しい残高を超えれば外し（L1693）、超えなければ立てます（L1695）。"
+     "explanation": "費用がブロックの後の残高（info.balance）を超えれば外し（L1693）、超えなければ立てます（L1695）。"
     },
     {
      "line": 1705,
@@ -4446,7 +4442,7 @@
    }
   },
   "txpool:update-basefee": {
-   "title": "update_basefee：base fee が上がったとき",
+   "title": "base fee が上がったとき",
    "intro": "新しい base fee を記録し、前の値より上がっていれば、払えなくなった取引を Pending から外して移します。",
    "terms": [
     "lesson:txpool:1",
@@ -4519,17 +4515,23 @@
   },
   "txpool:tx-fees": {
    "title": "update_tx_fees：手数料の旗を付け直す",
-   "intro": "取引の手数料の上限と base fee を比べます。insert_tx（L2274）と、ブロックが来たときの update_txs（L1714）がこの関数を呼びます。",
+   "intro": "取引の手数料の上限と、いまの base fee を比べます。",
    "terms": [
     "lesson:txpool:1",
     "lesson:txpool:3"
    ],
    "lines": [
     {
+     "line": 1795,
+     "match": "fn update_tx_fees(",
+     "label": "呼び出し元",
+     "explanation": "取引が届いたときの insert_tx（L2274）と、ブロックの後の update_txs（L1714）です。"
+    },
+    {
      "line": 1798,
      "match": "tx.state.insert(TxState::ENOUGH_FEE_CAP_BLOCK)",
-     "label": "届けば立てる",
-     "explanation": "BaseFee にあった取引はほかの旗がそろっているので、これで Pending になります（state.rs L194）。"
+     "label": "上限が base fee 以上なら立てる",
+     "explanation": "BaseFee にあった blob でない取引は、これで6つの旗がそろい、SubPool を決め直すと Pending です（state.rs L194）。"
     }
    ],
    "note": "",
@@ -4542,7 +4544,7 @@
   },
   "txpool:maintain-commit": {
    "title": "通知を受け、プールへ渡す材料を集める",
-   "intro": "txpool maintenance task は、返事を待たない通知を L260 の events.next() で受け取ります。ここは、新しいブロックが加わった場合（Commit）です。",
+   "intro": "L260 で受け取る、返事を待たない通知のうち、新しいブロックが加わった場合（Commit）です。",
    "terms": [
     "block",
     "lesson:txpool:1",
@@ -4593,8 +4595,7 @@
    "intro": "Pool は、プールの外から使う窓口です。受け取った更新を、中身の PoolInner へそのまま渡します。",
    "terms": [
     "trait",
-    "for-implementation",
-    "function"
+    "for-implementation"
    ],
    "lines": [
     {
@@ -4620,7 +4621,7 @@
   },
   "txpool:inner-forward": {
    "title": "PoolInner が TxPool を呼ぶ",
-   "intro": "更新から、ブロックの情報と、変わった送り主の一覧を作ってから、TxPool を呼びます。",
+   "intro": "材料をまとめて、TxPool を呼びます。",
    "terms": [
     "function",
     "lesson:ethereum:0"
@@ -4655,7 +4656,7 @@
   },
   "txpool:canonical-change": {
    "title": "TxPool がブロックの後に見直す順番",
-   "intro": "ブロックに入った取引、変わった送り主、次のブロックの base fee（block_info）を受け取り、3つの段階で見直します。",
+   "intro": "受け取った材料で、3つの段階に分けて見直します。",
    "terms": [
     "block",
     "lesson:txpool:1",
