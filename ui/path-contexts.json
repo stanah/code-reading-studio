@@ -25,7 +25,7 @@
   "bytes": {
    "name": "バイト列",
    "meaning": "データを小さな数の並びとして表したものです。文字や金額の項目が、送信用の形式にまとめられています。",
-   "example": "見方の例：送信用の数の並び → 項目を読み取る → 宛先や署名などを扱えるデータ。ここでは実際の署名済みデータの例は送信しません。"
+   "example": "見方の例：送信用の数の並び → 項目を読み取る → 宛先や署名などを扱えるデータ。この教材では、実際の署名済みデータの例は送信しません。"
   },
   "chain-config": {
    "name": "チェーンの設定",
@@ -65,12 +65,20 @@
   "for-implementation": {
    "name": "for・操作の約束をこの型に実装する",
    "meaning": "impl ... for ... は、ある型が操作の約束を実装する書き方です。この行は繰り返し処理ではありません。",
-   "example": "ここではNetworkManagerがFutureとして処理を進められるように、後ろでpollを実装します。"
+   "example": "impl A for B { … } と書くと、型 B が約束 A を実装し、{ } の中に A が求める関数（fn）などを書きます。",
+   "code": "\\bimpl\\b[^\\n]*\\bfor\\b"
   },
   "for-loop": {
    "name": "for・順に処理する",
    "meaning": "複数の値を一つずつ取り出し、同じ処理を繰り返します。",
-   "example": "for tx in ... なら、取り出した一つの値をtxという名前で使います。"
+   "example": "for tx in ... なら、取り出した一つの値をtxという名前で使います。",
+   "code": "\\bfor\\s+[^\\n]+\\s+in\\s"
+  },
+  "while-let": {
+   "name": "while let・取り出せる間くり返す",
+   "meaning": "while let Some(x) = … は、値を取り出せる間（Some の間）同じ処理をくり返し、取り出せなくなる（None）と終える書き方です。",
+   "example": "while let Some(tx) = iter.next() なら、次の値を取り出せる間、取り出した値を tx という名前で使ってくり返します。",
+   "code": "\\bwhile let\\b"
   },
   "function": {
    "name": "関数・呼び出し",
@@ -95,7 +103,8 @@
   "if": {
    "name": "if・条件で分ける",
    "meaning": "条件が成り立つときに、その後の処理のまとまりを実行します。",
-   "example": "elseがある場合は、条件が成り立たないときの処理を表します。"
+   "example": "elseがある場合は、条件が成り立たないときの処理を表します。",
+   "code": "\\bif\\b"
   },
   "json": {
    "name": "JSON",
@@ -4488,7 +4497,7 @@
    "terms": [
     "lesson:txpool:0",
     "lesson:txpool:1",
-    "for-loop"
+    "while-let"
    ],
    "lines": [
     {

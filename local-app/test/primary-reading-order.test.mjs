@@ -73,6 +73,9 @@ test('the build refuses excerpts, notes and terms that no longer match the pinne
   [x=>{x.authored.contexts[first].title=' ';},/Missing title/],
   [x=>{x.authored.contexts[first].terms.push('lesson:send:99');},/Unknown term/],
   [x=>{x.authored.terms.extra={name:'ハッシュ',meaning:'別の言い方の定義'};},/Term defined twice: ハッシュ/],
+  // txpool:pending-basefee repeats with while let only; txpool:subpool-from and txpool:pool-forward both implement a trait.
+  [x=>{x.authored.contexts['txpool:pending-basefee'].terms.push('for-loop');},/Term for-loop names code that txpool:pending-basefee does not show/],
+  [x=>{x.authored.terms['for-implementation'].example='ここではNetworkManagerがpollを実装します。';},/Term for-implementation says ここでは but is shown on/],
   [x=>{x.authored.contexts['extra:unused']=structuredClone(x.authored.contexts[first]);},/not used by any lesson/],
   [x=>{x.orders.lessons=x.orders.lessons.filter(l=>l.lesson!=='send');},/No primary order for send/],
   [x=>{x.routes.commit='0'.repeat(40);},/Pinned commit differs/],

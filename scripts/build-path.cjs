@@ -31,9 +31,19 @@ function buildData({target,course,authored,orders,routes,figures},readSource=git
   const s=c.source,all=sourceFile(s.path),code=all.slice(s.start-1,s.end).join('\n');
   if(sha(code)!==s.hash)throw Error('Pinned source differs: '+id);
   for(const l of c.lines)if(l.line<s.start||l.line>s.end||!all[l.line-1].includes(l.match))throw Error('Explained line no longer matches: '+id+' L'+l.line);
-  for(const t of c.terms)if(!termExists(t))throw Error('Unknown term '+t+' in '+id);
+  for(const t of c.terms){
+   if(!termExists(t))throw Error('Unknown term '+t+' in '+id);
+   // A term for a piece of syntax (for, while let, impl … for) is offered only where the excerpt shows it.
+   const code_=authored.terms[t]?.code;if(code_&&!new RegExp(code_).test(code))throw Error('Term '+t+' names code that '+id+' does not show');
+  }
   if(!c.title?.trim())throw Error('Missing title: '+id);
   contexts[id]={title:c.title,intro:c.intro,terms:c.terms,lines:c.lines.map(({line,label,explanation})=>({line,label,explanation})),note:c.note,source:{path:s.path,start:s.start,end:s.end,hash:s.hash,code,fn:enclosingFn(all,s.start,s.end)}};
+ }
+
+ // A shared term's example that says ここでは (here) describes one scene, so only one excerpt may offer it.
+ for(const [key,t] of Object.entries(authored.terms)){
+  const users=Object.keys(authored.contexts).filter(id=>authored.contexts[id].terms.includes(key));
+  if(/ここでは/.test(t.example||'')&&users.length>1)throw Error('Term '+key+' says ここでは but is shown on '+users.join(', '));
  }
 
  // Each lesson's own readings are the contexts its primary order uses; validation then checks the
