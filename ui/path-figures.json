@@ -124,6 +124,17 @@
      }
     },
     {
+     "id": "e-fee-follow",
+     "from": "pending",
+     "to": "basefee",
+     "when": "前の取引と外れた（手数料だけを見直す道）",
+     "at": {
+      "context": "txpool:update-basefee",
+      "line": 341,
+      "match": "tx.subpool = tx.state.into();"
+     }
+    },
+    {
      "id": "e-fee-down",
      "from": "basefee",
      "to": "pending",
@@ -167,7 +178,7 @@
      "id": "maint",
      "name": "txpool maintenance task",
      "short": "maintain",
-     "meaning": "次のブロックの base fee、変わった口座、ブロックに入った取引を集める",
+     "meaning": "プールの見直し役。次のブロックの base fee、変わった口座、ブロックに入った取引を集める",
      "at": {
       "context": "txpool:maintain-commit",
       "line": 439,
@@ -178,7 +189,7 @@
      "id": "pool",
      "name": "Pool → PoolInner",
      "short": "Pool",
-     "meaning": "受け取った更新を、PoolInner へそのまま渡す",
+     "meaning": "プールの窓口 Pool が、受け取った更新を中身の PoolInner へそのまま渡す",
      "at": {
       "context": "txpool:pool-forward",
       "line": 860,
@@ -201,7 +212,7 @@
      "id": "accounts",
      "name": "2. 口座と base fee で付け直す",
      "short": "2 付け直す",
-     "meaning": "変わった口座の取引の旗を、nonce・残高・新しい base fee で付け直して移す。base fee が前にすべての取引を付け直したときと違えば、すべての取引が対象",
+     "meaning": "変わった口座の取引の旗を、nonce・残高・新しい base fee で付け直して移す",
      "at": {
       "context": "txpool:canonical-fees",
       "line": 741,
@@ -213,7 +224,7 @@
      "id": "fees",
      "name": "3. 前の base fee と比べる",
      "short": "3 比べる",
-     "meaning": "base fee か blob fee が前と違えば update_basefee を呼ぶ。2. ですべての取引を付け直した後なら、移す取引は残っていない",
+     "meaning": "base fee か blob fee が前と違えば、update_basefee などを呼ぶ",
      "at": {
       "context": "txpool:canonical-fees",
       "line": 745,
@@ -252,7 +263,7 @@
      "from": "pool",
      "to": "prune",
      "kind": "call",
-     "when": "書き換える権利（write）を取って呼ぶ",
+     "when": "書き換える権利を取って呼ぶ",
      "at": {
       "context": "txpool:inner-forward",
       "line": 544,

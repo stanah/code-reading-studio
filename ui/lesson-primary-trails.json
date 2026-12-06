@@ -1322,7 +1322,7 @@
                 {
                   "line": 2132,
                   "match": "let ancestor = TransactionId::ancestor(",
-                  "role": "condition"
+                  "role": "call"
                 },
                 {
                   "line": 2151,
@@ -1469,7 +1469,7 @@
               "context": "txpool:update-txs",
               "via": {
                 "kind": "related",
-                "why": "別の関数で、流れ3の1段目が呼びます。"
+                "why": "AllTransactions::update（流れ3の1段目の L1609・L1616）が呼びます。"
               },
               "landmarks": [
                 {
@@ -1617,11 +1617,16 @@
         },
         {
           "id": "basefee",
-          "title": "base fee の変化はブロックとともに届き、手数料の旗を付け直す（付け直しを通らない道は3段目から）",
+          "title": "base fee の変化はブロックとともに届き、手数料の旗を付け直す（手数料だけを見直す道は3段目から）",
           "steps": [
             {
               "context": "txpool:fees-all",
               "landmarks": [
+                {
+                  "line": 1600,
+                  "match": "changed_accounts: &FxHashMap<SenderId, SenderInfo>,",
+                  "role": "input"
+                },
                 {
                   "line": 1603,
                   "match": "let pending_fees = self.pending_fees;",
@@ -1660,7 +1665,7 @@
               "context": "txpool:tx-fees",
               "via": {
                 "kind": "related",
-                "why": "update_txs（前の場面の L1609・L1616）が、取引ごとに呼びます（流れ2の3段目の L1714、流れ2の4段目の L1768）。"
+                "why": "update_txs が、取引ごとに呼びます（流れ2の3段目の L1714、流れ2の4段目の L1768）。"
               },
               "landmarks": [
                 {
@@ -1696,7 +1701,7 @@
               "context": "txpool:set-block-info",
               "via": {
                 "kind": "related",
-                "why": "ブロックの後の付け直しとは別の道です。"
+                "why": "旗を付け直す道とは別の、手数料だけを見直す道です。"
               },
               "landmarks": [
                 {
@@ -1707,6 +1712,21 @@
                 {
                   "line": 404,
                   "match": "let basefee_ordering = self.update_basefee(info.pending_basefee, |tx| ",
+                  "role": "call"
+                },
+                {
+                  "line": 407,
+                  "match": "if let Some(blob_fee) = info.pending_blob_fee {",
+                  "role": "condition"
+                },
+                {
+                  "line": 408,
+                  "match": "self.update_blob_fee(blob_fee, basefee_ordering, |tx| {",
+                  "role": "call"
+                },
+                {
+                  "line": 413,
+                  "match": "self.all_transactions.set_block_info(info);",
                   "role": "call"
                 }
               ],
@@ -1723,7 +1743,7 @@
               "via": {
                 "kind": "call",
                 "line": 404,
-                "match": "self.update_basefee(info.pending_basefee"
+                "match": "self.update_basefee"
               },
               "landmarks": [
                 {
@@ -1760,7 +1780,7 @@
               "map": {
                 "figure": "subpool",
                 "focus": [
-                  "e-fee-up",
+                  "e-fee-follow",
                   "e-fee-down"
                 ]
               }
@@ -1770,7 +1790,7 @@
               "via": {
                 "kind": "call",
                 "line": 335,
-                "match": "self.pending_pool.update_base_fee("
+                "match": "self.pending_pool.update_base_fee"
               },
               "landmarks": [
                 {
@@ -1812,7 +1832,7 @@
               "map": {
                 "figure": "subpool",
                 "focus": [
-                  "e-fee-up"
+                  "e-fee-follow"
                 ]
               }
             }
@@ -1828,12 +1848,12 @@
                 {
                   "line": 2899,
                   "match": "self.canonical_in_memory_state.update_chain(chain_update);",
-                  "role": "result"
+                  "role": "call"
                 },
                 {
                   "line": 2900,
                   "match": "self.canonical_in_memory_state.set_canonical_head(tip.clone());",
-                  "role": "result"
+                  "role": "call"
                 },
                 {
                   "line": 2907,
@@ -2020,18 +2040,13 @@
               "via": {
                 "kind": "call",
                 "line": 544,
-                "match": "self.pool.write().on_canonical_state_change("
+                "match": "self.pool.write().on_canonical_state_change"
               },
               "landmarks": [
                 {
                   "line": 712,
                   "match": "pub(crate) fn on_canonical_state_change(",
                   "role": "input"
-                },
-                {
-                  "line": 724,
-                  "match": "for tx_hash in &mined_transactions {",
-                  "role": "condition"
                 },
                 {
                   "line": 725,
