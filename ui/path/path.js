@@ -248,7 +248,10 @@
    result=typeof body?.answer==='string'?{answer:body.answer}:{error:body?.error||`回答を得られませんでした（HTTP ${r.status}）`};
   }catch(e){result={error:e.name==='TimeoutError'?'時間内に回答がありませんでした':'サーバーに届きませんでした'};}
   clearInterval(tick);
-  if('answer' in result)askTo('answer',{answer:result.answer});else askTo('fail',{error:result.error});
+  if(!('answer' in result))return askTo('fail',{error:result.error});
+  askTo('answer',{answer:result.answer});
+  // The answer starts where the reader looks first; the form above it stays one scroll away. Focus does not move.
+  if(!drawer.hidden)drawer.scrollTop+=part('.cp-ask-answer').getBoundingClientRect().top-drawer.getBoundingClientRect().top-12;
  }
 
  const files=new Map();

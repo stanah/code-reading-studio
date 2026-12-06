@@ -296,6 +296,11 @@ test('lines picked with the mouse can be asked about with an empty question, and
  await drawer.getByRole('button',{name:'送信'}).click();
  await page.waitForFunction(m=>document.querySelector('.cp-ask-answer-text').textContent.endsWith(m),markup);
  assert.equal(await page.locator('.cp-ask img, main img').count(),0,'no element made from the answer');
+ // A long answer arrives scrolled to its start, so the reader does not hunt for it below the form.
+ await page.getByRole('textbox',{name:'質問（空のままでも送れます）'}).fill('長い質問。'.repeat(150));
+ await drawer.getByRole('button',{name:'送信'}).click();
+ await page.waitForFunction(()=>document.querySelector('.cp-ask-answer-text').textContent.endsWith('長い質問。'));
+ assert.ok(await page.evaluate(()=>{const d=document.querySelector('.cp-ask'),a=document.querySelector('.cp-ask-answer').getBoundingClientRect(),r=d.getBoundingClientRect();return d.scrollHeight>d.clientHeight&&a.top>=r.top&&a.top-r.top<=24;}),'the answer starts at the top of the drawer');
  assert.deepEqual(page.errors,[],'no script ran');
 });
 
