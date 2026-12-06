@@ -28,7 +28,7 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
   assert.deepEqual(home.filter(x=>x.kind!=='nav'),[],'home');
   assert.deepEqual(await page.evaluate(renderedTextContrast,MINIMUM_RATIO),[],'home contrast');
   for(const lesson of data.lessons){
-   const total=sceneCount(lesson),steps=codeSteps(lesson);let code=0,routes=0;
+   const total=sceneCount(lesson),steps=codeSteps(lesson);let code=0,routes=0,announced=null;
    for(let n=1;n<=total;n++){
     await page.evaluate(h=>{location.hash=h;},`#/${lesson.id}/${n}`);
     await page.waitForFunction(t=>document.querySelector('.cp-progress')?.textContent===t,`場面 ${n} / ${total}`);
@@ -37,6 +37,15 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
     assert.deepEqual(controls.filter(x=>x.kind!=='nav'&&x.kind!=='term'),[],where);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),where+' no horizontal page scroll');
     const scene=await page.evaluate(()=>document.getElementById('cp-root').className);
+    // The previous scene named this one; the name matches its heading (a question scene is named by its kind).
+    const heading=await page.evaluate(()=>document.querySelector('.cp-focus').textContent);
+    if(announced!==null)assert.equal(announced,'次の場面：'+(scene.includes('cp-scene-check')?'自分の言葉で確かめる':heading),where+' named by the previous scene');
+    announced=await page.evaluate(()=>document.querySelector('.cp-next')?.textContent??null);
+    assert.equal(announced===null,n===total,where+' names the next scene unless it is the last');
+    // The navigation buttons keep their label on one line.
+    assert.deepEqual(await page.$$eval('.cp-nav .cp-btn',bs=>bs.filter(b=>{const r=document.createRange();r.selectNodeContents(b);return new Set([...r.getClientRects()].map(x=>Math.round(x.top))).size>1;}).map(b=>b.textContent)),[],where+' nav labels on one line');
+    // The navigation bar does not cover the code pane when the scene opens.
+    if(viewport.width>=900&&scene.includes('cp-scene-code'))assert.ok(await page.evaluate(()=>document.querySelector('.cp-code').getBoundingClientRect().bottom<=document.querySelector('.cp-nav').getBoundingClientRect().top),where+' code pane above the navigation bar');
     if(scene.includes('cp-scene-route')){
      const route=lesson.routes[routes++];
      const shown=await page.$$eval('.cp-route-step',ls=>ls.map(l=>[Number(l.querySelector('.cp-line').dataset.cpLine),l.querySelector('code').textContent,l.querySelector('.cp-note').textContent]));

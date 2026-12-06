@@ -100,11 +100,20 @@
   return `<p class="cp-kicker">${esc(L.title)} · まとめ</p><h2 class="cp-focus" tabindex="-1">${L.check?.length?'答えの例':'このレッスンのまとめ'}</h2>${L.check?.length?`<p class="cp-point">${esc(L.check[1])}</p>`:''}<p>${esc(L.bridge)}</p>${L.sources.length?`<p class="cp-sources">参考資料（外部サイト）：${L.sources.map(x=>`<a data-cp-kind="nav" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join('、')}</p>`:''}${next?`<p class="cp-hint">次のレッスン：${esc(next.title)}</p>`:'<p class="cp-hint">これで全てのレッスンを読み終えました。</p>'}`;
  }
 
+ // What the next scene is called, so a reader can tell what 次へ will show before pressing it.
+ function sceneName(lesson,s){
+  if(s.kind==='point')return lesson.paragraphs[s.index][0];
+  if(s.kind==='code')return data.contexts[lesson.order.trails[s.trail].steps[s.step].context].title;
+  if(s.kind==='route')return lesson.routes[s.route].title;
+  if(s.kind==='check')return '自分の言葉で確かめる';
+  return lesson.check?.length?'答えの例':'このレッスンのまとめ';
+ }
+
  function navHtml(lesson,list,n){
   const i=data.lessons.indexOf(lesson),next=data.lessons[i+1],last=n===list.length;
   const prev=n>1?`<a class="cp-btn" data-cp-kind="nav" href="${href(lesson.id,n-1)}">← 前へ</a>`:`<button class="cp-btn" type="button" disabled>← 前へ</button>`;
   const fwd=!last?`<a class="cp-btn cp-btn-main" data-cp-kind="nav" href="${href(lesson.id,n+1)}">次へ →</a>`:next?`<a class="cp-btn cp-btn-main" data-cp-kind="nav" href="${href(next.id,1)}">次のレッスンへ →</a>`:`<a class="cp-btn cp-btn-main" data-cp-kind="nav" href="#/">ホームへ</a>`;
-  return `<nav class="cp-nav" aria-label="場面の移動">${prev}<span class="cp-progress" aria-live="polite">場面 ${n} / ${list.length}</span>${fwd}</nav>`;
+  return `<nav class="cp-nav" aria-label="場面の移動">${prev}<span class="cp-where"><span class="cp-progress" aria-live="polite">場面 ${n} / ${list.length}</span>${last?'':`<span class="cp-next">次の場面：${esc(sceneName(lesson,list[n]))}</span>`}</span>${fwd}</nav>`;
  }
 
  function homeHtml(){
