@@ -81,6 +81,14 @@ test('the build refuses excerpts, notes and terms that no longer match the pinne
   [x=>{x.authored.contexts['txpool:tx-fees'].intro+='（L1700）';},/Line numbers not on screen:\ntxpool txpool:tx-fees intro: L1700 is outside txpool.rs L1794–L1803/],
   [x=>{x.authored.contexts['txpool:update-basefee'].lines[0].explanation+='（次の場面の L300）';},/txpool txpool:update-basefee L332: 次の場面の L300 is outside pending.rs L228–L261/],
   [x=>{x.authored.contexts['txpool:tx-fees'].intro+='（流れ1の2段目の L194・L210）';},/流れ1の2段目の L194・L210 is outside state.rs L192–L205/],
+  // The page links every scene name, so a name must name a scene of the lesson, with or without a number.
+  [x=>{x.authored.contexts['txpool:tx-fees'].intro+='（流れ9の1段目）';},/txpool txpool:tx-fees intro: 流れ9の1段目 names no scene/],
+  [x=>{x.authored.contexts['txpool:canonical-fees'].intro+='（次の場面）';},/txpool txpool:canonical-fees intro: 次の場面 names no scene/],
+  // A lesson's points and answer sit in no scene: a number there names the scene it is in.
+  [x=>{x.course.lessons.find(l=>l.id==='txpool').paragraphs[1][1]+='（L2252）';},/txpool point 2: L2252 names no scene/],
+  [x=>{x.course.lessons.find(l=>l.id==='txpool').paragraphs[1][1]+='（state.rs L199）';},/txpool point 2: state.rs L199 names no scene/],
+  [x=>{x.course.lessons.find(l=>l.id==='txpool').paragraphs[2][1]+='（前の場面）';},/txpool point 3: 前の場面 names no scene/],
+  [x=>{const l=x.course.lessons.find(l=>l.id==='txpool');l.check[1]+='（流れ1の2段目の L300）';},/txpool answer: 流れ1の2段目の L300 is outside state.rs L192–L205/],
   [x=>{x.authored.contexts['extra:unused']=structuredClone(x.authored.contexts[first]);},/not used by any lesson/],
   [x=>{x.orders.lessons=x.orders.lessons.filter(l=>l.lesson!=='send');},/No primary order for send/],
   [x=>{x.routes.commit='0'.repeat(40);},/Pinned commit differs/],
