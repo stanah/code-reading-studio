@@ -71,6 +71,8 @@ $STUDIO browser snapshot --path send/scene-8.aria.txt       # ARIA スナップ�
 $STUDIO browser screenshot --path send/scene-8.png [--full]
 $STUDIO browser url
 $STUDIO browser contrast [--min 3]                          # 見えている文字と背景の比を測る
+$STUDIO browser viewport --width 1280 --height 720          # ページの表示域をこの大きさにする（以降も残る）
+$STUDIO browser select --from 290 --to 292                  # 表示中のコードの行を選ぶ（開いたファイルがあればそちら）
 $STUDIO restart                                             # サーバーだけ再起動（タブと保存は残る）
 ```
 
@@ -78,8 +80,22 @@ $STUDIO restart                                             # サーバーだけ
 CSS セレクターは、`.cp-term-def` のような部品のクラスか、`.is-marked` のような状態クラスに限る。
 `--exact` を付けると名前の完全一致になる。既定は部分一致で、最初に見つかった要素を使う。
 
+`select` は、最初の行の先頭をクリックし、最後の行を Shift を押しながらクリックする。読者のドラッグと同じく、ブラウザーの文字選択から行が選ばれる。
+選ばれた行は結果の `selected` に出る。指定と違えば失敗にする。
+キーボードで選ぶ経路は `press --key Tab`、`press --key ArrowDown`、`press --key Shift+ArrowDown` で通す。
+
 `browser` は、ページの JavaScript 例外、URL のない console エラー、400 以上の応答を `pageErrors` に集め、1件でもあれば失敗にする。
 例外は `/favicon.ico` の 404 だけである（サーバーが favicon を配信しないため）。
+
+## ローカル版だけの補助
+
+サーバーは起動時に、二つの補助が使えるかを `server.log` に書く（「コードを開く」「Claude に聞く」）。
+「Claude に聞く」は、`targets/reth` の作業ツリーが固定コミットのまま未変更で、`claude` コマンドが動くときだけ使える。
+質問は本物の `claude -p` を起動し、回答まで最大 180 秒かかる。待つときは `--timeout` を延ばす。
+
+```sh
+$STUDIO browser wait --text "AI の回答（未検証）" --timeout 200000
+```
 
 ## 文字の見やすさ
 
