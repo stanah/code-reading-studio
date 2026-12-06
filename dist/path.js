@@ -345,7 +345,7 @@
    (mini?(read.length?`<ul class="cp-fig-read">${read.map(e=>`<li>${esc(L.name(e.from))} → ${esc(L.name(e.to))}：${esc(e.when)}</li>`).join('')}</ul>`:''):`<p class="cp-fig-caption">${esc(f.caption)}<span class="cp-fig-hint">枠や矢印を押すと、根拠の行を示す場面へ進みます。</span></p>`)+'</figure>';
  }
  // Adds the figure a scene names: in full beside a point's text, or small under a code scene's title. After a
- // figure link, the code pane scrolls to the row the link named.
+ // figure link, the code pane scrolls to the row the link named when that row is out of view.
  function drawFigures(lesson,list,n){
   const s=list[n-1],jump=figJump;figJump=null;
   if(s.kind==='point'){
@@ -357,7 +357,10 @@
   const m=lesson.order.trails[s.trail].steps[s.step].map,f=m&&data.figures?.[m.figure];
   if(f)root.querySelector('.cp-explain h2')?.insertAdjacentHTML('afterend',figureHtml(lesson,list,f,m.focus));
   const pane=root.querySelector('.cp-code-body'),row=jump?.hash===location.hash&&pane?.querySelector(`.cp-line[data-cp-line="${jump.line}"]`);
-  if(row){row.classList.add('cp-fig-target');pane.scrollTop=Math.max(0,row.offsetTop-pane.offsetTop-Math.round(pane.clientHeight/3));}
+  if(!row)return;
+  row.classList.add('cp-fig-target');
+  const top=row.offsetTop-pane.offsetTop;
+  if(top<pane.scrollTop||top+row.offsetHeight>pane.scrollTop+pane.clientHeight)pane.scrollTop=Math.max(0,top-Math.round(pane.clientHeight/3));
  }
  root.addEventListener('click',e=>{const a=e.target.closest('[data-cp-fig-line]');if(a)figJump={hash:a.getAttribute('href'),line:Number(a.dataset.cpFigLine)};});
 

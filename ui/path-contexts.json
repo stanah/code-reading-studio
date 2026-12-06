@@ -4182,22 +4182,10 @@
      "explanation": "6つの旗（L41）がすべて立っていれば Pending です。"
     },
     {
-     "line": 196,
-     "match": "value.is_blob()",
-     "label": "Blob",
-     "explanation": "Pending でない blob 取引は、すべて Blob です。"
-    },
-    {
      "line": 199,
      "match": "value.bits() < TxState::BASE_FEE_POOL_BITS.bits()",
-     "label": "Queued",
-     "explanation": "上位4つの旗（L43）のどれかが欠けていれば Queued です。"
-    },
-    {
-     "line": 202,
-     "match": "Self::BaseFee",
-     "label": "BaseFee",
-     "explanation": "上位4つはそろい、手数料の旗が欠けている取引です。"
+     "label": "Queued か BaseFee か",
+     "explanation": "上位4つの旗（L43）のどれかが欠けていれば Queued、そろっていれば BaseFee（L202）です。"
     }
    ],
    "note": "",
@@ -4454,7 +4442,7 @@
      "line": 327,
      "match": "match self.all_transactions.pending_fees.base_fee.cmp(&pending_basefee)",
      "label": "前の値と比べる",
-     "explanation": "L326 で新しい値を記録し、前の値（pending_basefee）と比べます。上がっていれば Greater です。"
+     "explanation": "新しい値（L326 で記録）と、前の値 pending_basefee を比べます。"
     },
     {
      "line": 341,
