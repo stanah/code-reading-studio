@@ -35,6 +35,7 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
     const where=`${lesson.id}/${n}`;
     const controls=await page.evaluate(interactive);
     assert.deepEqual(controls.filter(x=>x.kind!=='nav'&&x.kind!=='term'),[],where);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),where+' no horizontal page scroll');
     const scene=await page.evaluate(()=>document.getElementById('cp-root').className);
     if(scene.includes('cp-scene-code')){
      const step=steps[code++],ctx=data.contexts[step.context];

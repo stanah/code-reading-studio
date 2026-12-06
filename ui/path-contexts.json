@@ -2,11 +2,6 @@
  "commit": "3d592ece6de8c4559987416a544fc215fd6d6921",
  "note": "単一の読み順（ui/path）が使う原文の範囲、日本語の説明、用語。scripts/build-path.cjs が生成のたびに固定コミットの原文と照合する。内容は、コミット fc67021 時点の ui/reading-help-content.json など（その後削除）の検証済みデータから移したもの。",
  "terms": {
-  "account": {
-   "name": "アカウント",
-   "meaning": "アドレスに対応する残高や送信の通し番号などの状態です。",
-   "example": "ここで読むのはノードに保存された状態です。秘密鍵やウォレットのログイン情報ではありません。"
-  },
   "async": {
    "name": "async",
    "meaning": "待ちを含む処理を、Futureとして扱える形に書くための指定です。",
@@ -82,11 +77,6 @@
    "meaning": "処理をひとまとまりにし、必要な場所から使えるようにしたものです。",
    "example": "fnの後が名前、丸かっこの中が受け取るデータ、{ }の中が処理のまとまりです。名前(...)でその処理を呼び出します。"
   },
-  "gas": {
-   "name": "ガス",
-   "meaning": "処理に必要な計算などの量を数えるための単位です。",
-   "example": "候補ブロックには使える量の枠があり、一件の要求の上限が残りの枠に収まるかを確かめます。金額そのものとは区別します。"
-  },
   "genesis": {
    "name": "genesis",
    "meaning": "チェーンの出発点となる最初の状態・ブロックです。",
@@ -101,11 +91,6 @@
    "name": "ルールの切り替え",
    "meaning": "チェーンで使うルールが、指定されたブロック番号や時刻などから切り替わることです。",
    "example": "設定の一覧から、その時点で有効なルールに対応する値を選びます。この関数自体が時計を読み取るわけではありません。"
-  },
-  "hash": {
-   "name": "ハッシュ",
-   "meaning": "データから計算する、識別に使う値です。",
-   "example": "送信の応答にハッシュが返っても、取り込みや確定が終わったことは示しません。"
   },
   "if": {
    "name": "if・条件で分ける",
@@ -204,7 +189,7 @@
    "intro": "ブロックの見出しにある、前を指すハッシュと番号のつながりを確かめます。",
    "terms": [
     "block",
-    "hash",
+    "lesson:blockchain:0",
     "result",
     "option"
    ],
@@ -327,7 +312,7 @@
    "terms": [
     "evm",
     "receipt",
-    "gas",
+    "lesson:ethereum:1",
     "boolean",
     "for-implementation"
    ],
@@ -551,7 +536,7 @@
    "intro": "共通のconsensus呼び出しに対応するEthereumの実装です。チェーン設定と検証用フラグも渡します。",
    "terms": [
     "result",
-    "gas",
+    "lesson:ethereum:1",
     "receipt",
     "hardfork"
    ],
@@ -817,7 +802,7 @@
    "intro": "履歴を切り替える前の整合検査です。新しい枝か、残る採用履歴の範囲にsafe/finalizedが入ることを確かめます。",
    "terms": [
     "engine",
-    "hash",
+    "lesson:blockchain:0",
     "option",
     "result"
    ],
@@ -910,7 +895,7 @@
     "engine",
     "result",
     "option",
-    "hash"
+    "lesson:blockchain:0"
    ],
    "lines": [
     {
@@ -1118,9 +1103,9 @@
    "title": "実行結果とブロックの値を照合する",
    "intro": "Ethereumの具体的な実行後条件です。gas、レシート、requests、BALを、適用時点のルールで照合します。",
    "terms": [
-    "gas",
+    "lesson:ethereum:1",
     "receipt",
-    "hash",
+    "lesson:blockchain:0",
     "hardfork",
     "result"
    ],
@@ -1254,7 +1239,7 @@
    "terms": [
     "block",
     "state",
-    "hash",
+    "lesson:blockchain:0",
     "result"
    ],
    "lines": [
@@ -1826,7 +1811,7 @@
    "intro": "必要額と送信者の残高を比べ、検査が有効で残高が不足していればエラーを返します。",
    "terms": [
     "pool",
-    "account",
+    "lesson:ethereum:0",
     "result",
     "if"
    ],
@@ -1875,8 +1860,8 @@
    "intro": "eth_getBalanceはアドレスと参照するブロックを受け取り、残高の読取結果かエラーを返します。",
    "terms": [
     "rpc",
-    "account",
-    "hash"
+    "lesson:ethereum:0",
+    "lesson:blockchain:0"
    ],
    "lines": [
     {
@@ -1905,7 +1890,7 @@
    "intro": "指定したブロックの状態を使って残高を読み、値がなければ既定値の0を返します。",
    "terms": [
     "rpc",
-    "account",
+    "lesson:ethereum:0",
     "state",
     "option"
    ],
@@ -1990,7 +1975,7 @@
    "intro": "送信者の状態が持つ次の通し番号より、取引の番号が古ければ拒否します。",
    "terms": [
     "pool",
-    "account",
+    "lesson:ethereum:0",
     "result"
    ],
    "lines": [
@@ -2033,7 +2018,7 @@
    "terms": [
     "pool",
     "result",
-    "hash"
+    "lesson:blockchain:0"
    ],
    "lines": [
     {
@@ -2087,7 +2072,7 @@
    "terms": [
     "pool",
     "result",
-    "hash"
+    "lesson:blockchain:0"
    ],
    "lines": [
     {
@@ -2214,7 +2199,7 @@
    "terms": [
     "pool",
     "state",
-    "account",
+    "lesson:ethereum:0",
     "result"
    ],
    "lines": [
@@ -2280,7 +2265,7 @@
    "intro": "validate_statelessの全体です。データの形式や設定を使う条件を順に確認します。",
    "terms": [
     "pool",
-    "gas",
+    "lesson:ethereum:1",
     "result"
    ],
    "lines": [
@@ -3285,8 +3270,8 @@
    "intro": "保存形式の設定を見て、アドレスそのものか、そのハッシュをキーに現在のアカウントを読みます。",
    "terms": [
     "database",
-    "account",
-    "hash",
+    "lesson:ethereum:0",
+    "lesson:blockchain:0",
     "option",
     "result"
    ],
@@ -3844,7 +3829,7 @@
    "intro": "受け取ったトランザクションを検証し、内部プールへ渡して追加の成否を返します。",
    "terms": [
     "pool",
-    "hash"
+    "lesson:blockchain:0"
    ],
    "lines": [
     {
@@ -3898,7 +3883,7 @@
    "terms": [
     "pool",
     "channel",
-    "hash"
+    "lesson:blockchain:0"
    ],
    "lines": [
     {
@@ -4072,7 +4057,7 @@
    "terms": [
     "rpc",
     "bytes",
-    "hash"
+    "lesson:blockchain:0"
    ],
    "lines": [
     {
@@ -4113,7 +4098,7 @@
    "intro": "通常はローカルのプール追加結果からハッシュを返します。転送先が設定されている場合は転送先RPCの結果を使い、転送後のローカル追加の成否は返答の条件にしません。",
    "terms": [
     "pool",
-    "hash",
+    "lesson:blockchain:0",
     "bytes"
    ],
    "lines": [

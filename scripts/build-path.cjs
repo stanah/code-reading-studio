@@ -18,6 +18,12 @@ const gitSource=commit=>p=>cp.execFileSync('git',['-C',path.join(root,'targets/r
 // no longer matches the pinned source. readSource(path) returns a file's text at the pinned commit.
 function buildData({target,course,authored,orders},readSource=gitSource(target.commit)){
  if(authored.commit!==target.commit||orders.commit!==target.commit)throw Error('Pinned commit differs from reading-target.json');
+ // A term is either shared (authored.terms) or a lesson's own ("lesson:<id>:<n>"). Each name is defined once.
+ const lessonTerm=key=>{const m=/^lesson:([a-z]+):(\d+)$/.exec(key);return m?course.lessons.find(l=>l.id===m[1])?.terms?.[Number(m[2])]:null;};
+ const termExists=key=>!!(authored.terms[key]||lessonTerm(key));
+ const names=new Map(),norm=s=>String(s).toLowerCase().replace(/\s/g,'');
+ for(const l of course.lessons)(l.terms||[]).forEach(([name],i)=>{const k=norm(name);if(names.has(k))throw Error('Term defined twice: '+name+' ('+names.get(k)+', lesson:'+l.id+':'+i+')');names.set(k,'lesson:'+l.id+':'+i);});
+ for(const [key,t] of Object.entries(authored.terms)){const k=norm(t.name);if(names.has(k))throw Error('Term defined twice: '+t.name+' ('+names.get(k)+', '+key+')');names.set(k,key);}
  const files=new Map();
  const sourceFile=p=>{if(!files.has(p))files.set(p,readSource(p).split('\n'));return files.get(p);};
  const contexts={};
@@ -25,7 +31,7 @@ function buildData({target,course,authored,orders},readSource=gitSource(target.c
   const s=c.source,all=sourceFile(s.path),code=all.slice(s.start-1,s.end).join('\n');
   if(sha(code)!==s.hash)throw Error('Pinned source differs: '+id);
   for(const l of c.lines)if(l.line<s.start||l.line>s.end||!all[l.line-1].includes(l.match))throw Error('Explained line no longer matches: '+id+' L'+l.line);
-  for(const t of c.terms)if(!authored.terms[t])throw Error('Unknown term '+t+' in '+id);
+  for(const t of c.terms)if(!termExists(t))throw Error('Unknown term '+t+' in '+id);
   if(!c.title?.trim())throw Error('Missing title: '+id);
   contexts[id]={title:c.title,intro:c.intro,terms:c.terms,lines:c.lines.map(({line,label,explanation})=>({line,label,explanation})),note:c.note,source:{path:s.path,start:s.start,end:s.end,hash:s.hash,code}};
  }
