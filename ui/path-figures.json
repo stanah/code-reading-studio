@@ -183,7 +183,7 @@
      "id": "accounts",
      "name": "2. 口座と base fee で付け直す",
      "short": "2 付け直す",
-     "meaning": "変わった口座の取引か、base fee などが前と違えばすべての取引の旗を、nonce・残高・新しい base fee で付け直して移す",
+     "meaning": "変わった口座の取引か、base fee などが前にすべてを付け直したときと違えばすべての取引の旗を、nonce・残高・新しい base fee で付け直して移す",
      "at": {
       "context": "txpool:canonical-fees",
       "line": 741,

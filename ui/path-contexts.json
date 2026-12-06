@@ -4642,7 +4642,7 @@
      "line": 413,
      "match": "self.all_transactions.set_block_info(info);",
      "label": "ブロックの情報を記録する",
-     "explanation": "最後に見たブロックの番号とハッシュ、ブロックの gas limit、base fee と blob fee を記録します（このファイルの L1554–L1573）。"
+     "explanation": "最後に見たブロックの番号とハッシュ、ブロックの gas limit、base fee と、あれば blob fee を記録します（このファイルの L1554–L1573）。"
     }
    ]
   },
@@ -4823,7 +4823,7 @@
      "line": 474,
      "match": "pool.set_block_info(info);",
      "label": "base fee などだけを渡す",
-     "explanation": "次のブロックの base fee などだけを渡し（流れ3の3段目）、次の通知へ進みます（L479）。"
+     "explanation": "次のブロックの base fee などだけを渡し（流れ3の3段目）、この通知の処理を終えます（L479）。"
     },
     {
      "line": 483,
@@ -4932,7 +4932,7 @@
     "end": 736,
     "hash": "5f690eb633a5442716cd99ed32e1c4ab3636ef94deaf3cce2a7720a710f13467"
    },
-   "intro": "受け取るのは、ブロックの情報、ブロックに入った取引、変わった送り主です（L714–L716）。",
+   "intro": "ブロックの情報、ブロックに入った取引、変わった送り主を受け取ります（L714–L716）。",
    "terms": [
     "block",
     "for-loop"
