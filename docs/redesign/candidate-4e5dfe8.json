@@ -1,0 +1,143 @@
+{
+ "candidate": "4e5dfe8",
+ "criteriaVersion": 3,
+ "criteriaHash": "8d58223726d6e02d2349e71dda93bded5f7c2bd978cbf8c8cf6946c1bc90be30",
+ "runtime": {
+  "commit": "4e5dfe8",
+  "dist": {
+   "index.html": "b0fdf3b03b4b6f84ebb9b3fa23d31d42605fd300996c592fd57f4f15a2ab1a38",
+   "path.js": "e579bf7e3a5cd2a14dd0f17acb16021eefea5665be9f8fc04cad05014a9ca855",
+   "path.css": "229b91a86c4f1eb0133bebce3d0c87a4b3ac0fcd71070403559f10dea8a06e75",
+   "path-data.js": "5a9727019101ff2fae3cae9e89acbfcccb81da1af0e99e64cba0eeb880f1f4b8"
+  },
+  "note": "localとstaticは同じ dist/ を配る。"
+ },
+ "sourceAlignment": {
+  "result": "pass (mechanical)",
+  "method": "build-path.cjs の照合（戻り道の行の字句・所属・役割を含む）と npm test 13件合格。",
+  "semanticReview": "20 pass / 1 needs-review / 0 fail（review-4e5dfe8.json）。対象は 4e5dfe8 で新しく書いた主張だけで、ほかの本文は未レビュー。"
+ },
+ "mechanical": {
+  "M1": {
+   "result": "pass",
+   "limit": 20,
+   "detail": "最大9（全148場面とホーム、2つの表示幅）。有効な測定は3回（local-run1、static-run1、local-run2）。",
+   "runs": {
+    "local-run1": {
+     "desktop": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    },
+    "static-run1": {
+     "desktop": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    },
+    "local-run2": {
+     "desktop": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    }
+   }
+  },
+  "M1b": {
+   "result": "pass",
+   "limit": 20,
+   "detail": "最大9"
+  },
+  "layoutPhone": {
+   "result": "pass",
+   "detail": "横にはみ出すページ0件（有効な3回とも）。"
+  },
+  "invalidRun": {
+   "run": "static-run2",
+   "result": "invalid",
+   "reason": "測定の途中で、次の候補のために dist/ を作り直した（14:38:33）。2つの版が混ざるため中止し、結果を使わない。static の2回目は 4e5dfe8 では測っていない。"
+  },
+  "M2": {
+   "result": "pass",
+   "detail": "場面の移動は「前へ／次へ」の一種類。"
+  },
+  "M3": {
+   "result": "pass",
+   "detail": "path-ui.test.mjs で全場面の押せる要素が nav か term。AI模擬のT4は2回とも3件中3件一致。"
+  },
+  "M4": {
+   "result": "pass",
+   "detail": "用語の重複定義0件（build-path.cjs が拒否）。"
+  },
+  "M5": {
+   "result": "pass",
+   "detail": "静的検査0件、path-ui.test.mjs の全場面 rendered contrast 0件。"
+  }
+ },
+ "aiSimulated": {
+  "protocol": "e388e0e と同じ指示文（実行IDだけ ai-c3-a / ai-c3-b）。1440x1000。",
+  "runs": {
+   "ai-c3-a": "ai-4e5dfe8-run-a.json",
+   "ai-c3-b": "ai-4e5dfe8-run-b.json"
+  },
+  "grades": {
+   "ai-c3-a": {
+    "T1": "pass (1/2)",
+    "T2": "pass (6/10)",
+    "T3": "pass (11/20) lib.rs L500、L503 の2つ目の?、L111、L923、ハッシュでなくエラーが返ることを挙げた。",
+    "T4": "pass 3/3 (3/6)",
+    "T5": "pass (2/4)"
+   },
+   "ai-c3-b": {
+    "T1": "pass (1/2)",
+    "T2": "pass (6/10)",
+    "T3": "pass (11/20) 同上。",
+    "T4": "pass 3/3 (5/6)",
+    "T5": "pass (2/4)"
+   }
+  },
+  "protocolDeviations": [
+   "2回とも T5 を T2 の直後に行い、T3 は保存された「続きから読む」（場面6）から始めた。a1816ca、e388e0e と同じ。保存なしで始めた場合の操作数は、読者の見積もりで16（上限20）。実測していない。"
+  ],
+  "confusionCount": {
+   "ai-c3-a": 9,
+   "ai-c3-b": 8
+  },
+  "remainingConfusions": [
+   "場面の一覧がない",
+   "戻り道の各行から、もとの場面へ移れない",
+   "検証の中身（流れ3）が戻り道の場面より後にある",
+   "ウォレットに届くエラーの具体的な形を示していない",
+   "場面9の L39–86 に説明がない",
+   "場面8で、似た名前の関数のどれが呼び出し先か分かりにくい",
+   "流れ・段・場面の3つの数え方",
+   "L923 の札が場面によって違う"
+  ]
+ },
+ "human": "not-measured (participants 0)",
+ "verdict": "incomplete: AI模擬の T1–T5 は2回とも合格。機械検査は有効な3回で合格し、static の2回目は無効。独立レビューで1件 needs-review（送信レッスンの bridge）と、戻り道の条件の書き漏れの指摘があり、本文を直したため、この版は最終候補にしない。直した版で、同じ条件を2回続けて評価し直す。"
+}
