@@ -1,6 +1,7 @@
 // Build source-backed hints from the same pinned Git objects as the reading guides.
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),cp=require('node:child_process'),crypto=require('node:crypto');
 const {buildRouteRegistry}=require('./reading-route-registry.cjs');
+const {validatePrimaryTrails}=require('./reading-primary-trails.cjs');
 const {deriveRustTopics,deriveLegacyDetails,productionFiles,discoverConsumerSites,readReviewInputs,verifyConsumerInventory}=require('./reading-consumer-inventory.cjs');
 const root=path.resolve(__dirname,'..');const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const target=JSON.parse(read('reading-target.json')),authored=JSON.parse(read('ui/reading-help-content.json')),guide=JSON.parse(read('local-app/startup-guide.json')),ctx={window:{}};
@@ -43,6 +44,10 @@ const lessonLinks=lessonConfig.map(r=>{
  for(const reading of r.readings)if(!contexts[reading.context]||!['title','purpose','connection'].every(k=>typeof reading[k]==='string'&&reading[k].trim()))throw Error('Invalid lesson stage '+r.lesson+':'+reading.context);
  return {...r,...sourceOwners[r.context]};
 });
+// Primary trails only order and point into the lesson's existing sources. Each
+// landmark and each call/macro/request/reply link names an actual pinned line;
+// a trail never crosses into another input, so separate trails are not chained.
+const primaryTrails=validatePrimaryTrails(JSON.parse(read('ui/lesson-primary-trails.json')),{commit:target.commit,lessonLinks,contexts});
 const journeyLinks=JSON.parse(read('ui/journey-code-links.json'));
 if(new Set(journeyLinks.map(j=>j.id)).size!==journeyLinks.length)throw Error('Duplicate journey reading path');
 for(const j of journeyLinks){
@@ -98,6 +103,6 @@ const rustTopics=deriveRustTopics({script:read('local-app/public/lenses.js'),con
 const legacyDetails=deriveLegacyDetails({pack:ctx.window.RETH_PACK,contexts,commit:target.commit});
 const routeRegistry=buildRouteRegistry({commit:target.commit,contexts,lessonLinks,journeyLinks,fileRoleLinks,componentLinks,operationLinks,areaReadings,guide,rustTopics,legacyDetails});
 const sites=discoverConsumerSites(productionFiles(root)),consumerInventory=verifyConsumerInventory({contexts,rustTopics,legacyDetails,sites,baseline:JSON.parse(read('ui/reading-consumer-sites.json')),registry:routeRegistry,reviewInputs:readReviewInputs(root)});
-const output='window.READING_HELP_DATA = '+JSON.stringify({commit:target.commit,version:target.version,terms:authored.terms,contexts,sourceOwners,lessonLinks,journeyLinks,fileRoleLinks,componentLinks,operationLinks,areaReadings,routeRegistry,rustTopics,legacyDetails,consumerInventory})+';\n';
+const output='window.READING_HELP_DATA = '+JSON.stringify({commit:target.commit,version:target.version,terms:authored.terms,contexts,sourceOwners,lessonLinks,primaryTrails,journeyLinks,fileRoleLinks,componentLinks,operationLinks,areaReadings,routeRegistry,rustTopics,legacyDetails,consumerInventory})+';\n';
 for(const dir of ['dist','local-app/public'])fs.writeFileSync(path.join(root,dir,'reading-help-data.js'),output);
 console.log(`Built ${Object.keys(contexts).length} contexts with ${Object.values(contexts).reduce((n,c)=>n+c.lines.length,0)} source-checked line hints; ${lessonLinks.reduce((n,l)=>n+l.readings.length,0)} lesson reading stages; ${journeyLinks.reduce((n,j)=>n+j.readings.length,0)} journey stages`);

@@ -503,6 +503,12 @@
     {
       "file": "dist/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-landmark",
+      "count": 4
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-layout-controls",
       "count": 3
     },
@@ -551,6 +557,12 @@
     {
       "file": "dist/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-primary",
+      "count": 1
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-ref",
       "count": 1
     },
@@ -588,6 +600,12 @@
       "file": "dist/reading-help.js",
       "type": "attribute",
       "value": "data-reading-target-line",
+      "count": 3
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-via",
       "count": 1
     },
     {
@@ -797,6 +815,12 @@
     {
       "file": "dist/reading-help.js",
       "type": "dataset",
+      "value": "readingLandmark",
+      "count": 1
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "dataset",
       "value": "readingLayoutMode",
       "count": 2
     },
@@ -852,7 +876,7 @@
       "file": "dist/reading-help.js",
       "type": "dataset",
       "value": "readingTargetLine",
-      "count": 5
+      "count": 6
     },
     {
       "file": "dist/reading-help.js",
@@ -1277,6 +1301,12 @@
     {
       "file": "docs/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-landmark",
+      "count": 4
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-layout-controls",
       "count": 3
     },
@@ -1325,6 +1355,12 @@
     {
       "file": "docs/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-primary",
+      "count": 1
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-ref",
       "count": 1
     },
@@ -1362,6 +1398,12 @@
       "file": "docs/reading-help.js",
       "type": "attribute",
       "value": "data-reading-target-line",
+      "count": 3
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-via",
       "count": 1
     },
     {
@@ -1571,6 +1613,12 @@
     {
       "file": "docs/reading-help.js",
       "type": "dataset",
+      "value": "readingLandmark",
+      "count": 1
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "dataset",
       "value": "readingLayoutMode",
       "count": 2
     },
@@ -1626,7 +1674,7 @@
       "file": "docs/reading-help.js",
       "type": "dataset",
       "value": "readingTargetLine",
-      "count": 5
+      "count": 6
     },
     {
       "file": "docs/reading-help.js",
@@ -2183,6 +2231,12 @@
     {
       "file": "local-app/public/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-landmark",
+      "count": 4
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-layout-controls",
       "count": 3
     },
@@ -2231,6 +2285,12 @@
     {
       "file": "local-app/public/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-primary",
+      "count": 1
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-ref",
       "count": 1
     },
@@ -2268,6 +2328,12 @@
       "file": "local-app/public/reading-help.js",
       "type": "attribute",
       "value": "data-reading-target-line",
+      "count": 3
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-via",
       "count": 1
     },
     {
@@ -2477,6 +2543,12 @@
     {
       "file": "local-app/public/reading-help.js",
       "type": "dataset",
+      "value": "readingLandmark",
+      "count": 1
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "dataset",
       "value": "readingLayoutMode",
       "count": 2
     },
@@ -2532,7 +2604,7 @@
       "file": "local-app/public/reading-help.js",
       "type": "dataset",
       "value": "readingTargetLine",
-      "count": 5
+      "count": 6
     },
     {
       "file": "local-app/public/reading-help.js",
@@ -2867,6 +2939,12 @@
     {
       "file": "ui/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-landmark",
+      "count": 4
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-layout-controls",
       "count": 3
     },
@@ -2915,6 +2993,12 @@
     {
       "file": "ui/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-primary",
+      "count": 1
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-ref",
       "count": 1
     },
@@ -2952,6 +3036,12 @@
       "file": "ui/reading-help.js",
       "type": "attribute",
       "value": "data-reading-target-line",
+      "count": 3
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-via",
       "count": 1
     },
     {
@@ -3161,6 +3251,12 @@
     {
       "file": "ui/reading-help.js",
       "type": "dataset",
+      "value": "readingLandmark",
+      "count": 1
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "dataset",
       "value": "readingLayoutMode",
       "count": 2
     },
@@ -3216,7 +3312,7 @@
       "file": "ui/reading-help.js",
       "type": "dataset",
       "value": "readingTargetLine",
-      "count": 5
+      "count": 6
     },
     {
       "file": "ui/reading-help.js",
@@ -3253,37 +3349,37 @@
     "dist/app.js": "82ca031f8d8f680e43e2730262d953b2f51de1897051bb8681a6c4d41b433668",
     "dist/area-reading.js": "7b55586b98bd06d92985e32bf901459cf81ca42ba286166cdc0802b6f18add68",
     "dist/atlas.js": "494e6a4706a835eecef81f0ebd91ece484f61f0326b621e0567061990c64d49a",
-    "dist/explore.html": "bb3704456361c0159349806cb0de0759f258c3dcb61527c230404a020e489bb5",
+    "dist/explore.html": "6afd78d7daafdb4768a4d7ff4b1fd83d5cd355bc844f3777f41fb8553167d0d7",
     "dist/guide-reading.js": "4bac2bb7b8d9397fd11eb254283589214fccbcb7539436e7fe26e3dca53950ce",
-    "dist/implementation.html": "2b7e9e05e4e738d88341fead3e9f057fb3f681abd1d123187bb16b123cf8401d",
-    "dist/index.html": "2dd6a4cdd9b985e6d3ff4eca93686c6bb6541f70f2fbaf49029b713299c3bdd9",
+    "dist/implementation.html": "e369882c0ee6d9d2e215046d9953e55fd15b9f3d8783f61ae0dcec3f95163148",
+    "dist/index.html": "93bde95b4761c3788064fc2001700bcfa47e8511dbb9d28ef075fadad895cabd",
     "dist/learning-content.js": "3fc8778066c0b439f76884c623f65e5e1b33a49b60f2f1810b40d2972dff1c1b",
     "dist/learning.js": "207f4f1e673368fa06215305f229a0fe92364351dac32e168478684cae0886ec",
     "dist/lenses-page.js": "cc3e8c2e3a1aa4c70a89fea2cf3dd12864e5e49237b533b1374c98adc7fcd852",
-    "dist/lenses.html": "5f8973813ed5bfe90d4579445e949a417f7367685e7b51b3dcd3f4bc391e097d",
+    "dist/lenses.html": "3dd7295ea85952f05267482ca1b130c4489cfcd619f8f573c6ccd35e3f7f29b3",
     "dist/lenses.js": "351119b89db13ba845c16282b44f2619837314e769cd04f9503d88849a11cbee",
-    "dist/reader.html": "6f571373def853d4b5febc2ba3c45f2b579ef209a3af8411165023973a639639",
-    "dist/reading-help.js": "b9adaaba01340e1d1d3a933a3978f969c22e0b3a3bfb707aad97a8bea13de23c",
-    "dist/startup.html": "d461c48147a6d11e6e8764d47bb535ffbf9b81e97cda3bc1dee8fb9c8f9aa808",
+    "dist/reader.html": "88ed6ae67b55a2fad61d791c1f99572a4e1f552f9522fdd08aa8015d38b4c769",
+    "dist/reading-help.js": "104d4c094725c5fe4853966f077c78118a5cb6923a002ca2287a6b577be875e8",
+    "dist/startup.html": "797405fb5818cc17722dbdba1e1a1b71e862486a43c46e0e6018bff8555ad810",
     "dist/studio.js": "bd9d2c3455390910722cb1939c4f37cdf4cba182801dcabaa1211d3e22a9543f",
-    "dist/zoom.html": "69ad419765105b57d0e5396b142113d1122261420d3c117a08910c83d2fb77db",
+    "dist/zoom.html": "3db31d7a87782bf006fb646121285bac3249a59eed2126aa42e2b4a1a9092e04",
     "dist/zoom.js": "ff61636b149b0087537805eafeb57ac73c4aa4cfeafc0fc055942626747107e0",
     "docs/guide-reading.js": "4bac2bb7b8d9397fd11eb254283589214fccbcb7539436e7fe26e3dca53950ce",
-    "docs/reading-guide.html": "d461c48147a6d11e6e8764d47bb535ffbf9b81e97cda3bc1dee8fb9c8f9aa808",
-    "docs/reading-help.js": "b9adaaba01340e1d1d3a933a3978f969c22e0b3a3bfb707aad97a8bea13de23c",
+    "docs/reading-guide.html": "797405fb5818cc17722dbdba1e1a1b71e862486a43c46e0e6018bff8555ad810",
+    "docs/reading-help.js": "104d4c094725c5fe4853966f077c78118a5cb6923a002ca2287a6b577be875e8",
     "local-app/core.mjs": "0a1024f2568cf9db183209b74bfb382ffa7ce8f55091c69e9d3de42cc4037614",
     "local-app/public/app.js": "510eabecea7d803cf35012da8bffa5887fc30b0ec594fefc88c8d900023e6a7e",
     "local-app/public/area-reading.js": "7b55586b98bd06d92985e32bf901459cf81ca42ba286166cdc0802b6f18add68",
-    "local-app/public/files.html": "344790caf77a323930933082089bfb4b579412f456283617196627b0ef4c1bda",
+    "local-app/public/files.html": "269c11322e07db836f28d85775d54f7f4b3583e3e7f6c799c8be745a2173a69e",
     "local-app/public/files.js": "e1fe65e71e39241df20c04f4f0aafcff2b178a4d8939b0dbc180e8b5280eca2b",
     "local-app/public/guide-reading.js": "4bac2bb7b8d9397fd11eb254283589214fccbcb7539436e7fe26e3dca53950ce",
-    "local-app/public/index.html": "a5fe5853a1fa9dbecf7d28ddf45576fb1e92d006432b313bfd8f810acc49c75f",
+    "local-app/public/index.html": "25f89c86e8aaa807aab7f15c1662c4a86ee20516e8b89e5b0a42359580699aa5",
     "local-app/public/learning-content.js": "3fc8778066c0b439f76884c623f65e5e1b33a49b60f2f1810b40d2972dff1c1b",
     "local-app/public/learning.js": "207f4f1e673368fa06215305f229a0fe92364351dac32e168478684cae0886ec",
     "local-app/public/lenses.js": "351119b89db13ba845c16282b44f2619837314e769cd04f9503d88849a11cbee",
-    "local-app/public/reader.html": "2429a1b57885c016a297551d62bd222f974ac221c301d71a2b79c2b5d1517fdf",
-    "local-app/public/reading-help.js": "b9adaaba01340e1d1d3a933a3978f969c22e0b3a3bfb707aad97a8bea13de23c",
-    "local-app/public/startup.html": "a844038ac806f8f92434a26f7eeaa346a997868fd83b2bcb7d4cf3a1610829b0",
+    "local-app/public/reader.html": "4ff47d82f60fdb55307a12052bb889f1bf7b8ed2ae012bd312257d444eae28a3",
+    "local-app/public/reading-help.js": "104d4c094725c5fe4853966f077c78118a5cb6923a002ca2287a6b577be875e8",
+    "local-app/public/startup.html": "764b968556e6c5d972738cc60ddcf38220c696593322ca87b5c085a988864327",
     "local-app/public/startup.js": "0a61be8ac93367efcd73a6c820db20d5f9eb6d8a0c24489666a432ff76163ad0",
     "local-app/public/studio.js": "bd9d2c3455390910722cb1939c4f37cdf4cba182801dcabaa1211d3e22a9543f",
     "local-app/server.mjs": "0ed0e236d026af52a642b6b234d9024ad1a91598a2767086608b63c7ac3282dc",
@@ -3292,7 +3388,7 @@
     "ui/learning-page.html": "a10cb35a875827f58685770949ef2fe8ef65a789204cc72980413f0a9c13c7a0",
     "ui/learning.js": "207f4f1e673368fa06215305f229a0fe92364351dac32e168478684cae0886ec",
     "ui/lenses-page.js": "cc3e8c2e3a1aa4c70a89fea2cf3dd12864e5e49237b533b1374c98adc7fcd852",
-    "ui/reading-help.js": "b9adaaba01340e1d1d3a933a3978f969c22e0b3a3bfb707aad97a8bea13de23c",
+    "ui/reading-help.js": "104d4c094725c5fe4853966f077c78118a5cb6923a002ca2287a6b577be875e8",
     "ui/studio.js": "bd9d2c3455390910722cb1939c4f37cdf4cba182801dcabaa1211d3e22a9543f"
   },
   "metadataFiles": [
@@ -3365,6 +3461,7 @@
     "ui/reading-help-content.json": "65bf249c888bfda783729a163294336dc5e242e7946f0b2caa856b769c04397a",
     "ui/area-source-excerpts.json": "a8cd4e38241d4f0e8f9d300ccd7b2602d1757fae6e9ca9764859ae76afa28f61",
     "ui/lesson-code-links.json": "66132c8032686c1630a8c0611f13601959c648235c6d7c70beefed52c64affd3",
+    "ui/lesson-primary-trails.json": "f4614e420649b98952cc54ec503f73a3d45bff168dbd6a439f3cb5f5fb114700",
     "ui/journey-code-links.json": "ec25df99272eb64dea9c372a91c5f8a80ec5df7e74163ae63166ec77b2185de6",
     "ui/operation-code-links.json": "78feeef7ef4b7a5c81d82492e32bd3fb4796bf3ca8be3368c311f0f33fc061e0",
     "ui/file-role-code-links.json": "832571aa9400b4326158be9c5b9e25eb6fd43a28553bc5c21adb8eabdfb43b54",

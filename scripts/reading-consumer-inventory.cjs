@@ -92,7 +92,7 @@ function readReviewInputs(root){
  // These are the actual meaning-bearing JSON contracts read by build-help,
  // including fields that are not copied into a route's short introduction.
  // The inventory boundary itself is deliberately not one of its own inputs.
- const files=['reading-target.json','ui/reading-help-content.json','ui/area-source-excerpts.json','ui/lesson-code-links.json','ui/journey-code-links.json','ui/operation-code-links.json','ui/file-role-code-links.json','ui/component-code-links.json','ui/area-readings.json','local-app/startup-guide.json','local-app/annotations.json'];
+ const files=['reading-target.json','ui/reading-help-content.json','ui/area-source-excerpts.json','ui/lesson-code-links.json','ui/lesson-primary-trails.json','ui/journey-code-links.json','ui/operation-code-links.json','ui/file-role-code-links.json','ui/component-code-links.json','ui/area-readings.json','local-app/startup-guide.json','local-app/annotations.json'];
  return Object.fromEntries(files.map(file=>{const text=fs.readFileSync(path.join(root,file),'utf8');JSON.parse(text);return [file,hash(text)];}));
 }
 function inventoryFingerprint({contexts,rustTopics,legacyDetails,sites,registry,reviewInputs}){

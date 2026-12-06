@@ -1,0 +1,162 @@
+{
+ "candidate": 8,
+ "revision": 2,
+ "record": "r6-primary-order-and-r5-sticky-fix",
+ "status": "in-progress-not-frozen",
+ "recordedAt": "2026-12-06",
+ "runtime": {
+  "baseCommit": "addde03",
+  "pinnedReth": "3d592ece6de8c4559987416a544fc215fd6d6921",
+  "sha256": {
+   "ui/reading-help.js": "104d4c094725c5fe4853966f077c78118a5cb6923a002ca2287a6b577be875e8",
+   "dist/reading-help.js": "104d4c094725c5fe4853966f077c78118a5cb6923a002ca2287a6b577be875e8",
+   "local-app/public/reading-help.js": "104d4c094725c5fe4853966f077c78118a5cb6923a002ca2287a6b577be875e8",
+   "dist/reading-help-data.js": "fa2ece1a5d4f552d7f47930c3e786e70e5ab1232ddc519632cd58730d3a4a92f",
+   "local-app/public/reading-help-data.js": "fa2ece1a5d4f552d7f47930c3e786e70e5ab1232ddc519632cd58730d3a4a92f",
+   "ui/lesson-primary-trails.json": "f4614e420649b98952cc54ec503f73a3d45bff168dbd6a439f3cb5f5fb114700"
+  }
+ },
+ "r6": {
+  "data": "ui/lesson-primary-trails.json",
+  "validator": "scripts/reading-primary-trails.cjs (used by build-help before data is written)",
+  "perLesson": {
+   "blockchain": {
+    "trails": 2,
+    "steps": 4,
+    "landmarks": 18,
+    "vias": {
+     "call": 0,
+     "macro": 1,
+     "request": 0,
+     "reply": 0,
+     "related": 1
+    }
+   },
+   "ethereum": {
+    "trails": 2,
+    "steps": 3,
+    "landmarks": 14,
+    "vias": {
+     "call": 0,
+     "macro": 0,
+     "request": 0,
+     "reply": 0,
+     "related": 1
+    }
+   },
+   "rpc": {
+    "trails": 2,
+    "steps": 5,
+    "landmarks": 19,
+    "vias": {
+     "call": 3,
+     "macro": 0,
+     "request": 0,
+     "reply": 0,
+     "related": 0
+    }
+   },
+   "send": {
+    "trails": 3,
+    "steps": 19,
+    "landmarks": 93,
+    "vias": {
+     "call": 15,
+     "macro": 0,
+     "request": 1,
+     "reply": 0,
+     "related": 0
+    }
+   },
+   "reading": {
+    "trails": 2,
+    "steps": 7,
+    "landmarks": 32,
+    "vias": {
+     "call": 5,
+     "macro": 0,
+     "request": 0,
+     "reply": 0,
+     "related": 0
+    }
+   },
+   "startup": {
+    "trails": 5,
+    "steps": 28,
+    "landmarks": 111,
+    "vias": {
+     "call": 19,
+     "macro": 0,
+     "request": 0,
+     "reply": 0,
+     "related": 4
+    }
+   },
+   "reth": {
+    "trails": 5,
+    "steps": 44,
+    "landmarks": 235,
+    "vias": {
+     "call": 32,
+     "macro": 0,
+     "request": 2,
+     "reply": 1,
+     "related": 4
+    }
+   }
+  },
+  "sourceIntegrity": {
+   "literalMatch": "pass: every landmark and every non-related via quotes its pinned row (build-help validation + probes/trailcheck.cjs; negative control: shifting one landmark line is rejected)",
+   "receiverChecks": "author-run, not independent: impl blocks / field types read at the pinned commit for Cli::run (interface.rs impl L101-106), CliApp::run (app.rs impl L38), NodeCommand::execute (node.rs impl L147; Commands::Node(Box<NodeCommand>) interface.rs L291), WithLaunchContext::node (builder/mod.rs impl L381), launch_with_debug_capabilities (impl L495), DebugNodeLauncherFuture::launch_node (debug.rs impl L144), EngineNodeLauncher::launch_node inherent (engine.rs impl L59), validate_block_with_state enclosing execute-choice/after-execute/root (payload_validator.rs L487), self.consensus is Arc<dyn FullConsensus> (payload_validator.rs L277) with Ethereum builder producing EthBeaconConsensus (ethereum/node/src/node.rs L804-807), apply_chain_update encloses the canonical excerpt (tree/mod.rs L1285), PersistenceHandle field (tree/mod.rs L295), start_save stores rx (persistence_state.rs L63-69), Pool::validate inherent (transaction-pool lib.rs impl L357)",
+   "needsReview": [
+    "startup running trail: exit.send(res) (engine.rs L410) and rx.await (L440) are paired by engine.rs L312, which is outside every displayed excerpt; the UI labels both lines but does not state the pairing",
+    "reth forkchoice trail: the tree arm that calls on_forkchoice_updated (tree/mod.rs L1647-1651) is outside the excerpts, so the link from the sender is typed 'related' (not a call/request)",
+    "reth persistence: send_action -> PersistenceService.incoming pairing (persistence.rs L320-335) is outside the save-queue/save-worker excerpts; typed 'request' on the matching SaveBlocks variant"
+   ],
+   "independentReview": "not-measured (agent review started, result not yet recorded)"
+  },
+  "unitTests": "local-app/test/primary-reading-order.test.mjs: 4/4 pass; full suite 123/123; legacy smoke/atlas/zoom pass",
+  "fixedPoint": "pass: pipeline run twice, byte-identical; consumer baseline changed only for new attributes data-reading-landmark/primary/via, data-reading-target-line and readingTargetLine counts, reviewInputs (new ui/lesson-primary-trails.json) and file digests"
+ },
+ "r5StickyFix": {
+  "firstFailure": {
+   "probe": "probes/r6lm.cjs",
+   "runtime": "pre-fix renderer (this tree before the safeTop change)",
+   "surface": "static",
+   "profile": "new/first",
+   "result": {
+    "blockchain": "18 pass",
+    "ethereum": "14 pass",
+    "rpc": "19 pass",
+    "send": "85 pass / 8 fail",
+    "reading": "21 pass / 10 fail / 1 needs-review",
+    "startup": "105 pass / 6 fail",
+    "reth": "228 pass / 7 fail"
+   },
+   "cause": "alignReadingTarget counted the not-yet-stuck sticky .learn-code-phases at its current (low) position, giving scrollMarginTop ~1221px so scrollIntoView did not move the window"
+  },
+  "fix": "ui/reading-help.js: fixed bars count only when pinned at the top; sticky bars count as style.top + height (where they will stick after scrolling)",
+  "afterFix": {
+   "static new/first": "522/522 landmarks pass",
+   "browserRegression": "local-app/test/browser/primary-order-navigation.mjs PASS on local+static for first and other; FAIL on a copy with only the fix reverted"
+  },
+  "notMeasuredYet": [
+   "landmark probe for new/other and known/rust, and local surface",
+   "full R5 matrix (r5all + r5gen) on the fixed runtime"
+  ]
+ },
+ "priorR5RunOnAddde03": {
+  "note": "measured addde03 generated files (pre-fix alignment); kept as before-record",
+  "r5all": "all 7 lessons x 3 profiles x static/local: pass apart from cold entries",
+  "r5gen new/first": "pass except file-role local 1 fail (known L81 harness auto-scroll, needs-review)",
+  "r5gen new/other, known/rust": "not-measured (stopped because the renderer changed)"
+ },
+ "notDone": [
+  "Independent source-fidelity review of the trails",
+  "Full R5 rerun and landmark probe across all profiles/surfaces on this runtime",
+  "Freeze, formal two-round matrix, AI persona reruns",
+  "Human learning (0) and whole-code coverage remain unmet"
+ ],
+ "functionalLoopComplete": false,
+ "humanParticipants": 0
+}

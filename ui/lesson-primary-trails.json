@@ -1,0 +1,3778 @@
+{
+  "version": 1,
+  "commit": "3d592ece6de8c4559987416a544fc215fd6d6921",
+  "lessons": [
+    {
+      "lesson": "blockchain",
+      "question": "届いたブロックを、ノードはどの条件で確かめるか",
+      "trails": [
+        {
+          "id": "parent-link",
+          "title": "ブロックの見出しと親の見出しを受け取り、つながりを検査する",
+          "steps": [
+            {
+              "context": "area:block-link",
+              "landmarks": [
+                {
+                  "line": 290,
+                  "match": "validate_against_parent_hash_number",
+                  "role": "input"
+                },
+                {
+                  "line": 294,
+                  "match": "parent.hash() != header.parent_hash()",
+                  "role": "condition"
+                },
+                {
+                  "line": 295,
+                  "match": "ParentHashMismatch",
+                  "role": "error"
+                },
+                {
+                  "line": 309,
+                  "match": "parent_number != header.number()",
+                  "role": "condition"
+                },
+                {
+                  "line": 316,
+                  "match": "Ok(())",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:foundation",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 115,
+                  "match": "pub static MAINNET",
+                  "role": "result"
+                },
+                {
+                  "line": 121,
+                  "match": "genesis_header: SealedHeader::new(",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "network-events",
+          "title": "ノードが通信の出来事を受け取り、処理する",
+          "steps": [
+            {
+              "context": "startup:network",
+              "landmarks": [
+                {
+                  "line": 1137,
+                  "match": "fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>)",
+                  "role": "input"
+                },
+                {
+                  "line": 1176,
+                  "match": "this.from_handle_rx.poll_next_unpin(cx)",
+                  "role": "wait"
+                },
+                {
+                  "line": 1177,
+                  "match": "this.on_handle_message(msg)",
+                  "role": "call"
+                },
+                {
+                  "line": 1188,
+                  "match": "this.on_swarm_event(event)",
+                  "role": "call"
+                },
+                {
+                  "line": 1194,
+                  "match": "if maybe_more_handle_messages || maybe_more_swarm_events",
+                  "role": "condition"
+                },
+                {
+                  "line": 1202,
+                  "match": "Poll::Pending",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:network-budget",
+              "via": {
+                "kind": "macro",
+                "line": 1172,
+                "match": "poll_nested_stream_with_budget!("
+              },
+              "landmarks": [
+                {
+                  "line": 45,
+                  "match": "match $poll_stream",
+                  "role": "wait"
+                },
+                {
+                  "line": 47,
+                  "match": "$on_ready_some(item)",
+                  "role": "call"
+                },
+                {
+                  "line": 50,
+                  "match": "if budget == 0",
+                  "role": "condition"
+                },
+                {
+                  "line": 51,
+                  "match": "break true",
+                  "role": "result"
+                },
+                {
+                  "line": 58,
+                  "match": "Poll::Pending => break false",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lesson": "ethereum",
+      "question": "状態を読む処理と、取引を実行して結果を記録する処理はどこか",
+      "trails": [
+        {
+          "id": "account-state",
+          "title": "アドレスを受け取り、口座の現在の状態を読む",
+          "steps": [
+            {
+              "context": "area:storage-account",
+              "landmarks": [
+                {
+                  "line": 73,
+                  "match": "fn basic_account(&self, address: &Address)",
+                  "role": "input"
+                },
+                {
+                  "line": 74,
+                  "match": "if self.0.cached_storage_settings().use_hashed_state()",
+                  "role": "condition"
+                },
+                {
+                  "line": 77,
+                  "match": "get_by_encoded_key::<tables::HashedAccounts>",
+                  "role": "call"
+                },
+                {
+                  "line": 80,
+                  "match": "get_by_encoded_key::<tables::PlainAccountState>",
+                  "role": "call"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "execute-block",
+          "title": "ブロックを受け取り、取引を順に実行して結果をまとめる",
+          "steps": [
+            {
+              "context": "area:execution",
+              "landmarks": [
+                {
+                  "line": 598,
+                  "match": "block: &RecoveredBlock",
+                  "role": "input"
+                },
+                {
+                  "line": 614,
+                  "match": "executor.apply_pre_execution_changes()?",
+                  "role": "call"
+                },
+                {
+                  "line": 620,
+                  "match": "for tx in block.transactions_recovered()",
+                  "role": "condition"
+                },
+                {
+                  "line": 621,
+                  "match": "executor.execute_transaction(tx)?",
+                  "role": "call"
+                },
+                {
+                  "line": 627,
+                  "match": "executor.apply_post_execution_changes()?",
+                  "role": "call"
+                },
+                {
+                  "line": 631,
+                  "match": "Ok(result)",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:execution-receipt",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 16,
+                  "match": "fn build_receipt",
+                  "role": "input"
+                },
+                {
+                  "line": 22,
+                  "match": "success: result.is_success()",
+                  "role": "result"
+                },
+                {
+                  "line": 23,
+                  "match": "cumulative_gas_used",
+                  "role": "result"
+                },
+                {
+                  "line": 24,
+                  "match": "logs: result.into_logs()",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lesson": "rpc",
+      "question": "残高の問い合わせと取引の送信は、それぞれ何を受け取り、どこへ渡し、何を返すか",
+      "trails": [
+        {
+          "id": "balance",
+          "title": "eth_getBalance：アドレスと参照時点を受け取り、残高を返す",
+          "steps": [
+            {
+              "context": "area:rpc-balance-entry",
+              "landmarks": [
+                {
+                  "line": 696,
+                  "match": "async fn balance(&self, address: Address, block_number: Option<BlockId>) -> RpcResult<U256>",
+                  "role": "input"
+                },
+                {
+                  "line": 698,
+                  "match": "EthState::balance(self, address, block_number).await?",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:rpc-balance-read",
+              "via": {
+                "kind": "call",
+                "line": 698,
+                "match": "EthState::balance(self, address, block_number)"
+              },
+              "landmarks": [
+                {
+                  "line": 84,
+                  "match": "self.spawn_blocking_io_with_state(block_id.unwrap_or_default()",
+                  "role": "call"
+                },
+                {
+                  "line": 86,
+                  "match": ".account_balance(&address)",
+                  "role": "call"
+                },
+                {
+                  "line": 87,
+                  "match": ".map_err(Self::Error::from_eth_err)?",
+                  "role": "error"
+                },
+                {
+                  "line": 88,
+                  "match": ".unwrap_or_default())",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "send-raw",
+          "title": "eth_sendRawTransaction：署名済みのバイト列を受け取り、送信者を復元する",
+          "steps": [
+            {
+              "context": "tx:rpc",
+              "landmarks": [
+                {
+                  "line": 921,
+                  "match": "async fn send_raw_transaction(&self, tx: Bytes) -> RpcResult<B256>",
+                  "role": "input"
+                },
+                {
+                  "line": 923,
+                  "match": "EthTransactions::send_raw_transaction(self, tx).await?",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "tx:recover",
+              "via": {
+                "kind": "call",
+                "line": 923,
+                "match": "EthTransactions::send_raw_transaction(self, tx)"
+              },
+              "landmarks": [
+                {
+                  "line": 89,
+                  "match": "self.recover_raw_pool_transaction(&tx)?",
+                  "role": "call"
+                },
+                {
+                  "line": 90,
+                  "match": "self.send_pool_transaction(",
+                  "role": "call"
+                },
+                {
+                  "line": 100,
+                  "match": "match self.eth_api_settings().sender_recovery_cache.as_ref()",
+                  "role": "condition"
+                },
+                {
+                  "line": 106,
+                  "match": "<PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx)",
+                  "role": "call"
+                },
+                {
+                  "line": 108,
+                  "match": ".map_err(Self::Error::from_eth_err)",
+                  "role": "error"
+                }
+              ]
+            },
+            {
+              "context": "tx:recovery-hook",
+              "via": {
+                "kind": "call",
+                "line": 106,
+                "match": "<PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx)"
+              },
+              "landmarks": [
+                {
+                  "line": 1436,
+                  "match": "fn recover_raw_transaction(data: &[u8]) -> Result<Self, RawPoolTransactionError>",
+                  "role": "input"
+                },
+                {
+                  "line": 1437,
+                  "match": "Self::decode_raw_transaction(data)?",
+                  "role": "call"
+                },
+                {
+                  "line": 1438,
+                  "match": "InvalidTransactionSignature",
+                  "role": "error"
+                },
+                {
+                  "line": 1460,
+                  "match": "if data.is_empty()",
+                  "role": "condition"
+                },
+                {
+                  "line": 1461,
+                  "match": "EmptyRawTransactionData",
+                  "role": "error"
+                },
+                {
+                  "line": 1464,
+                  "match": "Self::Pooled::decode_2718_exact(data)",
+                  "role": "call"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lesson": "send",
+      "question": "受け取った署名済み取引がプールへ入る通常の経路で、入力・主な分岐・結果と返答の出どころはどこか",
+      "trails": [
+        {
+          "id": "rpc-to-request",
+          "title": "RPCが署名済みのバイト列を受け取り、プールへの追加を依頼して返答を待つ",
+          "steps": [
+            {
+              "context": "tx:rpc",
+              "landmarks": [
+                {
+                  "line": 921,
+                  "match": "async fn send_raw_transaction(&self, tx: Bytes) -> RpcResult<B256>",
+                  "role": "input"
+                },
+                {
+                  "line": 923,
+                  "match": "EthTransactions::send_raw_transaction(self, tx).await?",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "tx:recover",
+              "via": {
+                "kind": "call",
+                "line": 923,
+                "match": "EthTransactions::send_raw_transaction(self, tx)"
+              },
+              "landmarks": [
+                {
+                  "line": 89,
+                  "match": "self.recover_raw_pool_transaction(&tx)?",
+                  "role": "call"
+                },
+                {
+                  "line": 90,
+                  "match": "self.send_pool_transaction(",
+                  "role": "call"
+                },
+                {
+                  "line": 100,
+                  "match": "match self.eth_api_settings().sender_recovery_cache.as_ref()",
+                  "role": "condition"
+                },
+                {
+                  "line": 106,
+                  "match": "<PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx)",
+                  "role": "call"
+                },
+                {
+                  "line": 108,
+                  "match": ".map_err(Self::Error::from_eth_err)",
+                  "role": "error"
+                }
+              ]
+            },
+            {
+              "context": "tx:recovery-hook",
+              "via": {
+                "kind": "call",
+                "line": 106,
+                "match": "<PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx)"
+              },
+              "landmarks": [
+                {
+                  "line": 1436,
+                  "match": "fn recover_raw_transaction(data: &[u8]) -> Result<Self, RawPoolTransactionError>",
+                  "role": "input"
+                },
+                {
+                  "line": 1437,
+                  "match": "Self::decode_raw_transaction(data)?",
+                  "role": "call"
+                },
+                {
+                  "line": 1438,
+                  "match": "InvalidTransactionSignature",
+                  "role": "error"
+                },
+                {
+                  "line": 1460,
+                  "match": "if data.is_empty()",
+                  "role": "condition"
+                },
+                {
+                  "line": 1461,
+                  "match": "EmptyRawTransactionData",
+                  "role": "error"
+                },
+                {
+                  "line": 1464,
+                  "match": "Self::Pooled::decode_2718_exact(data)",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "tx:submit",
+              "via": {
+                "kind": "call",
+                "from": "tx:recover",
+                "line": 90,
+                "match": "self.send_pool_transaction("
+              },
+              "landmarks": [
+                {
+                  "line": 32,
+                  "match": "async fn send_pool_transaction(",
+                  "role": "input"
+                },
+                {
+                  "line": 89,
+                  "match": "if let Some(client) = self.raw_tx_forwarder()",
+                  "role": "condition"
+                },
+                {
+                  "line": 97,
+                  "match": "client.request(\"eth_sendRawTransaction\", (rlp_hex,)).await",
+                  "role": "request"
+                },
+                {
+                  "line": 104,
+                  "match": "return Ok(hash);",
+                  "role": "result"
+                },
+                {
+                  "line": 111,
+                  "match": "self.inner.add_pool_transaction(origin, pool_transaction).await?",
+                  "role": "call"
+                },
+                {
+                  "line": 113,
+                  "match": "Ok(hash)",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "tx:queue",
+              "via": {
+                "kind": "call",
+                "line": 111,
+                "match": "self.inner.add_pool_transaction(origin, pool_transaction)"
+              },
+              "landmarks": [
+                {
+                  "line": 491,
+                  "match": "pub async fn add_pool_transaction(",
+                  "role": "input"
+                },
+                {
+                  "line": 496,
+                  "match": "let (response_tx, response_rx) = tokio::sync::oneshot::channel();",
+                  "role": "reply"
+                },
+                {
+                  "line": 500,
+                  "match": ".send(request)",
+                  "role": "request"
+                },
+                {
+                  "line": 501,
+                  "match": "BatchTxSendError",
+                  "role": "error"
+                },
+                {
+                  "line": 503,
+                  "match": "Ok(response_rx.await??)",
+                  "role": "wait"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "batch-to-pool",
+          "title": "キューから追加の依頼を受け取り、プールへ渡して要求元へ返答する",
+          "steps": [
+            {
+              "context": "area:send-receive",
+              "landmarks": [
+                {
+                  "line": 119,
+                  "match": "this.request_rx.poll_recv_many(cx, this.buf, *this.max_batch_size)",
+                  "role": "wait"
+                },
+                {
+                  "line": 121,
+                  "match": "if !this.buf.is_empty()",
+                  "role": "condition"
+                },
+                {
+                  "line": 125,
+                  "match": "Self::process_batch(&pool, batch).await",
+                  "role": "call"
+                },
+                {
+                  "line": 133,
+                  "match": "return Poll::Pending",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "tx:batch",
+              "via": {
+                "kind": "call",
+                "line": 125,
+                "match": "Self::process_batch(&pool, batch)"
+              },
+              "landmarks": [
+                {
+                  "line": 76,
+                  "match": "async fn process_batch(pool: &Pool, batch: Vec<BatchTxRequest<Pool::Transaction>>)",
+                  "role": "input"
+                },
+                {
+                  "line": 77,
+                  "match": "if batch.len() == 1",
+                  "role": "condition"
+                },
+                {
+                  "line": 71,
+                  "match": "pool.add_transaction(origin, pool_tx).await",
+                  "role": "call"
+                },
+                {
+                  "line": 72,
+                  "match": "response_tx.send(pool_result)",
+                  "role": "reply"
+                },
+                {
+                  "line": 85,
+                  "match": "if let Some(origin) = batch_iter.next().map(|req| req.origin)",
+                  "role": "condition"
+                },
+                {
+                  "line": 91,
+                  "match": "pool.add_transactions(origin, transactions).await",
+                  "role": "call"
+                },
+                {
+                  "line": 101,
+                  "match": "pool.add_transactions_with_origins(transactions).await",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "tx:pool",
+              "via": {
+                "kind": "call",
+                "line": 71,
+                "match": "pool.add_transaction(origin, pool_tx)"
+              },
+              "landmarks": [
+                {
+                  "line": 500,
+                  "match": "self.validate(origin, transaction).await",
+                  "role": "call"
+                },
+                {
+                  "line": 501,
+                  "match": "self.pool.add_transactions(origin, std::iter::once(tx))",
+                  "role": "call"
+                },
+                {
+                  "line": 502,
+                  "match": "results.pop()",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:send-pool-limit",
+              "via": {
+                "kind": "call",
+                "line": 501,
+                "match": "self.pool.add_transactions(origin, std::iter::once(tx))"
+              },
+              "landmarks": [
+                {
+                  "line": 666,
+                  "match": "self.add_transactions_with_origins(",
+                  "role": "call"
+                },
+                {
+                  "line": 682,
+                  "match": "let mut pool = self.pool.write();",
+                  "role": "wait"
+                },
+                {
+                  "line": 687,
+                  "match": "self.add_transaction(&mut pool, origin, tx, timestamp)",
+                  "role": "call"
+                },
+                {
+                  "line": 701,
+                  "match": "if results.iter().any(Result::is_ok)",
+                  "role": "condition"
+                },
+                {
+                  "line": 702,
+                  "match": "pool.discard_worst()",
+                  "role": "call"
+                },
+                {
+                  "line": 736,
+                  "match": "PoolErrorKind::DiscardedOnInsert",
+                  "role": "error"
+                },
+                {
+                  "line": 741,
+                  "match": "results",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:send-pool-add",
+              "via": {
+                "kind": "call",
+                "line": 687,
+                "match": "self.add_transaction(&mut pool, origin, tx, timestamp)"
+              },
+              "landmarks": [
+                {
+                  "line": 585,
+                  "match": "match tx {",
+                  "role": "condition"
+                },
+                {
+                  "line": 586,
+                  "match": "TransactionValidationOutcome::Valid {",
+                  "role": "condition"
+                },
+                {
+                  "line": 618,
+                  "match": "pool.add_transaction(tx, balance, state_nonce, bytecode_hash)",
+                  "role": "call"
+                },
+                {
+                  "line": 627,
+                  "match": "(Ok(AddedTransactionOutcome { hash, state }), Some(meta))",
+                  "role": "result"
+                },
+                {
+                  "line": 629,
+                  "match": "TransactionValidationOutcome::Invalid(tx, err)",
+                  "role": "condition"
+                },
+                {
+                  "line": 631,
+                  "match": "PoolError::new(*tx.hash(), err)",
+                  "role": "error"
+                },
+                {
+                  "line": 633,
+                  "match": "TransactionValidationOutcome::Error(tx_hash, err)",
+                  "role": "condition"
+                },
+                {
+                  "line": 635,
+                  "match": "PoolError::other(tx_hash, err)",
+                  "role": "error"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "validation",
+          "title": "プールが取引の検証を依頼し、データと状態の条件で判定する",
+          "steps": [
+            {
+              "context": "area:send-validation-dispatch",
+              "landmarks": [
+                {
+                  "line": 384,
+                  "match": "async fn validate(",
+                  "role": "input"
+                },
+                {
+                  "line": 389,
+                  "match": "self.pool.validator().validate_transaction(origin, transaction).await",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:send-validation-task",
+              "via": {
+                "kind": "call",
+                "line": 389,
+                "match": "validate_transaction(origin, transaction)"
+              },
+              "landmarks": [
+                {
+                  "line": 239,
+                  "match": "let (tx, rx) = oneshot::channel();",
+                  "role": "reply"
+                },
+                {
+                  "line": 244,
+                  "match": "validator.validate_transaction(origin, transaction).await",
+                  "role": "call"
+                },
+                {
+                  "line": 245,
+                  "match": "let _ = tx.send(res);",
+                  "role": "reply"
+                },
+                {
+                  "line": 247,
+                  "match": "self.to_validation_task.send(fut).await",
+                  "role": "request"
+                },
+                {
+                  "line": 249,
+                  "match": "if res.is_err()",
+                  "role": "condition"
+                },
+                {
+                  "line": 252,
+                  "match": "ValidationServiceUnreachable",
+                  "role": "error"
+                },
+                {
+                  "line": 257,
+                  "match": "match rx.await",
+                  "role": "wait"
+                }
+              ]
+            },
+            {
+              "context": "area:send-validation-worker",
+              "via": {
+                "kind": "request",
+                "line": 247,
+                "match": "self.to_validation_task.send(fut)"
+              },
+              "landmarks": [
+                {
+                  "line": 63,
+                  "match": "self.validation_jobs.lock().await.next().await",
+                  "role": "wait"
+                },
+                {
+                  "line": 64,
+                  "match": "let Some(task) = task else { break };",
+                  "role": "condition"
+                },
+                {
+                  "line": 65,
+                  "match": "task.await;",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:send-validation-entry",
+              "via": {
+                "kind": "call",
+                "from": "area:send-validation-task",
+                "line": 244,
+                "match": "validator.validate_transaction(origin, transaction)"
+              },
+              "landmarks": [
+                {
+                  "line": 1010,
+                  "match": "async fn validate_transaction(",
+                  "role": "input"
+                },
+                {
+                  "line": 1015,
+                  "match": "self.validate_one(origin, transaction)",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:send-validation-order",
+              "via": {
+                "kind": "call",
+                "line": 1015,
+                "match": "self.validate_one(origin, transaction)"
+              },
+              "landmarks": [
+                {
+                  "line": 377,
+                  "match": "self.validate_one_with_provider(origin, transaction, &mut state, || self.client.latest())",
+                  "role": "call"
+                },
+                {
+                  "line": 411,
+                  "match": "match self.validate_stateless(origin, &transaction)",
+                  "role": "condition"
+                },
+                {
+                  "line": 416,
+                  "match": "match state_provider()",
+                  "role": "call"
+                },
+                {
+                  "line": 421,
+                  "match": "return TransactionValidationOutcome::Error(",
+                  "role": "error"
+                },
+                {
+                  "line": 431,
+                  "match": "self.validate_stateful(origin, transaction, state)",
+                  "role": "call"
+                },
+                {
+                  "line": 433,
+                  "match": "Err(err) => TransactionValidationOutcome::Invalid(transaction, err)",
+                  "role": "error"
+                }
+              ]
+            },
+            {
+              "context": "area:send-stateless",
+              "via": {
+                "kind": "call",
+                "line": 411,
+                "match": "self.validate_stateless(origin, &transaction)"
+              },
+              "landmarks": [
+                {
+                  "line": 461,
+                  "match": "match transaction.ty()",
+                  "role": "condition"
+                },
+                {
+                  "line": 490,
+                  "match": "transaction.nonce() == u64::MAX",
+                  "role": "condition"
+                },
+                {
+                  "line": 516,
+                  "match": "if tx_size > self.max_tx_input_bytes",
+                  "role": "condition"
+                },
+                {
+                  "line": 535,
+                  "match": "if transaction_gas_limit > block_gas_limit",
+                  "role": "condition"
+                },
+                {
+                  "line": 553,
+                  "match": "transaction.max_priority_fee_per_gas() > Some(transaction.max_fee_per_gas())",
+                  "role": "condition"
+                },
+                {
+                  "line": 594,
+                  "match": "chain_id != self.chain_id()",
+                  "role": "condition"
+                },
+                {
+                  "line": 610,
+                  "match": "ensure_intrinsic_gas(transaction, &self.fork_tracker)",
+                  "role": "call"
+                },
+                {
+                  "line": 654,
+                  "match": "Ok(())",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:send-stateful",
+              "via": {
+                "kind": "call",
+                "from": "area:send-validation-order",
+                "line": 431,
+                "match": "self.validate_stateful(origin, transaction, state)"
+              },
+              "landmarks": [
+                {
+                  "line": 671,
+                  "match": "state.basic_account(transaction.sender_ref())",
+                  "role": "call"
+                },
+                {
+                  "line": 679,
+                  "match": "self.validate_sender_bytecode(&transaction, &account, &state)",
+                  "role": "call"
+                },
+                {
+                  "line": 687,
+                  "match": "self.validate_sender_nonce(&transaction, &account)",
+                  "role": "call"
+                },
+                {
+                  "line": 693,
+                  "match": "self.validate_sender_balance(&transaction, &account)",
+                  "role": "call"
+                },
+                {
+                  "line": 698,
+                  "match": "self.validate_eip4844(&mut transaction)",
+                  "role": "call"
+                },
+                {
+                  "line": 712,
+                  "match": "TransactionValidationOutcome::Valid {",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:send-nonce",
+              "via": {
+                "kind": "call",
+                "line": 687,
+                "match": "self.validate_sender_nonce(&transaction, &account)"
+              },
+              "landmarks": [
+                {
+                  "line": 774,
+                  "match": "if tx_nonce < sender.nonce",
+                  "role": "condition"
+                },
+                {
+                  "line": 775,
+                  "match": "InvalidTransactionError::NonceNotConsistent",
+                  "role": "error"
+                },
+                {
+                  "line": 781,
+                  "match": "Ok(())",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:pool-balance",
+              "via": {
+                "kind": "call",
+                "from": "area:send-stateful",
+                "line": 693,
+                "match": "self.validate_sender_balance(&transaction, &account)"
+              },
+              "landmarks": [
+                {
+                  "line": 792,
+                  "match": "if !self.disable_balance_check && cost > &sender.balance",
+                  "role": "condition"
+                },
+                {
+                  "line": 794,
+                  "match": "InvalidTransactionError::InsufficientFunds(",
+                  "role": "error"
+                },
+                {
+                  "line": 799,
+                  "match": "Ok(())",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lesson": "reading",
+      "question": "短いRPC関数から始め、追加の依頼を送れた時点と、追加結果が返る時点はどこか",
+      "trails": [
+        {
+          "id": "entry-to-request",
+          "title": "RPCの入口から、送信先を選んで追加を依頼するまで",
+          "steps": [
+            {
+              "context": "tx:rpc",
+              "landmarks": [
+                {
+                  "line": 921,
+                  "match": "async fn send_raw_transaction(&self, tx: Bytes) -> RpcResult<B256>",
+                  "role": "input"
+                },
+                {
+                  "line": 923,
+                  "match": "EthTransactions::send_raw_transaction(self, tx).await?",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "tx:recover",
+              "via": {
+                "kind": "call",
+                "line": 923,
+                "match": "EthTransactions::send_raw_transaction(self, tx)"
+              },
+              "landmarks": [
+                {
+                  "line": 89,
+                  "match": "self.recover_raw_pool_transaction(&tx)?",
+                  "role": "call"
+                },
+                {
+                  "line": 90,
+                  "match": "self.send_pool_transaction(",
+                  "role": "call"
+                },
+                {
+                  "line": 100,
+                  "match": "match self.eth_api_settings().sender_recovery_cache.as_ref()",
+                  "role": "condition"
+                },
+                {
+                  "line": 106,
+                  "match": "<PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx)",
+                  "role": "call"
+                },
+                {
+                  "line": 108,
+                  "match": ".map_err(Self::Error::from_eth_err)",
+                  "role": "error"
+                }
+              ]
+            },
+            {
+              "context": "tx:submit",
+              "via": {
+                "kind": "call",
+                "line": 90,
+                "match": "self.send_pool_transaction("
+              },
+              "landmarks": [
+                {
+                  "line": 32,
+                  "match": "async fn send_pool_transaction(",
+                  "role": "input"
+                },
+                {
+                  "line": 89,
+                  "match": "if let Some(client) = self.raw_tx_forwarder()",
+                  "role": "condition"
+                },
+                {
+                  "line": 97,
+                  "match": "client.request(\"eth_sendRawTransaction\", (rlp_hex,)).await",
+                  "role": "request"
+                },
+                {
+                  "line": 104,
+                  "match": "return Ok(hash);",
+                  "role": "result"
+                },
+                {
+                  "line": 111,
+                  "match": "self.inner.add_pool_transaction(origin, pool_transaction).await?",
+                  "role": "call"
+                },
+                {
+                  "line": 113,
+                  "match": "Ok(hash)",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "tx:queue",
+              "via": {
+                "kind": "call",
+                "line": 111,
+                "match": "self.inner.add_pool_transaction(origin, pool_transaction)"
+              },
+              "landmarks": [
+                {
+                  "line": 491,
+                  "match": "pub async fn add_pool_transaction(",
+                  "role": "input"
+                },
+                {
+                  "line": 496,
+                  "match": "let (response_tx, response_rx) = tokio::sync::oneshot::channel();",
+                  "role": "reply"
+                },
+                {
+                  "line": 500,
+                  "match": ".send(request)",
+                  "role": "request"
+                },
+                {
+                  "line": 501,
+                  "match": "BatchTxSendError",
+                  "role": "error"
+                },
+                {
+                  "line": 503,
+                  "match": "Ok(response_rx.await??)",
+                  "role": "wait"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "request-to-reply",
+          "title": "依頼の受け手がプールへ渡し、結果を返答口へ送るまで",
+          "steps": [
+            {
+              "context": "area:send-receive",
+              "landmarks": [
+                {
+                  "line": 119,
+                  "match": "this.request_rx.poll_recv_many(cx, this.buf, *this.max_batch_size)",
+                  "role": "wait"
+                },
+                {
+                  "line": 121,
+                  "match": "if !this.buf.is_empty()",
+                  "role": "condition"
+                },
+                {
+                  "line": 125,
+                  "match": "Self::process_batch(&pool, batch).await",
+                  "role": "call"
+                },
+                {
+                  "line": 133,
+                  "match": "return Poll::Pending",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "tx:batch",
+              "via": {
+                "kind": "call",
+                "line": 125,
+                "match": "Self::process_batch(&pool, batch)"
+              },
+              "landmarks": [
+                {
+                  "line": 76,
+                  "match": "async fn process_batch(pool: &Pool, batch: Vec<BatchTxRequest<Pool::Transaction>>)",
+                  "role": "input"
+                },
+                {
+                  "line": 77,
+                  "match": "if batch.len() == 1",
+                  "role": "condition"
+                },
+                {
+                  "line": 71,
+                  "match": "pool.add_transaction(origin, pool_tx).await",
+                  "role": "call"
+                },
+                {
+                  "line": 72,
+                  "match": "response_tx.send(pool_result)",
+                  "role": "reply"
+                },
+                {
+                  "line": 85,
+                  "match": "if let Some(origin) = batch_iter.next().map(|req| req.origin)",
+                  "role": "condition"
+                },
+                {
+                  "line": 91,
+                  "match": "pool.add_transactions(origin, transactions).await",
+                  "role": "call"
+                },
+                {
+                  "line": 101,
+                  "match": "pool.add_transactions_with_origins(transactions).await",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "tx:pool",
+              "via": {
+                "kind": "call",
+                "line": 71,
+                "match": "pool.add_transaction(origin, pool_tx)"
+              },
+              "landmarks": [
+                {
+                  "line": 500,
+                  "match": "self.validate(origin, transaction).await",
+                  "role": "call"
+                },
+                {
+                  "line": 501,
+                  "match": "self.pool.add_transactions(origin, std::iter::once(tx))",
+                  "role": "call"
+                },
+                {
+                  "line": 502,
+                  "match": "results.pop()",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lesson": "startup",
+      "question": "mainから何を順に受け渡してノードを組み立て、起動後はどこで待ち、何で止まるか",
+      "trails": [
+        {
+          "id": "cli-frame",
+          "title": "コマンドを解釈し、終了・異常・停止信号を見張る枠の中で、渡された起動関数を呼ぶ",
+          "steps": [
+            {
+              "context": "startup:entry",
+              "landmarks": [
+                {
+                  "line": 40,
+                  "match": "Cli::<EthereumChainSpecParser>::parse().run(",
+                  "role": "call"
+                },
+                {
+                  "line": 46,
+                  "match": "eprintln!(\"Error: {err:?}\");",
+                  "role": "error"
+                },
+                {
+                  "line": 47,
+                  "match": "std::process::exit(1);",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-cli-entry",
+              "via": {
+                "kind": "call",
+                "line": 40,
+                "match": "Cli::<EthereumChainSpecParser>::parse().run("
+              },
+              "landmarks": [
+                {
+                  "line": 158,
+                  "match": "pub fn run<L, Fut>(self, launcher: L)",
+                  "role": "input"
+                },
+                {
+                  "line": 164,
+                  "match": "self.configure()",
+                  "role": "call"
+                },
+                {
+                  "line": 165,
+                  "match": ".run(FnLauncher::new::<C, Ext>(",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-cli-configure",
+              "via": {
+                "kind": "call",
+                "line": 164,
+                "match": "self.configure()"
+              },
+              "landmarks": [
+                {
+                  "line": 112,
+                  "match": "pub fn configure(self) -> CliApp<C, Ext, Rpc, SubCmd>",
+                  "role": "input"
+                },
+                {
+                  "line": 113,
+                  "match": "CliApp::new(self)",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-cli-prepare",
+              "via": {
+                "kind": "call",
+                "from": "area:startup-cli-entry",
+                "line": 165,
+                "match": ".run(FnLauncher::new::<C, Ext>("
+              },
+              "landmarks": [
+                {
+                  "line": 68,
+                  "match": "pub fn run(self, launcher: impl Launcher<C, Ext>)",
+                  "role": "input"
+                },
+                {
+                  "line": 84,
+                  "match": "self.run_with_components::<EthereumNode>(components, async move |builder, ext| {",
+                  "role": "call"
+                },
+                {
+                  "line": 85,
+                  "match": "launcher.entrypoint(builder, ext).await",
+                  "role": "call"
+                },
+                {
+                  "line": 106,
+                  "match": "let runner = match self.runner.take()",
+                  "role": "condition"
+                },
+                {
+                  "line": 121,
+                  "match": "CliRunner::try_with_runtime_config(runtime_config)?",
+                  "role": "call"
+                },
+                {
+                  "line": 144,
+                  "match": "run_commands_with::<C, Ext, Rpc, N, SubCmd>(self.cli, runner, components, launcher)",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "startup:dispatch",
+              "via": {
+                "kind": "call",
+                "line": 144,
+                "match": "run_commands_with::<C, Ext, Rpc, N, SubCmd>("
+              },
+              "landmarks": [
+                {
+                  "line": 179,
+                  "match": "match cli.command",
+                  "role": "condition"
+                },
+                {
+                  "line": 180,
+                  "match": "Commands::Node(command) =>",
+                  "role": "condition"
+                },
+                {
+                  "line": 182,
+                  "match": "if let Some(http_api) = &command.rpc.http_api",
+                  "role": "condition"
+                },
+                {
+                  "line": 183,
+                  "match": "Rpc::validate_selection(http_api, \"http.api\")",
+                  "role": "error"
+                },
+                {
+                  "line": 189,
+                  "match": "runner.run_command_until_exit(|ctx| {",
+                  "role": "call"
+                },
+                {
+                  "line": 190,
+                  "match": "command.execute(ctx, FnLauncher::new::<C, Ext>(launcher))",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "startup:supervisor",
+              "via": {
+                "kind": "call",
+                "line": 189,
+                "match": "runner.run_command_until_exit("
+              },
+              "landmarks": [
+                {
+                  "line": 81,
+                  "match": "cli_context(&self.runtime)",
+                  "role": "call"
+                },
+                {
+                  "line": 84,
+                  "match": "self.runtime.handle().block_on(run_to_completion_or_panic(",
+                  "role": "wait"
+                },
+                {
+                  "line": 86,
+                  "match": "run_until_ctrl_c(command(context))",
+                  "role": "call"
+                },
+                {
+                  "line": 89,
+                  "match": "if let Err(err) = &command_res",
+                  "role": "condition"
+                },
+                {
+                  "line": 96,
+                  "match": "self.runtime.graceful_shutdown_with_timeout(self.config.graceful_shutdown_timeout);",
+                  "role": "call"
+                },
+                {
+                  "line": 101,
+                  "match": "command_res",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:loop-cli",
+              "via": {
+                "kind": "call",
+                "from": "startup:supervisor",
+                "line": 84,
+                "match": "run_to_completion_or_panic("
+              },
+              "landmarks": [
+                {
+                  "line": 240,
+                  "match": "tokio::select! {",
+                  "role": "wait"
+                },
+                {
+                  "line": 242,
+                  "match": "if let Ok(Err(panicked_error)) = task_manager_result",
+                  "role": "condition"
+                },
+                {
+                  "line": 243,
+                  "match": "return Err(panicked_error.into());",
+                  "role": "error"
+                },
+                {
+                  "line": 246,
+                  "match": "res = fut => res?,",
+                  "role": "result"
+                },
+                {
+                  "line": 254,
+                  "match": "async fn run_until_ctrl_c<F, E>(fut: F)",
+                  "role": "input"
+                },
+                {
+                  "line": 270,
+                  "match": "_ = ctrl_c =>",
+                  "role": "condition"
+                },
+                {
+                  "line": 273,
+                  "match": "_ = sigterm =>",
+                  "role": "condition"
+                },
+                {
+                  "line": 276,
+                  "match": "res = fut => res?,",
+                  "role": "result"
+                },
+                {
+                  "line": 293,
+                  "match": "Ok(())",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "startup:database",
+              "via": {
+                "kind": "call",
+                "from": "startup:dispatch",
+                "line": 190,
+                "match": "command.execute(ctx, FnLauncher::new::<C, Ext>(launcher))"
+              },
+              "landmarks": [
+                {
+                  "line": 157,
+                  "match": "pub async fn execute<L>(self, ctx: CliContext, launcher: L)",
+                  "role": "input"
+                },
+                {
+                  "line": 186,
+                  "match": "engine.validate()?;",
+                  "role": "error"
+                },
+                {
+                  "line": 214,
+                  "match": "init_db(db_path.clone(), self.db.database_args())?",
+                  "role": "call"
+                },
+                {
+                  "line": 221,
+                  "match": "NodeBuilder::new(node_config)",
+                  "role": "call"
+                },
+                {
+                  "line": 225,
+                  "match": "launcher.entrypoint(builder, ext).await",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-launcher-entry",
+              "via": {
+                "kind": "call",
+                "line": 225,
+                "match": "launcher.entrypoint(builder, ext)"
+              },
+              "landmarks": [
+                {
+                  "line": 57,
+                  "match": "pub fn new<C, Ext>(func: F) -> Self",
+                  "role": "input"
+                },
+                {
+                  "line": 65,
+                  "match": "Self { func }",
+                  "role": "result"
+                },
+                {
+                  "line": 84,
+                  "match": "fn entrypoint(",
+                  "role": "input"
+                },
+                {
+                  "line": 89,
+                  "match": "(self.func)(builder, builder_args)",
+                  "role": "call"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "components",
+          "title": "使う部品の組み合わせを選ぶ（ここではまだ部品を動かしません）",
+          "steps": [
+            {
+              "context": "startup:entry",
+              "landmarks": [
+                {
+                  "line": 42,
+                  "match": "builder.node(EthereumNode::default()).launch_with_debug_capabilities().await?",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-node-selection",
+              "via": {
+                "kind": "call",
+                "line": 42,
+                "match": "builder.node(EthereumNode::default())"
+              },
+              "landmarks": [
+                {
+                  "line": 417,
+                  "match": "pub fn node<N>(",
+                  "role": "input"
+                },
+                {
+                  "line": 426,
+                  "match": "self.with_types().with_components(node.components_builder()).with_add_ons(node.add_ons())",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-node-components",
+              "via": {
+                "kind": "call",
+                "line": 426,
+                "match": "node.components_builder()"
+              },
+              "landmarks": [
+                {
+                  "line": 476,
+                  "match": "fn components_builder(&self) -> Self::ComponentsBuilder",
+                  "role": "input"
+                },
+                {
+                  "line": 477,
+                  "match": "Self::components()",
+                  "role": "call"
+                },
+                {
+                  "line": 480,
+                  "match": "fn add_ons(&self) -> Self::AddOns",
+                  "role": "input"
+                },
+                {
+                  "line": 481,
+                  "match": "EthereumAddOns::default()",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-component-choice",
+              "via": {
+                "kind": "call",
+                "line": 477,
+                "match": "Self::components()"
+              },
+              "landmarks": [
+                {
+                  "line": 99,
+                  "match": ".pool(EthereumPoolBuilder::default())",
+                  "role": "result"
+                },
+                {
+                  "line": 100,
+                  "match": ".executor(EthereumExecutorBuilder::default())",
+                  "role": "result"
+                },
+                {
+                  "line": 101,
+                  "match": ".payload(BasicPayloadServiceBuilder::default())",
+                  "role": "result"
+                },
+                {
+                  "line": 102,
+                  "match": ".network(EthereumNetworkBuilder::default())",
+                  "role": "result"
+                },
+                {
+                  "line": 103,
+                  "match": ".consensus(EthereumConsensusBuilder::default())",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "launch",
+          "title": "起動の依頼を、Debug用の包みからEngine用の起動関数へ渡す",
+          "steps": [
+            {
+              "context": "startup:entry",
+              "landmarks": [
+                {
+                  "line": 42,
+                  "match": ".launch_with_debug_capabilities().await?",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-builder-launch",
+              "via": {
+                "kind": "call",
+                "line": 42,
+                "match": ".launch_with_debug_capabilities()"
+              },
+              "landmarks": [
+                {
+                  "line": 740,
+                  "match": "pub fn launch_with_debug_capabilities(",
+                  "role": "input"
+                },
+                {
+                  "line": 751,
+                  "match": "DebugNodeLauncher::new(EngineNodeLauncher::new(",
+                  "role": "call"
+                },
+                {
+                  "line": 756,
+                  "match": "builder.launch_with(launcher)",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-builder-dispatch",
+              "via": {
+                "kind": "call",
+                "line": 756,
+                "match": "builder.launch_with(launcher)"
+              },
+              "landmarks": [
+                {
+                  "line": 283,
+                  "match": "pub fn launch_with<L>(self, launcher: L) -> L::Future",
+                  "role": "input"
+                },
+                {
+                  "line": 287,
+                  "match": "launcher.launch_node(self)",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-debug-adapter",
+              "via": {
+                "kind": "call",
+                "line": 287,
+                "match": "launcher.launch_node(self)"
+              },
+              "landmarks": [
+                {
+                  "line": 381,
+                  "match": "fn launch_node(self, target: Target) -> Self::Future",
+                  "role": "input"
+                },
+                {
+                  "line": 382,
+                  "match": "DebugNodeLauncherFuture {",
+                  "role": "result"
+                },
+                {
+                  "line": 365,
+                  "match": "fn into_future(self) -> Self::IntoFuture",
+                  "role": "input"
+                },
+                {
+                  "line": 366,
+                  "match": "Box::pin(self.launch_node())",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-debug-inner",
+              "via": {
+                "kind": "call",
+                "line": 366,
+                "match": "self.launch_node()"
+              },
+              "landmarks": [
+                {
+                  "line": 211,
+                  "match": "async fn launch_node(self) -> eyre::Result<NodeHandle<N, AddOns>>",
+                  "role": "input"
+                },
+                {
+                  "line": 221,
+                  "match": "inner.launch_node(target).await?",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-engine-dispatch",
+              "via": {
+                "kind": "call",
+                "line": 221,
+                "match": "inner.launch_node(target)"
+              },
+              "landmarks": [
+                {
+                  "line": 465,
+                  "match": "fn launch_node(self, target: NodeBuilderWithComponents<T, CB, AO>) -> Self::Future",
+                  "role": "input"
+                },
+                {
+                  "line": 466,
+                  "match": "Box::pin(self.launch_node(target))",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "startup:context",
+              "via": {
+                "kind": "call",
+                "line": 466,
+                "match": "self.launch_node(target)"
+              },
+              "landmarks": [
+                {
+                  "line": 69,
+                  "match": "async fn launch_node<N, DB, T, CB, AO>(",
+                  "role": "input"
+                },
+                {
+                  "line": 105,
+                  "match": ".with_loaded_toml_config(config)?",
+                  "role": "call"
+                },
+                {
+                  "line": 113,
+                  "match": ".with_provider_factory::<_, <CB::Components as NodeComponents<T>>::Evm>(",
+                  "role": "call"
+                },
+                {
+                  "line": 126,
+                  "match": ".with_genesis()?",
+                  "role": "call"
+                },
+                {
+                  "line": 140,
+                  "match": ".with_components(components_builder, on_component_initialized).await?",
+                  "role": "call"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "running",
+          "title": "部品を動かし、要求の通り道と長く動く仕事を用意して、終了を待つハンドルを返す",
+          "steps": [
+            {
+              "context": "startup:context",
+              "landmarks": [
+                {
+                  "line": 140,
+                  "match": ".with_components(components_builder, on_component_initialized).await?",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "startup:services",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 147,
+                  "match": "network_handle.fetch_client().await?",
+                  "role": "wait"
+                },
+                {
+                  "line": 148,
+                  "match": "let (consensus_engine_tx, consensus_engine_rx) = unbounded_channel();",
+                  "role": "request"
+                },
+                {
+                  "line": 163,
+                  "match": "build_networked_pipeline(",
+                  "role": "call"
+                },
+                {
+                  "line": 195,
+                  "match": "ConsensusEngineHandle::new(consensus_engine_tx.clone())",
+                  "role": "request"
+                },
+                {
+                  "line": 218,
+                  "match": "UnboundedReceiverStream::from(consensus_engine_rx)",
+                  "role": "wait"
+                },
+                {
+                  "line": 248,
+                  "match": "let mut orchestrator = EngineOrchestratorBuilder {",
+                  "role": "result"
+                },
+                {
+                  "line": 252,
+                  "match": "incoming_requests: Box::pin(consensus_engine_stream),",
+                  "role": "wait"
+                }
+              ]
+            },
+            {
+              "context": "area:rpc-launch",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 294,
+                  "match": "add_ons.launch_add_ons(add_ons_ctx).await?",
+                  "role": "call"
+                },
+                {
+                  "line": 297,
+                  "match": "EngineShutdown::new()",
+                  "role": "call"
+                },
+                {
+                  "line": 300,
+                  "match": "ctx.initial_backfill_target(disabled_stages)?",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "startup:orchestrator",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 317,
+                  "match": "let consensus_engine = move |mut on_graceful_shutdown| async move {",
+                  "role": "input"
+                },
+                {
+                  "line": 318,
+                  "match": "if let Some(initial_target) = initial_target",
+                  "role": "condition"
+                },
+                {
+                  "line": 321,
+                  "match": "orchestrator.start_backfill_sync(initial_target);",
+                  "role": "call"
+                },
+                {
+                  "line": 333,
+                  "match": "tokio::select! {",
+                  "role": "wait"
+                },
+                {
+                  "line": 334,
+                  "match": "event = orchestrator.next() =>",
+                  "role": "wait"
+                },
+                {
+                  "line": 335,
+                  "match": "let Some(event) = event else { break };",
+                  "role": "condition"
+                },
+                {
+                  "line": 339,
+                  "match": "if terminate_after_backfill",
+                  "role": "condition"
+                },
+                {
+                  "line": 350,
+                  "match": "ChainEvent::FatalError =>",
+                  "role": "error"
+                },
+                {
+                  "line": 352,
+                  "match": "res = Err(eyre::eyre!(\"Fatal error in consensus engine\"));",
+                  "role": "error"
+                },
+                {
+                  "line": 395,
+                  "match": "_guard = &mut on_graceful_shutdown =>",
+                  "role": "condition"
+                },
+                {
+                  "line": 410,
+                  "match": "let _ = exit.send(res);",
+                  "role": "reply"
+                },
+                {
+                  "line": 413,
+                  "match": ".spawn_critical_with_graceful_shutdown_signal(\"consensus engine\", consensus_engine);",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:node-handle",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 417,
+                  "match": "let full_node = FullNode {",
+                  "role": "result"
+                },
+                {
+                  "line": 440,
+                  "match": "node_exit_future: NodeExitFuture::new(async { rx.await? }),",
+                  "role": "wait"
+                },
+                {
+                  "line": 444,
+                  "match": "Ok(handle)",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "exit-wait",
+          "title": "mainが終了を待ち、終了の結果を受け取る",
+          "steps": [
+            {
+              "context": "startup:entry",
+              "landmarks": [
+                {
+                  "line": 44,
+                  "match": "handle.wait_for_node_exit().await",
+                  "role": "wait"
+                },
+                {
+                  "line": 46,
+                  "match": "eprintln!(\"Error: {err:?}\");",
+                  "role": "error"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-node-wait",
+              "via": {
+                "kind": "call",
+                "line": 44,
+                "match": "handle.wait_for_node_exit()"
+              },
+              "landmarks": [
+                {
+                  "line": 23,
+                  "match": "pub async fn wait_for_node_exit(self) -> eyre::Result<()>",
+                  "role": "input"
+                },
+                {
+                  "line": 24,
+                  "match": "self.node_exit_future.await",
+                  "role": "wait"
+                }
+              ]
+            },
+            {
+              "context": "area:node-exit",
+              "via": {
+                "kind": "call",
+                "line": 24,
+                "match": "self.node_exit_future.await"
+              },
+              "landmarks": [
+                {
+                  "line": 37,
+                  "match": "fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output>",
+                  "role": "input"
+                },
+                {
+                  "line": 39,
+                  "match": "if let Some(rx) = this.consensus_engine_fut.as_mut()",
+                  "role": "condition"
+                },
+                {
+                  "line": 40,
+                  "match": "match ready!(rx.poll_unpin(cx))",
+                  "role": "wait"
+                },
+                {
+                  "line": 43,
+                  "match": "Poll::Ready(Ok(()))",
+                  "role": "result"
+                },
+                {
+                  "line": 45,
+                  "match": "Err(err) => Poll::Ready(Err(err)),",
+                  "role": "error"
+                },
+                {
+                  "line": 48,
+                  "match": "Poll::Pending",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lesson": "reth",
+      "question": "取引と、外部の合意側から届くNewPayload・ForkchoiceUpdatedを、Rethのどこが受け、どの条件で検証・採用・保存し、どこで返答するか",
+      "trails": [
+        {
+          "id": "pool",
+          "title": "プールが取引を検証し、通ったものを容量の制限つきで追加する",
+          "steps": [
+            {
+              "context": "tx:pool",
+              "landmarks": [
+                {
+                  "line": 500,
+                  "match": "self.validate(origin, transaction).await",
+                  "role": "call"
+                },
+                {
+                  "line": 501,
+                  "match": "self.pool.add_transactions(origin, std::iter::once(tx))",
+                  "role": "call"
+                },
+                {
+                  "line": 502,
+                  "match": "results.pop()",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:send-validation-dispatch",
+              "via": {
+                "kind": "call",
+                "line": 500,
+                "match": "self.validate(origin, transaction)"
+              },
+              "landmarks": [
+                {
+                  "line": 384,
+                  "match": "async fn validate(",
+                  "role": "input"
+                },
+                {
+                  "line": 389,
+                  "match": "self.pool.validator().validate_transaction(origin, transaction).await",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:send-validation-task",
+              "via": {
+                "kind": "call",
+                "line": 389,
+                "match": "validate_transaction(origin, transaction)"
+              },
+              "landmarks": [
+                {
+                  "line": 239,
+                  "match": "let (tx, rx) = oneshot::channel();",
+                  "role": "reply"
+                },
+                {
+                  "line": 244,
+                  "match": "validator.validate_transaction(origin, transaction).await",
+                  "role": "call"
+                },
+                {
+                  "line": 245,
+                  "match": "let _ = tx.send(res);",
+                  "role": "reply"
+                },
+                {
+                  "line": 247,
+                  "match": "self.to_validation_task.send(fut).await",
+                  "role": "request"
+                },
+                {
+                  "line": 249,
+                  "match": "if res.is_err()",
+                  "role": "condition"
+                },
+                {
+                  "line": 252,
+                  "match": "ValidationServiceUnreachable",
+                  "role": "error"
+                },
+                {
+                  "line": 257,
+                  "match": "match rx.await",
+                  "role": "wait"
+                }
+              ]
+            },
+            {
+              "context": "area:send-validation-worker",
+              "via": {
+                "kind": "request",
+                "line": 247,
+                "match": "self.to_validation_task.send(fut)"
+              },
+              "landmarks": [
+                {
+                  "line": 63,
+                  "match": "self.validation_jobs.lock().await.next().await",
+                  "role": "wait"
+                },
+                {
+                  "line": 64,
+                  "match": "let Some(task) = task else { break };",
+                  "role": "condition"
+                },
+                {
+                  "line": 65,
+                  "match": "task.await;",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:send-validation-entry",
+              "via": {
+                "kind": "call",
+                "from": "area:send-validation-task",
+                "line": 244,
+                "match": "validator.validate_transaction(origin, transaction)"
+              },
+              "landmarks": [
+                {
+                  "line": 1010,
+                  "match": "async fn validate_transaction(",
+                  "role": "input"
+                },
+                {
+                  "line": 1015,
+                  "match": "self.validate_one(origin, transaction)",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:send-validation-order",
+              "via": {
+                "kind": "call",
+                "line": 1015,
+                "match": "self.validate_one(origin, transaction)"
+              },
+              "landmarks": [
+                {
+                  "line": 377,
+                  "match": "self.validate_one_with_provider(origin, transaction, &mut state, || self.client.latest())",
+                  "role": "call"
+                },
+                {
+                  "line": 411,
+                  "match": "match self.validate_stateless(origin, &transaction)",
+                  "role": "condition"
+                },
+                {
+                  "line": 416,
+                  "match": "match state_provider()",
+                  "role": "call"
+                },
+                {
+                  "line": 421,
+                  "match": "return TransactionValidationOutcome::Error(",
+                  "role": "error"
+                },
+                {
+                  "line": 431,
+                  "match": "self.validate_stateful(origin, transaction, state)",
+                  "role": "call"
+                },
+                {
+                  "line": 433,
+                  "match": "Err(err) => TransactionValidationOutcome::Invalid(transaction, err)",
+                  "role": "error"
+                }
+              ]
+            },
+            {
+              "context": "area:send-stateless",
+              "via": {
+                "kind": "call",
+                "line": 411,
+                "match": "self.validate_stateless(origin, &transaction)"
+              },
+              "landmarks": [
+                {
+                  "line": 461,
+                  "match": "match transaction.ty()",
+                  "role": "condition"
+                },
+                {
+                  "line": 490,
+                  "match": "transaction.nonce() == u64::MAX",
+                  "role": "condition"
+                },
+                {
+                  "line": 516,
+                  "match": "if tx_size > self.max_tx_input_bytes",
+                  "role": "condition"
+                },
+                {
+                  "line": 535,
+                  "match": "if transaction_gas_limit > block_gas_limit",
+                  "role": "condition"
+                },
+                {
+                  "line": 553,
+                  "match": "transaction.max_priority_fee_per_gas() > Some(transaction.max_fee_per_gas())",
+                  "role": "condition"
+                },
+                {
+                  "line": 594,
+                  "match": "chain_id != self.chain_id()",
+                  "role": "condition"
+                },
+                {
+                  "line": 610,
+                  "match": "ensure_intrinsic_gas(transaction, &self.fork_tracker)",
+                  "role": "call"
+                },
+                {
+                  "line": 654,
+                  "match": "Ok(())",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:send-stateful",
+              "via": {
+                "kind": "call",
+                "from": "area:send-validation-order",
+                "line": 431,
+                "match": "self.validate_stateful(origin, transaction, state)"
+              },
+              "landmarks": [
+                {
+                  "line": 671,
+                  "match": "state.basic_account(transaction.sender_ref())",
+                  "role": "call"
+                },
+                {
+                  "line": 679,
+                  "match": "self.validate_sender_bytecode(&transaction, &account, &state)",
+                  "role": "call"
+                },
+                {
+                  "line": 687,
+                  "match": "self.validate_sender_nonce(&transaction, &account)",
+                  "role": "call"
+                },
+                {
+                  "line": 693,
+                  "match": "self.validate_sender_balance(&transaction, &account)",
+                  "role": "call"
+                },
+                {
+                  "line": 698,
+                  "match": "self.validate_eip4844(&mut transaction)",
+                  "role": "call"
+                },
+                {
+                  "line": 712,
+                  "match": "TransactionValidationOutcome::Valid {",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:send-nonce",
+              "via": {
+                "kind": "call",
+                "line": 687,
+                "match": "self.validate_sender_nonce(&transaction, &account)"
+              },
+              "landmarks": [
+                {
+                  "line": 774,
+                  "match": "if tx_nonce < sender.nonce",
+                  "role": "condition"
+                },
+                {
+                  "line": 775,
+                  "match": "InvalidTransactionError::NonceNotConsistent",
+                  "role": "error"
+                },
+                {
+                  "line": 781,
+                  "match": "Ok(())",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:pool-balance",
+              "via": {
+                "kind": "call",
+                "from": "area:send-stateful",
+                "line": 693,
+                "match": "self.validate_sender_balance(&transaction, &account)"
+              },
+              "landmarks": [
+                {
+                  "line": 792,
+                  "match": "if !self.disable_balance_check && cost > &sender.balance",
+                  "role": "condition"
+                },
+                {
+                  "line": 794,
+                  "match": "InvalidTransactionError::InsufficientFunds(",
+                  "role": "error"
+                },
+                {
+                  "line": 799,
+                  "match": "Ok(())",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:send-pool-limit",
+              "via": {
+                "kind": "call",
+                "from": "tx:pool",
+                "line": 501,
+                "match": "self.pool.add_transactions(origin, std::iter::once(tx))"
+              },
+              "landmarks": [
+                {
+                  "line": 666,
+                  "match": "self.add_transactions_with_origins(",
+                  "role": "call"
+                },
+                {
+                  "line": 682,
+                  "match": "let mut pool = self.pool.write();",
+                  "role": "wait"
+                },
+                {
+                  "line": 687,
+                  "match": "self.add_transaction(&mut pool, origin, tx, timestamp)",
+                  "role": "call"
+                },
+                {
+                  "line": 701,
+                  "match": "if results.iter().any(Result::is_ok)",
+                  "role": "condition"
+                },
+                {
+                  "line": 702,
+                  "match": "pool.discard_worst()",
+                  "role": "call"
+                },
+                {
+                  "line": 736,
+                  "match": "PoolErrorKind::DiscardedOnInsert",
+                  "role": "error"
+                },
+                {
+                  "line": 741,
+                  "match": "results",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:send-pool-add",
+              "via": {
+                "kind": "call",
+                "line": 687,
+                "match": "self.add_transaction(&mut pool, origin, tx, timestamp)"
+              },
+              "landmarks": [
+                {
+                  "line": 585,
+                  "match": "match tx {",
+                  "role": "condition"
+                },
+                {
+                  "line": 586,
+                  "match": "TransactionValidationOutcome::Valid {",
+                  "role": "condition"
+                },
+                {
+                  "line": 618,
+                  "match": "pool.add_transaction(tx, balance, state_nonce, bytecode_hash)",
+                  "role": "call"
+                },
+                {
+                  "line": 627,
+                  "match": "(Ok(AddedTransactionOutcome { hash, state }), Some(meta))",
+                  "role": "result"
+                },
+                {
+                  "line": 629,
+                  "match": "TransactionValidationOutcome::Invalid(tx, err)",
+                  "role": "condition"
+                },
+                {
+                  "line": 631,
+                  "match": "PoolError::new(*tx.hash(), err)",
+                  "role": "error"
+                },
+                {
+                  "line": 633,
+                  "match": "TransactionValidationOutcome::Error(tx_hash, err)",
+                  "role": "condition"
+                },
+                {
+                  "line": 635,
+                  "match": "PoolError::other(tx_hash, err)",
+                  "role": "error"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "new-payload",
+          "title": "treeがNewPayloadを受け取り、挿入できるかを判定して要求元へ返答する",
+          "steps": [
+            {
+              "context": "startup:tree",
+              "landmarks": [
+                {
+                  "line": 520,
+                  "match": "pub fn run(mut self)",
+                  "role": "input"
+                },
+                {
+                  "line": 561,
+                  "match": "let event = if self.should_backpressure()",
+                  "role": "condition"
+                },
+                {
+                  "line": 569,
+                  "match": "self.wait_for_event()",
+                  "role": "wait"
+                },
+                {
+                  "line": 573,
+                  "match": "LoopEvent::EngineMessage(msg) =>",
+                  "role": "condition"
+                },
+                {
+                  "line": 575,
+                  "match": "match self.on_engine_message(msg)",
+                  "role": "call"
+                },
+                {
+                  "line": 576,
+                  "match": "Ok(ops::ControlFlow::Break(())) => return,",
+                  "role": "result"
+                },
+                {
+                  "line": 578,
+                  "match": "Err(fatal) =>",
+                  "role": "error"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-tree-wait",
+              "via": {
+                "kind": "call",
+                "line": 569,
+                "match": "self.wait_for_event()"
+              },
+              "landmarks": [
+                {
+                  "line": 630,
+                  "match": "fn wait_for_event(&mut self) -> LoopEvent<T, N>",
+                  "role": "input"
+                },
+                {
+                  "line": 667,
+                  "match": "crossbeam_channel::select_biased! {",
+                  "role": "wait"
+                },
+                {
+                  "line": 672,
+                  "match": "recv(self.incoming) -> msg => match msg {",
+                  "role": "wait"
+                },
+                {
+                  "line": 673,
+                  "match": "Ok(m) => LoopEvent::EngineMessage(m),",
+                  "role": "result"
+                },
+                {
+                  "line": 674,
+                  "match": "Err(_) => LoopEvent::Disconnected,",
+                  "role": "error"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-dispatch",
+              "via": {
+                "kind": "call",
+                "from": "startup:tree",
+                "line": 575,
+                "match": "self.on_engine_message(msg)"
+              },
+              "landmarks": [
+                {
+                  "line": 1690,
+                  "match": "BeaconEngineMessage::NewPayload { payload, tx } =>",
+                  "role": "condition"
+                },
+                {
+                  "line": 1694,
+                  "match": "self.on_new_payload(payload)",
+                  "role": "call"
+                },
+                {
+                  "line": 1707,
+                  "match": "tx.send(output.map(|o| o.outcome).map_err(Into::into))",
+                  "role": "reply"
+                },
+                {
+                  "line": 1717,
+                  "match": "self.on_maybe_tree_event(maybe_event)?;",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-receive",
+              "via": {
+                "kind": "call",
+                "line": 1694,
+                "match": "self.on_new_payload(payload)"
+              },
+              "landmarks": [
+                {
+                  "line": 735,
+                  "match": "fn on_new_payload(",
+                  "role": "input"
+                },
+                {
+                  "line": 779,
+                  "match": "if let Some(invalid) = self.find_invalid_ancestor(&payload)",
+                  "role": "condition"
+                },
+                {
+                  "line": 781,
+                  "match": "return Ok(TreeOutcome::new(status));",
+                  "role": "result"
+                },
+                {
+                  "line": 787,
+                  "match": "let mut outcome = if self.backfill_sync_state.is_idle()",
+                  "role": "condition"
+                },
+                {
+                  "line": 788,
+                  "match": "self.try_insert_payload(payload)?.into_outcome()",
+                  "role": "call"
+                },
+                {
+                  "line": 790,
+                  "match": "TreeOutcome::new(self.try_buffer_payload(payload)?)",
+                  "role": "call"
+                },
+                {
+                  "line": 794,
+                  "match": "if outcome.outcome.is_valid() && self.is_sync_target_head(block_hash)",
+                  "role": "condition"
+                },
+                {
+                  "line": 806,
+                  "match": "Ok(outcome)",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-insert",
+              "via": {
+                "kind": "call",
+                "line": 788,
+                "match": "self.try_insert_payload(payload)"
+              },
+              "landmarks": [
+                {
+                  "line": 820,
+                  "match": "match self.insert_payload(payload)",
+                  "role": "call"
+                },
+                {
+                  "line": 823,
+                  "match": "InsertPayloadOk::Inserted(BlockStatus::Valid) =>",
+                  "role": "condition"
+                },
+                {
+                  "line": 826,
+                  "match": "(PayloadStatusEnum::Valid, false)",
+                  "role": "result"
+                },
+                {
+                  "line": 832,
+                  "match": "InsertPayloadOk::Inserted(BlockStatus::Disconnected { .. }) =>",
+                  "role": "condition"
+                },
+                {
+                  "line": 833,
+                  "match": "(PayloadStatusEnum::Syncing, false)",
+                  "role": "result"
+                },
+                {
+                  "line": 846,
+                  "match": "Err(error) =>",
+                  "role": "error"
+                },
+                {
+                  "line": 848,
+                  "match": "InsertPayloadError::Block(error) => self.on_insert_block_error(error)?,",
+                  "role": "error"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-validate-call",
+              "via": {
+                "kind": "call",
+                "line": 820,
+                "match": "self.insert_payload(payload)"
+              },
+              "landmarks": [
+                {
+                  "line": 3105,
+                  "match": "self.insert_block_or_payload(",
+                  "role": "call"
+                },
+                {
+                  "line": 3108,
+                  "match": "|validator, payload, ctx| validator.validate_payload(payload, ctx),",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-insert-state",
+              "via": {
+                "kind": "call",
+                "line": 3105,
+                "match": "self.insert_block_or_payload("
+              },
+              "landmarks": [
+                {
+                  "line": 3160,
+                  "match": "if self.state.tree_state.contains_hash(&block_num_hash.hash)",
+                  "role": "condition"
+                },
+                {
+                  "line": 3162,
+                  "match": "return Ok(InsertPayloadOk::AlreadySeen(BlockStatus::Valid));",
+                  "role": "result"
+                },
+                {
+                  "line": 3167,
+                  "match": "if block_num_hash.number <= self.persistence_state.last_persisted_block.number",
+                  "role": "condition"
+                },
+                {
+                  "line": 3191,
+                  "match": "if !parent_exists",
+                  "role": "condition"
+                },
+                {
+                  "line": 3202,
+                  "match": "self.state.buffer.insert_block(block);",
+                  "role": "call"
+                },
+                {
+                  "line": 3204,
+                  "match": "return Ok(InsertPayloadOk::Inserted(BlockStatus::Disconnected {",
+                  "role": "result"
+                },
+                {
+                  "line": 3222,
+                  "match": "execute(&mut self.payload_validator, input, ctx)?",
+                  "role": "call"
+                },
+                {
+                  "line": 3254,
+                  "match": "self.state.tree_state.insert_executed(executed.clone());",
+                  "role": "call"
+                },
+                {
+                  "line": 3277,
+                  "match": "Ok(InsertPayloadOk::Inserted(BlockStatus::Valid))",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "payload-validation",
+          "title": "検証器が親を探し、取引を実行し、結果と状態根をヘッダーと照合する",
+          "steps": [
+            {
+              "context": "area:journey-block-validator-entry",
+              "landmarks": [
+                {
+                  "line": 1863,
+                  "match": "fn validate_payload(",
+                  "role": "input"
+                },
+                {
+                  "line": 1868,
+                  "match": "self.validate_block_with_state(BlockOrPayload::Payload(payload), ctx)",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-parent",
+              "via": {
+                "kind": "call",
+                "line": 1868,
+                "match": "self.validate_block_with_state(BlockOrPayload::Payload(payload), ctx)"
+              },
+              "landmarks": [
+                {
+                  "line": 487,
+                  "match": "pub fn validate_block_with_state",
+                  "role": "input"
+                },
+                {
+                  "line": 504,
+                  "match": "let parent_block = match self.sealed_header_by_hash(parent_hash, ctx.state())",
+                  "role": "condition"
+                },
+                {
+                  "line": 509,
+                  "match": "ProviderError::HeaderNotFound(parent_hash.into())",
+                  "role": "error"
+                },
+                {
+                  "line": 521,
+                  "match": "self.spawn_convert_and_validate(&input, parent_block.clone())",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-execute-choice",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 728,
+                  "match": "let execution_result = if parallel_bal_execution",
+                  "role": "condition"
+                },
+                {
+                  "line": 729,
+                  "match": "self.execute_block_bal(env, &input, &handle, &make_state_provider)",
+                  "role": "call"
+                },
+                {
+                  "line": 733,
+                  "match": "Ok(state_provider) => self.execute_block(",
+                  "role": "call"
+                },
+                {
+                  "line": 740,
+                  "match": "Err(err) => Err(err.into()),",
+                  "role": "error"
+                },
+                {
+                  "line": 747,
+                  "match": "ensure_ok!(execution_result)",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-executor",
+              "via": {
+                "kind": "call",
+                "from": "area:journey-block-execute-choice",
+                "line": 733,
+                "match": "self.execute_block("
+              },
+              "landmarks": [
+                {
+                  "line": 1017,
+                  "match": "fn execute_block<S, Err, T>(",
+                  "role": "input"
+                },
+                {
+                  "line": 1054,
+                  "match": "self.evm_config.create_executor(evm, ctx)",
+                  "role": "call"
+                },
+                {
+                  "line": 1078,
+                  "match": "self.spawn_receipt_root_task(transaction_count)",
+                  "role": "call"
+                },
+                {
+                  "line": 1085,
+                  "match": "let (executor, senders) = self.execute_transactions(",
+                  "role": "call"
+                },
+                {
+                  "line": 1098,
+                  "match": ".in_scope(|| executor.finish())",
+                  "role": "call"
+                },
+                {
+                  "line": 1113,
+                  "match": "let output = BlockExecutionOutput { result, state: db.take_bundle() };",
+                  "role": "result"
+                },
+                {
+                  "line": 1120,
+                  "match": "Ok((output, senders, result_rx, built_bal))",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-execute",
+              "via": {
+                "kind": "call",
+                "line": 1085,
+                "match": "self.execute_transactions("
+              },
+              "landmarks": [
+                {
+                  "line": 1265,
+                  "match": "executor.apply_pre_execution_changes()",
+                  "role": "call"
+                },
+                {
+                  "line": 1281,
+                  "match": "loop {",
+                  "role": "wait"
+                },
+                {
+                  "line": 1285,
+                  "match": "let Some(tx_result) = transactions.next() else { break };",
+                  "role": "condition"
+                },
+                {
+                  "line": 1306,
+                  "match": "executor.execute_transaction(tx)?;",
+                  "role": "call"
+                },
+                {
+                  "line": 1318,
+                  "match": "receipt_tx.send(IndexedReceipt::new(tx_index, receipt.clone()))",
+                  "role": "request"
+                },
+                {
+                  "line": 1329,
+                  "match": "Ok((executor, senders))",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-after-execute",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 784,
+                  "match": "let block = validated_block.try_into_inner().expect(\"sole handle\")?;",
+                  "role": "wait"
+                },
+                {
+                  "line": 796,
+                  "match": ".blocking_recv()",
+                  "role": "wait"
+                },
+                {
+                  "line": 807,
+                  "match": "self.validate_post_execution(",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-postcheck",
+              "via": {
+                "kind": "call",
+                "line": 807,
+                "match": "self.validate_post_execution("
+              },
+              "landmarks": [
+                {
+                  "line": 1344,
+                  "match": "fn validate_post_execution",
+                  "role": "input"
+                },
+                {
+                  "line": 1373,
+                  "match": "self.consensus.validate_block_post_execution(",
+                  "role": "call"
+                },
+                {
+                  "line": 1381,
+                  "match": "if let Err(err) = validation_result",
+                  "role": "condition"
+                },
+                {
+                  "line": 1384,
+                  "match": "return Err(err.into())",
+                  "role": "error"
+                },
+                {
+                  "line": 1394,
+                  "match": "Ok(())",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-consensus-check",
+              "via": {
+                "kind": "call",
+                "line": 1373,
+                "match": "self.consensus.validate_block_post_execution("
+              },
+              "landmarks": [
+                {
+                  "line": 118,
+                  "match": "fn validate_block_post_execution(",
+                  "role": "input"
+                },
+                {
+                  "line": 125,
+                  "match": "validation::validate_block_post_execution_with_bal_hashes(",
+                  "role": "call"
+                },
+                {
+                  "line": 134,
+                  "match": "if self.skip_requests_hash_check &&",
+                  "role": "condition"
+                },
+                {
+                  "line": 140,
+                  "match": "res",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-postconditions",
+              "via": {
+                "kind": "call",
+                "line": 125,
+                "match": "validation::validate_block_post_execution_with_bal_hashes("
+              },
+              "landmarks": [
+                {
+                  "line": 57,
+                  "match": "if block.header().gas_used() != result.gas_used",
+                  "role": "condition"
+                },
+                {
+                  "line": 58,
+                  "match": "return Err(ConsensusError::BlockGasUsed {",
+                  "role": "error"
+                },
+                {
+                  "line": 68,
+                  "match": "if chain_spec.is_byzantium_active_at_block(block.header().number())",
+                  "role": "condition"
+                },
+                {
+                  "line": 91,
+                  "match": "return Err(error)",
+                  "role": "error"
+                },
+                {
+                  "line": 101,
+                  "match": "if requests_hash != header_requests_hash",
+                  "role": "condition"
+                },
+                {
+                  "line": 122,
+                  "match": "if block_access_list_hash != block_bal_hash",
+                  "role": "condition"
+                },
+                {
+                  "line": 129,
+                  "match": "Ok(())",
+                  "role": "result"
+                },
+                {
+                  "line": 162,
+                  "match": "if calculated_receipts_root != expected_receipts_root",
+                  "role": "condition"
+                },
+                {
+                  "line": 168,
+                  "match": "if calculated_logs_bloom != expected_logs_bloom",
+                  "role": "condition"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-root",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 837,
+                  "match": "state_root_job.finish(&block, output.clone(), &hashed_state)",
+                  "role": "call"
+                },
+                {
+                  "line": 876,
+                  "match": "if let Err(err) = hashed_state_validate_result",
+                  "role": "condition"
+                },
+                {
+                  "line": 889,
+                  "match": "if state_root != block.header().state_root()",
+                  "role": "condition"
+                },
+                {
+                  "line": 901,
+                  "match": "ConsensusError::BodyStateRootDiff(",
+                  "role": "error"
+                },
+                {
+                  "line": 934,
+                  "match": "Ok(ValidationOutput::new(executed_block, timing_stats))",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "forkchoice",
+          "title": "ForkchoiceUpdatedの指示を送り、treeが先頭の採用を判定・反映する",
+          "steps": [
+            {
+              "context": "area:journey-block-forkchoice-message",
+              "landmarks": [
+                {
+                  "line": 378,
+                  "match": "pub async fn fork_choice_updated(",
+                  "role": "input"
+                },
+                {
+                  "line": 398,
+                  "match": "let (tx, rx) = oneshot::channel();",
+                  "role": "reply"
+                },
+                {
+                  "line": 399,
+                  "match": "self.to_engine.send(BeaconEngineMessage::ForkchoiceUpdated {",
+                  "role": "request"
+                },
+                {
+                  "line": 404,
+                  "match": "rx",
+                  "role": "result"
+                },
+                {
+                  "line": 386,
+                  "match": ".await?",
+                  "role": "wait"
+                },
+                {
+                  "line": 388,
+                  "match": ".await?)",
+                  "role": "wait"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-forkchoice",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 1150,
+                  "match": "fn on_forkchoice_updated(",
+                  "role": "input"
+                },
+                {
+                  "line": 1161,
+                  "match": "if let Some(early_result) = self.validate_forkchoice_state(state)?",
+                  "role": "call"
+                },
+                {
+                  "line": 1166,
+                  "match": "if let Some(result) = self.handle_canonical_head(state, &attrs)?",
+                  "role": "call"
+                },
+                {
+                  "line": 1172,
+                  "match": "if let Some(result) = self.apply_chain_update(state, &attrs)?",
+                  "role": "call"
+                },
+                {
+                  "line": 1177,
+                  "match": "self.handle_missing_block(state)",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-forkchoice-precheck",
+              "via": {
+                "kind": "call",
+                "line": 1161,
+                "match": "self.validate_forkchoice_state(state)"
+              },
+              "landmarks": [
+                {
+                  "line": 1193,
+                  "match": "if state.head_block_hash.is_zero()",
+                  "role": "condition"
+                },
+                {
+                  "line": 1194,
+                  "match": "OnForkChoiceUpdated::invalid_state()",
+                  "role": "result"
+                },
+                {
+                  "line": 1200,
+                  "match": "if let Some(status) = self.check_invalid_ancestor(lowest_buffered_ancestor_fcu)?",
+                  "role": "condition"
+                },
+                {
+                  "line": 1204,
+                  "match": "if !self.backfill_sync_state.is_idle()",
+                  "role": "condition"
+                },
+                {
+                  "line": 1208,
+                  "match": "OnForkChoiceUpdated::syncing()",
+                  "role": "result"
+                },
+                {
+                  "line": 1211,
+                  "match": "Ok(None)",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-canonical",
+              "via": {
+                "kind": "call",
+                "from": "area:journey-block-forkchoice",
+                "line": 1172,
+                "match": "self.apply_chain_update(state, &attrs)"
+              },
+              "landmarks": [
+                {
+                  "line": 1347,
+                  "match": "if let Some(chain_update) = self.on_new_head(state.head_block_hash)?",
+                  "role": "condition"
+                },
+                {
+                  "line": 1348,
+                  "match": "if !self.is_consistent_forkchoice_state(state, Some(&chain_update))?",
+                  "role": "call"
+                },
+                {
+                  "line": 1349,
+                  "match": "OnForkChoiceUpdated::invalid_state()",
+                  "role": "result"
+                },
+                {
+                  "line": 1353,
+                  "match": "self.on_canonical_chain_update(chain_update);",
+                  "role": "call"
+                },
+                {
+                  "line": 1356,
+                  "match": "if let Err(outcome) = self.ensure_consistent_forkchoice_state(state)",
+                  "role": "call"
+                },
+                {
+                  "line": 1361,
+                  "match": "if let Some(attr) = attrs",
+                  "role": "condition"
+                },
+                {
+                  "line": 1367,
+                  "match": "return Ok(Some(Self::valid_outcome(state)));",
+                  "role": "result"
+                },
+                {
+                  "line": 1370,
+                  "match": "Ok(None)",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-forkchoice-consistency",
+              "via": {
+                "kind": "call",
+                "line": 1348,
+                "match": "self.is_consistent_forkchoice_state(state, Some(&chain_update))"
+              },
+              "landmarks": [
+                {
+                  "line": 3411,
+                  "match": "fn is_consistent_forkchoice_state(",
+                  "role": "input"
+                },
+                {
+                  "line": 3430,
+                  "match": "for hash in [state.finalized_block_hash, state.safe_block_hash]",
+                  "role": "condition"
+                },
+                {
+                  "line": 3434,
+                  "match": "let Some(header) = self.find_canonical_header(hash)? else { return Ok(false) };",
+                  "role": "condition"
+                },
+                {
+                  "line": 3435,
+                  "match": "if header.number() > canonical_head_number",
+                  "role": "condition"
+                },
+                {
+                  "line": 3436,
+                  "match": "return Ok(false)",
+                  "role": "result"
+                },
+                {
+                  "line": 3439,
+                  "match": "Ok(true)",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-canonical-state",
+              "via": {
+                "kind": "call",
+                "from": "area:journey-block-canonical",
+                "line": 1353,
+                "match": "self.on_canonical_chain_update(chain_update)"
+              },
+              "landmarks": [
+                {
+                  "line": 2876,
+                  "match": "fn on_canonical_chain_update(&mut self, chain_update: NewCanonicalChain<N>)",
+                  "role": "input"
+                },
+                {
+                  "line": 2881,
+                  "match": "self.state.tree_state.set_canonical_head(chain_update.tip().num_hash());",
+                  "role": "result"
+                },
+                {
+                  "line": 2887,
+                  "match": "if let NewCanonicalChain::Reorg { new, old } = &chain_update",
+                  "role": "condition"
+                },
+                {
+                  "line": 2899,
+                  "match": "self.canonical_in_memory_state.update_chain(chain_update);",
+                  "role": "result"
+                },
+                {
+                  "line": 2907,
+                  "match": "self.canonical_in_memory_state.notify_canon_state(notification);",
+                  "role": "request"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "persistence",
+          "title": "treeが保存の条件を判定して依頼し、保存担当の書き込み結果を待って反映する",
+          "steps": [
+            {
+              "context": "startup:tree",
+              "landmarks": [
+                {
+                  "line": 546,
+                  "match": "match self.try_poll_persistence()",
+                  "role": "condition"
+                },
+                {
+                  "line": 561,
+                  "match": "let event = if self.should_backpressure()",
+                  "role": "condition"
+                },
+                {
+                  "line": 564,
+                  "match": "self.wait_for_persistence_event()",
+                  "role": "wait"
+                },
+                {
+                  "line": 584,
+                  "match": "LoopEvent::PersistenceComplete { result, start_time } =>",
+                  "role": "condition"
+                },
+                {
+                  "line": 585,
+                  "match": "self.on_persistence_complete(result, start_time)",
+                  "role": "call"
+                },
+                {
+                  "line": 601,
+                  "match": "if let Err(err) = self.advance_persistence()",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-tree-pressure",
+              "via": {
+                "kind": "call",
+                "line": 561,
+                "match": "self.should_backpressure()"
+              },
+              "landmarks": [
+                {
+                  "line": 511,
+                  "match": "fn should_backpressure(&self) -> bool",
+                  "role": "input"
+                },
+                {
+                  "line": 512,
+                  "match": "self.persistence_state.in_progress() &&",
+                  "role": "condition"
+                },
+                {
+                  "line": 513,
+                  "match": "self.persistence_backpressure_gap() >=",
+                  "role": "condition"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-save-start",
+              "via": {
+                "kind": "call",
+                "from": "startup:tree",
+                "line": 601,
+                "match": "self.advance_persistence()"
+              },
+              "landmarks": [
+                {
+                  "line": 1439,
+                  "match": "fn advance_persistence(&mut self) -> Result<(), AdvancePersistenceError>",
+                  "role": "input"
+                },
+                {
+                  "line": 1440,
+                  "match": "if !self.persistence_state.in_progress()",
+                  "role": "condition"
+                },
+                {
+                  "line": 1455,
+                  "match": "} else if let Some(input) = self.get_save_blocks_input(PersistTarget::Threshold)",
+                  "role": "call"
+                },
+                {
+                  "line": 1456,
+                  "match": "self.persist_blocks(input);",
+                  "role": "call"
+                },
+                {
+                  "line": 1429,
+                  "match": "let (tx, rx) = crossbeam_channel::bounded(1);",
+                  "role": "reply"
+                },
+                {
+                  "line": 1430,
+                  "match": "self.persistence.save_blocks(input, tx)",
+                  "role": "request"
+                },
+                {
+                  "line": 1432,
+                  "match": "self.persistence_state.start_save(highest_num_hash, rx);",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-save-target",
+              "via": {
+                "kind": "call",
+                "line": 1455,
+                "match": "self.get_save_blocks_input(PersistTarget::Threshold)"
+              },
+              "landmarks": [
+                {
+                  "line": 2209,
+                  "match": "fn get_save_blocks_input(&self, target: PersistTarget) -> Option<SaveBlocksInput<N>>",
+                  "role": "input"
+                },
+                {
+                  "line": 2227,
+                  "match": "PersistTarget::Threshold =>",
+                  "role": "condition"
+                },
+                {
+                  "line": 2228,
+                  "match": "if (self.config.suppress_persistence_during_build() &&",
+                  "role": "condition"
+                },
+                {
+                  "line": 2232,
+                  "match": "return None",
+                  "role": "result"
+                },
+                {
+                  "line": 2237,
+                  "match": "if self.canonical_in_memory_state.canonical_chain().count() <= persistence_threshold",
+                  "role": "condition"
+                },
+                {
+                  "line": 2244,
+                  "match": "if new_db_tip <= prev_db_tip",
+                  "role": "condition"
+                },
+                {
+                  "line": 2282,
+                  "match": "while let Some(block) = self.state.tree_state.blocks_by_hash.get(&current_hash)",
+                  "role": "condition"
+                },
+                {
+                  "line": 2297,
+                  "match": "Some(SaveBlocksInput::new(",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-save-queue",
+              "via": {
+                "kind": "call",
+                "from": "area:journey-block-save-start",
+                "line": 1430,
+                "match": "self.persistence.save_blocks(input, tx)"
+              },
+              "landmarks": [
+                {
+                  "line": 347,
+                  "match": "pub fn save_blocks(",
+                  "role": "input"
+                },
+                {
+                  "line": 352,
+                  "match": "self.send_action(PersistenceAction::SaveBlocks(input, tx))",
+                  "role": "request"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-save-worker",
+              "via": {
+                "kind": "request",
+                "line": 352,
+                "match": "self.send_action(PersistenceAction::SaveBlocks(input, tx))"
+              },
+              "landmarks": [
+                {
+                  "line": 97,
+                  "match": "while let Ok(action) = self.incoming.recv()",
+                  "role": "wait"
+                },
+                {
+                  "line": 106,
+                  "match": "PersistenceAction::SaveBlocks(input, sender) =>",
+                  "role": "condition"
+                },
+                {
+                  "line": 109,
+                  "match": "let result = self.on_save_blocks(input)?;",
+                  "role": "call"
+                },
+                {
+                  "line": 111,
+                  "match": "let _ = sender.send(result);",
+                  "role": "reply"
+                },
+                {
+                  "line": 113,
+                  "match": "if db_tip_advanced",
+                  "role": "condition"
+                },
+                {
+                  "line": 118,
+                  "match": "self.maybe_run_pruner(new_db_tip)?;",
+                  "role": "call"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-save-write",
+              "via": {
+                "kind": "call",
+                "line": 109,
+                "match": "self.on_save_blocks(input)"
+              },
+              "landmarks": [
+                {
+                  "line": 163,
+                  "match": "fn on_save_blocks(",
+                  "role": "input"
+                },
+                {
+                  "line": 184,
+                  "match": "let provider_rw = self.provider.database_provider_rw()?;",
+                  "role": "call"
+                },
+                {
+                  "line": 198,
+                  "match": "provider_rw.save_blocks(&input)?;",
+                  "role": "call"
+                },
+                {
+                  "line": 200,
+                  "match": "if let Some(finalized) = pending_finalized",
+                  "role": "condition"
+                },
+                {
+                  "line": 213,
+                  "match": "provider_rw.commit()?;",
+                  "role": "call"
+                },
+                {
+                  "line": 224,
+                  "match": "Ok(PersistenceResult { last_block, last_state_trie_block, commit_duration: Some(elapsed) })",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:startup-tree-wait",
+              "via": {
+                "kind": "reply",
+                "from": "area:journey-block-save-worker",
+                "line": 111,
+                "match": "sender.send(result)"
+              },
+              "landmarks": [
+                {
+                  "line": 613,
+                  "match": "fn wait_for_persistence_event(&mut self) -> LoopEvent<T, N>",
+                  "role": "input"
+                },
+                {
+                  "line": 614,
+                  "match": "let maybe_persistence = self.persistence_state.rx.take();",
+                  "role": "input"
+                },
+                {
+                  "line": 617,
+                  "match": "match persistence_rx.recv()",
+                  "role": "wait"
+                },
+                {
+                  "line": 618,
+                  "match": "Ok(result) => LoopEvent::PersistenceComplete { result, start_time },",
+                  "role": "result"
+                },
+                {
+                  "line": 638,
+                  "match": "recv(persistence_rx) -> result =>",
+                  "role": "wait"
+                },
+                {
+                  "line": 641,
+                  "match": "Ok(result) => LoopEvent::PersistenceComplete {",
+                  "role": "result"
+                }
+              ]
+            },
+            {
+              "context": "area:journey-block-save-complete",
+              "via": {
+                "kind": "call",
+                "from": "startup:tree",
+                "line": 585,
+                "match": "self.on_persistence_complete(result, start_time)"
+              },
+              "landmarks": [
+                {
+                  "line": 1531,
+                  "match": "fn on_persistence_complete(",
+                  "role": "input"
+                },
+                {
+                  "line": 1545,
+                  "match": "self.persistence_state.finish(last_block, last_state_trie_block);",
+                  "role": "result"
+                },
+                {
+                  "line": 1568,
+                  "match": "self.state.tree_state.overlay_manager.evict_cached_changesets(eviction_threshold);",
+                  "role": "call"
+                },
+                {
+                  "line": 1570,
+                  "match": "self.on_new_persisted_block()?;",
+                  "role": "call"
+                },
+                {
+                  "line": 1574,
+                  "match": "Ok(())",
+                  "role": "result"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
