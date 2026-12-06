@@ -1,0 +1,79 @@
+{
+ "runtime": "local-app at commit 37383fa (UI identical to d0130f1)",
+ "viewport": "1440x1000",
+ "criteriaVersionAtRun": 2,
+ "gradedAgainst": "criteria v3 answer key",
+ "tasks": [
+  {
+   "id": "T1",
+   "operations": 1,
+   "limit": 2,
+   "answer": "ホームの「ここから読み始める」でレッスン1の本文が表示された",
+   "grade": "pass"
+  },
+  {
+   "id": "T2",
+   "operations": 3,
+   "limit": 10,
+   "answer": "send_raw_transaction。crates/rpc/rpc-eth-api/src/core.rs L921 async fn send_raw_transaction(&self, tx: Bytes) -> RpcResult<B256> {",
+   "grade": "pass",
+   "steps": [
+    "読む順番を確認する（折りたたみを開く）",
+    "05 送信された要求を追う",
+    "入力 L921 の目印ボタン"
+   ]
+  },
+  {
+   "id": "T3",
+   "operations": 11,
+   "limit": 20,
+   "answer": "検証に失敗した取引はプールに追加されず、ハッシュではなくエラーが返る。validate/eth.rs L433、pool/mod.rs L629/L631、lib.rs L500 self.validate、L501、L502、batcher.rs L71/L72、eth/core.rs L503 Ok(response_rx.await??)、helpers/transaction.rs L111 .await?、rpc-eth-api core.rs L923 .await? を示した。PoolErrorがRPCのエラーへどう変換されるかは画面で見つけられなかった。",
+   "grade": "pass",
+   "gradeNotes": "必須3点（ハッシュではなくエラー、L500の検証、?で伝わる行）をすべて含む。変換の詳細は notRequired。"
+  },
+  {
+   "id": "T4",
+   "operations": 3,
+   "limit": 6,
+   "grade": "pass",
+   "matches": "3/3",
+   "items": [
+    [
+     "self.validateの呼び出し先を読む",
+     "呼び出し先の原文が開き、戻るボタンが出る",
+     true
+    ],
+    [
+     "元の原文へ戻る",
+     "元の原文とL500の選択に戻る",
+     true
+    ],
+    [
+     "日本語の補助コメントを表示（外す）",
+     "補助コメントが消え、原文と選択行は残る",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "T5",
+   "operations": 3,
+   "limit": 4,
+   "grade": "pass",
+   "notes": "「続きから読む」はレッスンの先頭に戻り、行の選択は消えた。目印ボタンを押し直して同じ行を復元した。"
+  }
+ ],
+ "confusions": [
+  "レッスン1の後半：基本の説明を探していたのに、「入力 L290」「条件 L294」などのボタンとRustコードが大量に並び、どこまで読めばよいか分からない",
+  "ホーム：7つのレッスンの一覧が「読む順番を確認する」の折りたたみの中にあり、レッスンが7つあることが小さな文字でしか分からない",
+  "送信レッスンの主な読み順：入力、呼び出し、条件、失敗、結果、待ち、依頼、返答、通り道を作る、のラベル付きボタンが約100個あり、ラベルの違いが説明なしでは分からない",
+  "コード欄：ファイル名がコード欄の下の小さな文字にしかなく、同じ行番号が複数のファイルに出てくるため区別できない",
+  "T3：失敗が作られる行と返答の通り道が別々の流れボタンに分散し、返答は読む順と逆向きなので自分で組み立て直す必要があった",
+  "L503とL111の ?：PoolErrorがどのRPCエラーになるのかが書かれていない",
+  "L631：一覧で「失敗」と強調された行を選ぶと「この行の解説はありません」と出る（説明はL629にある）",
+  "流れボタン：「検証」の処理が「送信先の分岐と追加の依頼・返答」の流れの中にあり、流れの名前と中身が直感と合わない",
+  "ホームの「続きから読む」：読んでいた行ではなくレッスンの先頭に戻り、URLにも行の情報が残らない",
+  "補助コメントを隠すと、別の「この行のヒント」ボタンが現れ、違いが分からない"
+ ],
+ "confusionCount": 10
+}

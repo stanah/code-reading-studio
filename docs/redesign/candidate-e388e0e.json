@@ -1,0 +1,149 @@
+{
+ "candidate": "e388e0e",
+ "criteriaVersion": 3,
+ "criteriaHash": "8d58223726d6e02d2349e71dda93bded5f7c2bd978cbf8c8cf6946c1bc90be30",
+ "runtime": {
+  "commit": "e388e0e",
+  "dist": {
+   "index.html": "76c5fc757f814520134fc7764ad1939f2ff2493f6e4aa8ae3f97b44da041c10f",
+   "path.js": "3a01d6dadb2272cd32ce5e7a4f640b28b34b84ffc78466cdb147d455797bd7b6",
+   "path.css": "a625c65fe71131661b7f040b22ce14a7195bf40424115a205eedb261263ab34e",
+   "path-data.js": "536cb83e6b9f2c5250e273b4ff8afae85d72ff7c6062f0863edd67c5ff1b7ddc"
+  },
+  "note": "localとstaticは同じ dist/ を配る。"
+ },
+ "sourceAlignment": {
+  "result": "pass (mechanical)",
+  "method": "build-path.cjs の照合と npm test 13件合格（用語の重複定義の拒否を含む）。",
+  "semanticReview": "not-measured"
+ },
+ "mechanical": {
+  "M1": {
+   "result": "pass",
+   "limit": 20,
+   "detail": "最大9（全148場面とホーム、2つの表示幅、local/static、2回）",
+   "runs": {
+    "local-run1": {
+     "desktop": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    },
+    "static-run1": {
+     "desktop": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    },
+    "local-run2": {
+     "desktop": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    },
+    "static-run2": {
+     "desktop": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    }
+   }
+  },
+  "M1b": {
+   "result": "pass",
+   "limit": 20,
+   "detail": "最大9"
+  },
+  "layoutPhone": {
+   "result": "pass",
+   "detail": "横にはみ出すページ0件（4回とも）。path-ui.test.mjs でも全場面0件。"
+  },
+  "M2": {
+   "result": "pass",
+   "detail": "場面の移動は「前へ／次へ」の一種類。"
+  },
+  "M3": {
+   "result": "pass",
+   "detail": "path-ui.test.mjs で全場面の押せる要素が nav か term。AI模擬のT4は2回とも3件中3件一致。"
+  },
+  "M4": {
+   "result": "pass",
+   "detail": "用語の名前の重複定義0件。build-path.cjs が重複を拒否する。"
+  },
+  "M5": {
+   "result": "pass",
+   "detail": "静的検査0件、全場面の rendered contrast 0件。"
+  }
+ },
+ "aiSimulated": {
+  "protocol": "a1816ca と同じ指示文（実行IDだけ ai-c2-a / ai-c2-b）。1440x1000。",
+  "runs": {
+   "ai-c2-a": "ai-e388e0e-run-a.json",
+   "ai-c2-b": "ai-e388e0e-run-b.json"
+  },
+  "grades": {
+   "ai-c2-a": {
+    "T1": "pass (1/2)",
+    "T2": "pass (6/10)",
+    "T3": "fail (20/20) 回答に lib.rs L500 self.validate が無い（lib.rs は L502 のみ。検証の行として eth.rs L687–694、L774、L794 を挙げた）。エラーが返ることと ? の行（L503、L111、L923）はある。",
+    "T4": "pass 3/3 (3/6)",
+    "T5": "pass (2/4)"
+   },
+   "ai-c2-b": {
+    "T1": "pass (1/2)",
+    "T2": "pass (6/10)",
+    "T3": "fail (20/20) 回答に lib.rs L500 が無い（lib.rs は L502 のみ。検証の行として eth.rs L433、L794 を挙げた）。エラーが返ることと ? の行（L503、L111、L923）はある。",
+    "T4": "pass 3/3 (3/6)",
+    "T5": "pass (2/4)"
+   }
+  },
+  "protocolDeviations": [
+   "2回とも T5 を T2 の直後に行い、T3 は保存された「続きから読む」（場面6）から始めた。a1816ca と同じ。"
+  ],
+  "confusionCount": {
+   "ai-c2-a": 10,
+   "ai-c2-b": 11
+  },
+  "newRegressions": [
+   "1440px幅で場面6の L921 の右端が切れた（札の列を左に移してコード欄の幅が減った）。2回とも報告。"
+  ]
+ },
+ "human": "not-measured (participants 0)",
+ "verdict": "fail: T3 が2回とも不合格。3回の模擬（a1816ca run-a、e388e0e run-a、run-b）が同じ形で L500 を答えなかった。読み手は「検証が行われる行」として、検証の中身（eth.rs）の行を挙げ、検証を呼んでその結果を受け取る行を挙げない。画面は呼ぶ向きにしか並ばず、失敗が戻る道をまとめた場面が無いことが共通の指摘。次の候補で、結果が戻る道の場面を加える。",
+ "diagnosis": {
+  "cause": "送信レッスンは呼び出す向きの流れだけで、検証の結果を受け取ってから呼び出し元へ戻るまでの行を一か所に並べていない。読者は前の場面の ? を思い出して逆向きに組み立て、操作上限を使い切った。",
+  "notTheCause": "答えの行が画面に無いことではない。lib.rs L500 は場面13に札と説明付きで表示されている。"
+ }
+}

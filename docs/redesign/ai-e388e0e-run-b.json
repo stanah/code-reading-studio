@@ -1,0 +1,20 @@
+{"runtime":"local-app at commit e388e0e","viewport":"1440x1000","run":"ai-c2-b","note":"AIによる模擬の報告を保存したもの（手順の記述は短くした。回答の根拠行と迷った箇所は報告どおり）。採点は candidate-e388e0e.json にある。",
+"tasks":[
+{"id":"T1","operations":1,"limit":2,"result":"pass","answer":"ホームの「最初から読む →」で #/blockchain/1 の本文が表示された。"},
+{"id":"T2","operations":6,"limit":10,"result":"pass","answer":"send_raw_transaction。crates/rpc/rpc-eth-api/src/core.rs L921 `async fn send_raw_transaction(&self, tx: Bytes) -> RpcResult<B256> {`。L923 で helpers/transaction.rs L84 へ渡す。","notes":"L921 の行はコード欄の幅に収まらず、右端（RpcResult<B256> {）が切れて横スクロールが必要だった。"},
+{"id":"T3","operations":20,"limit":20,"result":"pass","answer":"呼び出し元にはハッシュではなくエラーが返る。(1) eth.rs L794 InsufficientFunds（L792）、L774 付近 NonceNotConsistent、L433 `Err(err) => TransactionValidationOutcome::Invalid(transaction, err),`。(2) pool/mod.rs L629 → L631 `(Err(PoolError::new(*tx.hash(), err)), None)`、L633/L635、L741 `results`。(3) lib.rs L502 `results.pop().expect(...)`。(4) batcher.rs L71 → L72 `let _ = response_tx.send(pool_result);`。(5) rpc/src/eth/core.rs L503 `Ok(response_rx.await??)`。(6) rpc/src/eth/helpers/transaction.rs L111 `...await?;`（L113 `Ok(hash)` に進まない）。(7) rpc-eth-api helpers/transaction.rs L90–94。(8) rpc-eth-api core.rs L923 `...await?`。転送先RPCがある場合は L102/L104。PoolError が RPC のどのエラーに変換されるかは見つけられなかった。","steps":["start: 続きから読む → #/send/6","op2〜op20 次へ → 場面7〜25"],"notes":"上限ちょうどの20操作。戻り道は前の場面の ? を思い出して逆向きに組み立てるしかなかった。場面26は上限のため見ていない。"},
+{"id":"T4","operations":3,"limit":6,"result":"pass","answer":"「次へ →」「次のレッスンへ →」「CLI」の3つ。3つとも予想どおり。"},
+{"id":"T5","operations":2,"limit":4,"result":"pass","answer":"#/send/6 から「ホーム」→「続きから読む」で同じ場面6へ戻れた。","notes":"T2の直後に実施した。ボタン名にはレッスン名しかなく、何場面目に戻るのかは押すまで分からなかった。"}],
+"t4":[{"element":"場面25の「次へ →」","prediction":"場面26で答えが出る。","actual":"場面26「答えの例」。","match":true},{"element":"場面26の「次のレッスンへ →」","prediction":"次のレッスンの場面1に移る。","actual":"#/startup/1（1 / 33）。","match":true},{"element":"startup/1 の用語「CLI」","prediction":"ページは移動せず説明が開く。","actual":"そのとおり。","match":true}],
+"confusions":[
+{"where":"場面2〜5","lookingFor":"受け取る関数のコード","saw":"文章だけの要点が4つ","why":"あと何場面でコードかが分からず、目次やジャンプもない。"},
+{"where":"場面6〜10 の上部の流れの説明","lookingFor":"今見ている原文の行","saw":"core.rs の場面6でも helpers/transaction.rs の L102/L106 が書かれている","why":"今の原文の中で L102 を探してしまった。「キャッシュ」「使い回す設定」も分からない。"},
+{"where":"場面6の原文欄（1440px）","lookingFor":"L921 の行全体","saw":"`RpcResult<B256` で右端が切れ、横スクロールバー","why":"横に動かさないと見えない。"},
+{"where":"場面8（traits.rs）","lookingFor":"送信者の復元","saw":"似た名前の関数が6つ、hook、cache、hit/miss、trait の説明","why":"どれが実際に通る道か区別できず、時間を使った。"},
+{"where":"場面9","lookingFor":"通常の送信経路","saw":"L39〜L86 に説明のない長いコード","why":"読まなくてよいのか分からない。"},
+{"where":"場面15〜24","lookingFor":"検証に失敗したときに何が返るか","saw":"失敗を作る行は見えたが、戻り道がまとめて書かれていない","why":"戻り道は前の場面の ? を覚えていないと組み立てられない。届くエラーの具体的な形も見つからなかった。"},
+{"where":"場面10 L503","lookingFor":"?? の意味","saw":"「受信の失敗と、受け取った追加結果の失敗を順に扱います。」","why":"Ok(...) で包んでいるのに失敗が返るのはなぜか分かりにくい。"},
+{"where":"送信のレッスン全体（26場面）","lookingFor":"答えがどこにあるか","saw":"流れ3だけで全9段","why":"目次や流れごとに飛ぶ操作がない。"},
+{"where":"ホーム（T5）","lookingFor":"前に読んでいた場所へ戻る","saw":"「続きから読む：送信された要求を追う →」","why":"何場面目に戻るのかが書かれていない。"},
+{"where":"場面26 → 次のレッスン","lookingFor":"次のレッスンの分量","saw":"「次で短く整理します」だが次は全33場面","why":"言葉と場面の数が合わない。"},
+{"where":"startup/1 の用語「CLI」","lookingFor":"CLIの意味","saw":"「コマンドラインから操作する入口」","why":"「コマンドライン」の説明がない。"}]}

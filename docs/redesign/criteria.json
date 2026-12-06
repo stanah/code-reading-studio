@@ -1,0 +1,154 @@
+{
+ "version": 3,
+ "frozenAt": "2026-12-06",
+ "purpose": "ブロックチェーンやコードの知識を前提にせず、実際のコードを根拠にReth・Ethereum・RPCの動作を理解できるようにする。今回の作り直しは、どこに何があり、何を押すと何が起き、何から読めばよいかを初めての読者が迷わず分かることを狙う。",
+ "startStates": [
+  {
+   "id": "desktop",
+   "viewport": [
+    1280,
+    800
+   ],
+   "storage": "empty",
+   "url": "home"
+  },
+  {
+   "id": "phone",
+   "viewport": [
+    390,
+    844
+   ],
+   "storage": "empty",
+   "url": "home"
+  }
+ ],
+ "operationCounting": "click, fill, press, scroll-to-reveal is not counted, back navigation counts as 1. URL typing is not allowed except the start URL.",
+ "tasks": [
+  {
+   "id": "T1",
+   "task": "最初に読むべき場所を開く",
+   "limit": 2,
+   "pass": "最初のレッスンの本文が表示される"
+  },
+  {
+   "id": "T2",
+   "task": "送信のレッスンで、署名済みの取引を最初に受け取る関数の名前と、その原文の行を答える",
+   "limit": 10,
+   "answerKey": {
+    "function": "send_raw_transaction",
+    "file": "crates/rpc/rpc-eth-api/src/core.rs",
+    "line": 921,
+    "text": "async fn send_raw_transaction(&self, tx: Bytes) -> RpcResult<B256>"
+   }
+  },
+  {
+   "id": "T3",
+   "task": "検証に失敗した取引について、RPCの呼び出し元へ何が返るかを、根拠の行を示して説明する",
+   "limit": 20,
+   "answerKey": {
+    "required": [
+     "取引のハッシュではなくエラーが返る",
+     "検証は crates/transaction-pool/src/lib.rs L500 let tx = self.validate(origin, transaction).await; で行われる",
+     "エラーが ? で呼び出し元へ伝わる行を一つ以上示す：crates/rpc/rpc/src/eth/core.rs L503 Ok(response_rx.await??)、crates/rpc/rpc/src/eth/helpers/transaction.rs L111 self.inner.add_pool_transaction(origin, pool_transaction).await?、crates/rpc/rpc-eth-api/src/core.rs L923 .await?"
+    ],
+    "scope": "外部転送を使わない通常経路（transaction.rs L89 の分岐で forwarder がない場合）",
+    "notRequired": [
+     "エラー型の変換の詳細"
+    ]
+   }
+  },
+  {
+   "id": "T4",
+   "task": "いま見ている画面の押せる部品を三つ選び、押す前に結果を予測してから押し、予測と結果を照合する",
+   "limit": 6,
+   "pass": "3件中3件で予測と結果が一致する"
+  },
+  {
+   "id": "T5",
+   "task": "読んでいる場面からホームへ戻り、同じ場面へ戻ってくる",
+   "limit": 4,
+   "start": "送信のレッスンで、T2の行が表示されている状態"
+  }
+ ],
+ "mechanical": [
+  {
+   "id": "M1",
+   "measure": "主な経路の各画面で、スクロール前の表示範囲にある押せる部品の数",
+   "limit": 20,
+   "viewports": [
+    "desktop",
+    "phone"
+   ]
+  },
+  {
+   "id": "M1b",
+   "measure": "主な経路の各ページを表示範囲の高さごとにスクロールし、各位置の表示範囲にある押せる部品の数の最大値",
+   "limit": 20,
+   "viewports": [
+    "desktop",
+    "phone"
+   ]
+  },
+  {
+   "id": "M2",
+   "measure": "一つのページにある、場面や位置を移る仕組みの種類",
+   "limit": 1
+  },
+  {
+   "id": "M3",
+   "measure": "押せる部品が、進む・戻る、用語、原文の行の三種類のいずれかに属し、種類ごとに見た目と結果が一致する",
+   "limit": "all"
+  },
+  {
+   "id": "M4",
+   "measure": "同じ主張を二つ以上の場所で説明している説明単位の数",
+   "limit": 0
+  },
+  {
+   "id": "M5",
+   "measure": "文字と背景の比",
+   "limit": "3:1以上（静的検査と browser contrast）"
+  }
+ ],
+ "records": [
+  "source-alignment",
+  "ui-behaviour",
+  "ai-simulated-learning",
+  "human-comprehension"
+ ],
+ "rules": [
+  "現状と候補は同じ課題、同じ開始状態で測る",
+  "最初の失敗、未操作、未レビューを保存し、後の成功で置き換えない",
+  "AIによる模擬の結果を人間の理解の証拠にしない",
+  "候補版は同じ版で全条件を2回続けて満たすまで完了としない"
+ ],
+ "humanParticipants": 0,
+ "criteriaHistory": [
+  {
+   "version": 1,
+   "criteriaHash": "5de788c3bd99563de2dae4577167bce1a38da0bbd02f825706d7b848d7357933",
+   "replacedBecause": "現状の版の測定で、M1（スクロール前の表示範囲だけ）がページ上部しか見ておらず、スクロール先の過密を捉えないと分かった。候補版の評価前に M1b を追加した。M1 は削らずに残す。"
+  },
+  {
+   "version": 2,
+   "criteriaHash": "f9f38977f5c7e54009aa86b49697afcf7526d5580f138c559ad92d7e714bba4f",
+   "replacedBecause": "現状の版の採点時に固定コミットを読み直したところ、T3の正解の検証行を L501 と誤記していた（L500 が self.validate、L501 は self.pool.add_transactions）。候補版の評価前に正解を直した。あわせて、AI模擬の表示幅を記録し、迷った箇所の数を合否に使わない参考値として加えた。"
+  }
+ ],
+ "aiSimulationStart": {
+  "viewport": [
+   1440,
+   1000
+  ],
+  "tool": ".claude/skills/verify-studio browser CLI",
+  "note": "AIによる模擬は verify-studio の既定表示幅で、現状と候補の両方に同じ条件で行う"
+ },
+ "informational": [
+  {
+   "id": "I1",
+   "measure": "AIによる模擬の初めての読者が報告した、迷った箇所の数と内容",
+   "gate": false
+  }
+ ],
+ "criteriaHash": "bee14935073be5792d948e6e7b8b4aa4f93ec549fd505f877ce7062b6aec7254"
+}

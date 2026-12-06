@@ -1,0 +1,17 @@
+{"runtime":"local-app at commit 4e5dfe8","viewport":"1440x1000","run":"ai-c3-b","note":"AIによる模擬の報告を保存したもの（手順の記述は短くした。回答の根拠行と迷った箇所は報告どおり）。採点は candidate-4e5dfe8.json にある。",
+"tasks":[
+{"id":"T1","operations":1,"limit":2,"result":"pass","answer":"ホームの「最初から読む →」で #/blockchain/1 の本文が表示された。"},
+{"id":"T2","operations":6,"limit":10,"result":"pass","answer":"send_raw_transaction。crates/rpc/rpc-eth-api/src/core.rs L921 `async fn send_raw_transaction(&self, tx: Bytes) -> RpcResult<B256> {`。L923 で次の担当処理へ渡す。場面6/27。"},
+{"id":"T3","operations":11,"limit":20,"result":"pass","answer":"通常の経路では、eth_sendRawTransactionの呼び出し元に、取引のハッシュではなくエラーが返る。場面16の行: lib.rs L500 `let tx = self.validate(origin, transaction).await;`、L501、pool/mod.rs L629、L631 `(Err(PoolError::new(*tx.hash(), err)), None)`、L687、L741、lib.rs L502、batcher.rs L71、L72 `let _ = response_tx.send(pool_result);`、rpc/src/eth/core.rs L503 `Ok(response_rx.await??)`、rpc/src/eth/helpers/transaction.rs L111 `...await?;`（L113 `Ok(hash)` には進まない）、rpc-eth-api helpers/transaction.rs L94 `.await`、rpc-eth-api core.rs L923 `Ok(EthTransactions::send_raw_transaction(self, tx).await?)`。補足: mod.rs L633/L635 の検証処理自体のエラーも失敗として返る。","steps":["start: 続きから読む（場面 6）","op2〜op11 次へ → 場面7〜16"],"notes":"保存された「続きから読む（場面6）」を使った。初めての利用者なら+5操作で16操作になり、上限以内だが余裕は少ない。エラーの中身（ウォレットに見えるメッセージや番号）は示されていなかった。"},
+{"id":"T4","operations":5,"limit":6,"result":"pass","answer":"場面16で「← 前へ」「次へ →」「ホーム」。3つとも予測どおり。"},
+{"id":"T5","operations":2,"limit":4,"result":"pass","answer":"場面6から「ホーム」→「続きから読む（場面 6）」で同じ場面へ戻れた。","notes":"T2の直後に実施した。"}],
+"t4":[{"element":"場面16の「← 前へ」","prediction":"場面15に戻る。","actual":"そのとおり。","match":true},{"element":"場面16の「次へ →」","prediction":"場面17、流れ3の1段目。","actual":"そのとおり。","match":true},{"element":"ヘッダーの「ホーム」","prediction":"続きから読むが場面16を指す。","actual":"そのとおり。","match":true}],
+"confusions":[
+{"where":"場面6〜15の上部の流れの要約文","lookingFor":"流れの短い説明","saw":"まだ読んでいないファイルの L102、L106 の分岐","why":"何の設定の話か分からず、入口で引っかかる。"},
+{"where":"場面2〜5","lookingFor":"受け取る関数","saw":"文章だけの要点が4場面","why":"何場面目からコードが始まるか分からない。"},
+{"where":"場面8（traits.rs）","lookingFor":"送信者の復元","saw":"似た名前の関数、hook、cache hit/miss、Pooled、否定形の注意が多い説明","why":"本筋と寄り道を区別できない。"},
+{"where":"場面9","lookingFor":"通常の送信経路","saw":"L39–86 に色も説明もない変換処理","why":"読み飛ばしてよいのか不安になった。"},
+{"where":"場面16","lookingFor":"返るエラーの具体的な形","saw":"「ハッシュではなくエラーが返ります」まで","why":"PoolErrorがRPCのエラーとしてどうなるか示されていない。"},
+{"where":"場面16の一覧","lookingFor":"元の場面で詳しく見る方法","saw":"各行はリンクではない","why":"どの場面だったか覚えて「前へ」を数える必要がある。"},
+{"where":"場面16→場面17の順番","lookingFor":"検証の中身を先に知りたい","saw":"戻り道のあとに検証の流れ3が来る","why":"順番が逆に感じた。"},
+{"where":"位置表示","lookingFor":"全体の中の位置","saw":"「流れ1（全3）の3段目（全5段）」と「場面 8 / 27」","why":"二つの数え方が同時に出る。"}]}

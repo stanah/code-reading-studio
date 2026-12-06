@@ -64,18 +64,21 @@ async function startServer(run) {
   const log = openSync(join(run.dir, 'server.log'), 'a');
   const child = spawn(process.execPath, [join(repoRoot, 'local-app/server.mjs'), join(repoRoot, 'targets/reth'), target.commit, `--verify-run=${run.dir}`], {
     cwd: repoRoot, detached: true, stdio: ['ignore', log, log],
-    env: {...process.env, PORT: String(run.port), READING_DATA_DIR: run.dataDir, AI_BASE_URL: '', AI_MODEL: '', AI_API_KEY: ''},
+    env: {...process.env, PORT: String(run.port)},
   });
   child.unref();
   run.serverPid = child.pid;
-  // Ready means the guide for the pinned commit is served, not merely that the port answers.
-  run.token = await waitFor(async () => {
-    const html = await (await fetch(`${run.base}/startup`)).text();
-    const token = html.match(/name="studio-token" content="([a-f0-9]{48})"/)?.[1];
-    if (!token) return null;
-    const index = await (await fetch(`${run.base}/api/index`, {headers: {'x-studio-token': token}})).json();
-    return index.commit === target.commit && index.startupReady ? token : null;
-  }, 60000, 'Studio server');
+  // Ready means the page and the data for the pinned commit are served, not merely that the port answers.
+  await waitFor(async () => (await served(run)).commit === target.commit, 30000, 'Studio server');
+}
+
+// The commit in the data the page loads, and whether the page links that data.
+async function served(run) {
+  const html = await (await fetch(`${run.base}/`)).text();
+  const dataUrl = html.match(/src="(path-data\.js[^"]*)"/)?.[1];
+  if (!dataUrl) return {page: false};
+  const data = await (await fetch(`${run.base}/${dataUrl}`)).text();
+  return {page: true, commit: data.match(/"commit":"([0-9a-f]{40})"/)?.[1] || null, version: data.match(/"version":"([^"]+)"/)?.[1] || null};
 }
 
 async function startBrowser(run) {
@@ -115,11 +118,6 @@ const locate = (p) => {
 
 async function settle(p) { await p.waitForLoadState('networkidle', {timeout: 10000}).catch(() => {}); }
 
-async function api(run, method, path, body) {
-  const res = await fetch(run.base + path, {method, headers: {'x-studio-token': run.token, 'content-type': 'application/json'}, body: body ? JSON.stringify(body) : undefined});
-  return {status: res.status, body: await res.json().catch(() => null)};
-}
-
 const commands = {
   async launch() {
     const id = args.run || `run-${new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '')}-${process.pid}`;
@@ -128,12 +126,12 @@ const commands = {
     if (!existsSync(join(repoRoot, 'targets/reth/.git'))) fail('targets/reth is missing. Run: git submodule update --init --filter=blob:none targets/reth');
     mkdirSync(join(dir, 'evidence'), {recursive: true});
     const port = Number(args.port || await freePort());
-    const run = {id, dir, port, base: `http://127.0.0.1:${port}`, dataDir: join(dir, 'data'), commit: target.commit, startedAt: new Date().toISOString()};
+    const run = {id, dir, port, base: `http://127.0.0.1:${port}`, commit: target.commit, startedAt: new Date().toISOString()};
     saveRun(run);
     writeFileSync(join(runsRoot, 'current'), id);
     try { await startServer(run); saveRun(run); await startBrowser(run); saveRun(run); }
     catch (e) { saveRun(run); fail(e.message, {hint: `Inspect ${join(dir, 'server.log')}, then run cleanup`, run: id}); }
-    out({ok: true, run: id, base: run.base, dataDir: run.dataDir, evidence: join(dir, 'evidence')});
+    out({ok: true, run: id, base: run.base, evidence: join(dir, 'evidence')});
   },
 
   async doctor() {
@@ -141,22 +139,19 @@ const commands = {
     checks.serverProcess = owns(run.serverPid, run);
     checks.browserProcess = owns(run.browserPid, run);
     try {
-      const index = await api(run, 'GET', '/api/index');
-      checks.tokenAccepted = index.status === 200;
-      checks.commit = index.body?.commit === target.commit ? target.commit : `MISMATCH ${index.body?.commit}`;
-      checks.version = index.body?.version;
-      checks.startupReady = index.body?.startupReady === true;
-      checks.aiConfigured = index.body?.aiReady;
+      const s = await served(run);
+      checks.pageServed = s.page;
+      checks.commit = s.commit === target.commit ? target.commit : `MISMATCH ${s.commit}`;
+      checks.version = s.version;
     } catch (e) { checks.http = 'unreachable: ' + e.message; }
     checks.serverOwnsPort = existsSync(join(run.dir, 'server.log')) && readFileSync(join(run.dir, 'server.log'), 'utf8').includes(`http://127.0.0.1:${run.port}`);
-    checks.dataDir = run.dataDir;
     try { checks.cdp = (await (await fetch(run.cdp + '/json/version')).json()).Browser; } catch { checks.cdp = false; }
-    const ok = checks.serverProcess && checks.browserProcess && checks.tokenAccepted && checks.commit === target.commit && checks.startupReady && checks.serverOwnsPort && !!checks.cdp;
+    const ok = checks.serverProcess && checks.browserProcess && checks.pageServed && checks.commit === target.commit && checks.serverOwnsPort && !!checks.cdp;
     out({ok, run: run.id, base: run.base, checks});
     if (!ok) process.exit(1);
   },
 
-  // Restart only the server, keeping this run's data directory, to prove persistence.
+  // Restart only the server; the browser tab and its storage stay.
   async restart() {
     const run = loadRun();
     if (owns(run.serverPid, run)) { process.kill(run.serverPid, 'SIGTERM'); await waitFor(() => !owns(run.serverPid, run), 10000, 'Server stop'); }
@@ -173,8 +168,8 @@ const commands = {
     // The server ships no favicon, so the browser's automatic /favicon.ico request is expected to 404.
     p.on('response', r => { if (r.status() >= 400 && new URL(r.url()).pathname !== '/favicon.ico') errors.push(`${r.status()} ${r.url().replace(run.base, '')}`); });
     let result = {};
-    // goto is always a fresh document load: a hash-only change would keep a page whose token died with a restarted server.
-    if (action === 'goto') { await p.goto('about:blank'); await p.goto(run.base + (value || '/startup')); await settle(p); }
+    // goto is always a fresh document load, so a hash-only change cannot reuse the previous page state.
+    if (action === 'goto') { await p.goto('about:blank'); await p.goto(run.base + (value || '/')); await settle(p); }
     else if (action === 'click') { await locate(p).click(); await settle(p); }
     else if (action === 'fill') { await locate(p).fill(String(args.value ?? '')); }
     else if (action === 'press') { await p.keyboard.press(args.key || value); await settle(p); }
@@ -189,18 +184,17 @@ const commands = {
       const file = evidencePath(run, args.path || `screenshot-${Date.now()}.png`);
       mkdirSync(dirname(file), {recursive: true}); await p.screenshot({path: file, fullPage: !!args.full}); result.file = file;
     }
-    else if (action !== 'url') fail(`Unknown browser action ${action}. Use goto, click, fill, press, wait, text, count, snapshot, screenshot, url.`);
+    else if (action === 'contrast') {
+      // Every visible text node against the colour painted behind it; the shared model also backs the static test.
+      const {renderedTextContrast, MINIMUM_RATIO} = require(join(repoRoot, 'scripts/text-contrast.cjs'));
+      const minimum = Number(args.min || MINIMUM_RATIO);
+      result.minimum = minimum; result.lowContrast = await p.evaluate(renderedTextContrast, minimum);
+      if (result.lowContrast.length) errors.push(`${result.lowContrast.length} text element(s) below ${minimum}:1`);
+    }
+    else if (action !== 'url') fail(`Unknown browser action ${action}. Use goto, click, fill, press, wait, text, count, snapshot, screenshot, contrast, url.`);
     await sleep(100);
     out({ok: errors.length === 0, url: p.url().replace(run.base, ''), title: await p.title(), ...result, ...(errors.length ? {pageErrors: errors} : {})});
     process.exit(errors.length ? 1 : 0);
-  },
-
-  async api() {
-    const run = loadRun(), [method, path, body] = args._;
-    const res = await api(run, (method || 'GET').toUpperCase(), path || '/api/index', body ? JSON.parse(body) : undefined);
-    if (args.save) { const file = evidencePath(run, args.save); mkdirSync(dirname(file), {recursive: true}); writeFileSync(file, JSON.stringify(res, null, 2)); res.file = file; }
-    out({ok: res.status < 400, ...res});
-    if (res.status >= 400) process.exit(1);
   },
 
   // Stops what this run started and removes scratch state. evidence/ and the logs stay.
@@ -215,7 +209,6 @@ const commands = {
     await waitFor(() => leftovers().length === 0, 5000, 'Process stop').catch(() => {
       for (const pid of leftovers()) { try { process.kill(pid, 'SIGKILL'); } catch {} }
     });
-    rmSync(run.dataDir, {recursive: true, force: true});
     rmSync(join(run.dir, 'chromium-profile'), {recursive: true, force: true});
     rmSync(join(run.dir, 'run.json'), {force: true});
     if (existsSync(join(runsRoot, 'current')) && readFileSync(join(runsRoot, 'current'), 'utf8').trim() === run.id) rmSync(join(runsRoot, 'current'));
@@ -223,5 +216,5 @@ const commands = {
   },
 };
 
-if (!commands[command]) fail('Usage: studio.mjs launch|doctor|browser|api|restart|cleanup [--run ID]');
+if (!commands[command]) fail('Usage: studio.mjs launch|doctor|browser|restart|cleanup [--run ID]');
 await commands[command]().catch(e => fail(e.message));

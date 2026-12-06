@@ -1,48 +1,33 @@
-# Code Reading Studio の検証マップ
+# 機能マップ
 
-このディレクトリは、Code Reading Studio の利用者に見える動作を検証するための、保守対象の手順集である。
-画面を操作する前にこの索引を読み、該当する機能のファイルを手順として使う。
+画面は一つで、入口は二つである。
 
-## 基本の前提
+| 入口 | URL | 確かめること |
+| --- | --- | --- |
+| ホーム | `/` | 「最初から読む」または「続きから読む」と、7レッスンの一覧 |
+| レッスンの場面 | `/#/<レッスンID>/<番号>` | 前へ・次へ、用語、原文と行の下の説明 |
 
-- リポジトリのルートで `STUDIO="node .claude/skills/verify-studio/scripts/studio.mjs"` を設定する。
-- `$STUDIO launch` で新しい実行を起動し、`$STUDIO doctor` が `ok: true` を返すことを確かめる。
-- データディレクトリは空から始まる。読解ノートは0件である。
-- 読解対象は Reth v2.7.0（コミット `3d592ece6de8c4559987416a544fc215fd6d6921`）である。
-- この実行が起動したインスタンス以外は操作しない。
+レッスンIDは `ui/learning-content.js` の順に、`blockchain`、`ethereum`、`rpc`、`reth`、`send`、`startup`、`reading` である。
+場面は、導入、要点（本文の段落ごと）、コードで確かめる（主な読み順の各段）、確かめの問い、答えの例の順に並ぶ。
 
-## 操作の約束
+## 操作の例
 
-- 各手順は、特に前提を書かない限り基本の状態から始める。
-- 要素は ARIA の役割と名前で選ぶ。リンク名は部分一致で足りるが、同じ語を含むリンクが複数ある画面では `--exact` を付ける。
-- コマンドは書かれたとおりに実行する。引用符の中の名前は変えない。
-- 状態を変えた手順は、最後に元へ戻す（作ったノートは画面から削除する）。証拠は消さない。
+```sh
+$STUDIO browser goto "/"
+$STUDIO browser click --role link --name "最初から読む"
+$STUDIO browser click --role link --name "次へ →"
+$STUDIO browser click --role button --name "ブロック"          # 用語の説明をその場で開く
+$STUDIO browser text --selector ".cp-term-def"
+$STUDIO browser goto "/#/send/8"                              # 共有リンクとして開く場合
+$STUDIO browser count --selector ".cp-line.is-marked"
+$STUDIO browser snapshot --path send/scene-8.aria.txt
+$STUDIO browser screenshot --path send/scene-8.png
+$STUDIO browser contrast
+```
 
-## 証明とスキップの報告
+## 押せるものの種類
 
-- 操作とその結果の状態を残す。最後の画面だけでは足りない。
-- 画面の証明は、ARIA スナップショットとスクリーンショットの組にする。
-- 保存の証明には、`$STUDIO api GET /api/state` と、`$STUDIO restart` 後の画面表示を含める。
-- 証拠には機能 ID と使った入口を記録する（ファイル名の先頭のディレクトリに機能 ID を使う）。
-- 通せなかった入口は、試したコマンドと満たせなかった前提を報告する。
-- 通せなかった入口を、別の入口で確かめたことにして報告しない。
-
-## 機能ファイルの形
-
-各ファイルは、H1 の機能名と、利用者に見える動作を述べる1段落で始まる。
-続けて、次の4つの H2 をこの順に置く。
-
-1. `Sub-features`：短い ID と、その動作を1行ずつ書く。
-2. `How to get to it (user POV)`：利用者の入口をすべて書く。
-3. `Driving it with studio.mjs`：`Preconditions:` で始め、利用者の操作、正確なコマンド、観察できる結果を組にした項目を並べる。
-4. `Gotchas`：検証を無駄にしたり無効にしたりする落とし穴を書く。
-
-実装の詳細はマップに書かない。
-書くのは、利用者の経路、安定した操作手段、必要な状態、コマンド、観察できる証拠だけである。
-
-## 機能
-
-- [起動ガイド](./startup-guide.md)：全体像、段階、読みどころ、根拠のコードへの移動、ファイルからの逆引き。
-- [ファイルから読む](./files.md)：ツリー、名前検索、行範囲の選択表示、400行ごとの移動、行へ移動。
-- [読解ノート](./reading-notes.md)：行範囲へのメモ保存、再起動後の復元、削除、JSON 書き出し。
-- [3つの見方と説明資料](./lenses.md)：構造から読む、送信経路を読む、Rust と設計、説明資料 `/guide`。
+押せる要素は `data-cp-kind="nav"`（場面やページを移る）と `data-cp-kind="term"`（用語の説明を開閉する）の2種類だけである。
+新しい部品を足したら、この2種類のどちらかに入るかを確かめる。
+全場面を機械的に通す検査は `local-app/test/path-ui.test.mjs` にある。
+画面での確認は、その検査の代わりではなく、読者の操作順で実際に進めるかの確認である。
