@@ -6,6 +6,7 @@
  --cp-header-h:69px;--cp-nav-h:72px;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:16px/1.75 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
 a{color:var(--cp-accent)}
 code{font-family:var(--cp-mono);font-size:.92em}
@@ -32,7 +33,7 @@ h2{font-size:22px;line-height:1.45;margin:4px 0 12px}
 .cp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--cp-accent);background:var(--cp-surface);color:var(--cp-accent);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
 .cp-btn-main{background:var(--cp-accent);color:var(--cp-accent-text)}
 .cp-btn:disabled{border-color:var(--cp-line);color:#8a9792;cursor:default}
-.cp-nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:18px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--cp-surface);border-top:1px solid var(--cp-line)}
+.cp-nav{position:fixed;z-index:2;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:18px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--cp-surface);border-top:1px solid var(--cp-line)}
 .cp-progress{min-width:72px;text-align:center;color:var(--cp-muted);font-size:14px}
 .cp-where{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 1 34em;min-width:0;text-align:center}
 .cp-nav .cp-btn{flex:none;white-space:nowrap}
@@ -79,6 +80,24 @@ h2{font-size:22px;line-height:1.45;margin:4px 0 12px}
 .cp-line.is-marked .cp-ln{color:var(--cp-code-text);font-weight:700}
 .cp-note{margin:2px 10px 6px calc(52px + 7em);padding:6px 10px;border-left:3px solid var(--cp-note-head);background:var(--cp-note-bg);color:var(--cp-note-text);font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;white-space:normal}
 .cp-note-head{display:block;color:var(--cp-note-head);font-size:12px;font-weight:700}
+
+.cp-open-file{float:right;margin:-2px 0 0 12px;padding:2px 10px;border:1px solid var(--cp-code-ln);border-radius:6px;background:transparent;color:var(--cp-code-text);font:600 12px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;cursor:pointer}
+.cp-open-file:hover{border-color:var(--cp-code-text)}
+
+/* The whole pinned file (local server only), over the scene between the header and the navigation bar. */
+.cp-viewer{position:fixed;z-index:1;top:var(--cp-header-h);bottom:var(--cp-nav-h);left:0;right:0;display:flex;flex-direction:column;gap:10px;padding:12px 20px;background:var(--cp-bg)}
+.cp-viewer>*{width:100%;max-width:1280px;margin:0 auto}
+.cp-viewer-bar{flex:none;display:flex;align-items:center;gap:14px}
+.cp-viewer-file{margin:0;min-width:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.cp-viewer-file span{margin-left:10px;color:var(--cp-muted);font-size:13px}
+.cp-viewer-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:24px}
+.cp-file{position:relative;overflow:auto;padding:6px 0;border-radius:10px;background:var(--cp-code-bg);color:var(--cp-code-text)}
+.cp-file-status{margin:0;padding:12px 16px;font-size:14px}
+.cp-file-line{display:flex;font:13px/1.65 var(--cp-mono);white-space:pre}
+.cp-file-line code{font-size:inherit;padding-right:14px}
+.cp-file-ln{flex:0 0 64px;padding-right:12px;text-align:right;color:var(--cp-code-ln);user-select:none}
+.cp-file-line.is-scene{background:var(--cp-mark-bg);box-shadow:inset 3px 0 0 var(--cp-note-head)}
+.cp-file-line.is-scene .cp-file-ln{color:var(--cp-code-text)}
 
 .cp-route{padding:6px 0}
 .cp-route-list{list-style:none;margin:0;padding:0}

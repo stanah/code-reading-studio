@@ -1,7 +1,10 @@
 // Single-path reader: a home page with the lessons in order, and each lesson as a sequence of
-// scenes moved through with 前へ / 次へ only. Clickable elements are of two kinds and each kind
+// scenes moved through with 前へ / 次へ only. Clickable elements are of four kinds and each kind
 // does one thing: data-cp-kind="nav" changes the scene or page, data-cp-kind="term" opens a
-// definition in place. Source excerpts come from PATH_DATA (scripts/build-path.cjs).
+// definition in place, data-cp-kind="source" opens or closes the whole pinned file, and
+// data-cp-kind="ask" picks lines and asks Claude about them. The last two exist only when the
+// local server (local-app/server.mjs) offers them. Source excerpts come from PATH_DATA
+// (scripts/build-path.cjs).
 (function(){
  'use strict';
  const data=window.PATH_DATA;
@@ -122,25 +125,73 @@
   return `<h1 class="cp-focus" tabindex="-1">ブロックチェーンの基礎から、Rethのコードへ</h1><p class="cp-lead">「署名済みの取引を送ったあと、何が起きるか」を、Rethの実際のコードで説明できるようになることを目指します。ブロックチェーンもRustも知らなくて構いません。上から順に読みます。</p>${start}<ol class="cp-lessons">${data.lessons.map((l,i)=>`<li><a data-cp-kind="nav" href="${href(l.id,1)}"><span class="cp-lesson-num">${i+1}</span><span class="cp-lesson-text"><strong>${esc(l.title)}</strong><span>${esc(l.question)}</span></span></a></li>`).join('')}</ol><p class="cp-credit">コードの抜粋は <a data-cp-kind="nav" href="https://github.com/${esc(data.repository)}/tree/${esc(data.commit)}" target="_blank" rel="noopener">Reth</a>（コミット <code>${esc(data.commit.slice(0,12))}</code>）から引用しています。Rethのライセンス：<a data-cp-kind="nav" href="reth-LICENSE-MIT.txt" target="_blank" rel="noopener">MIT License</a></p>`;
  }
 
+ // Local helpers. Only local-app/server.mjs answers /api/capabilities; on static hosting the request fails and
+ // neither helper is shown. A server that serves another commit than this data counts as no server.
+ let caps={source:false,ask:false};
+ let current=null; // the code scene on screen: {path,start,end,heading}
+ let viewer=null;  // the whole file while it is open: {path,start,end,returnTo:{scroll,opener}}
+
+ // Adds the helpers to the code scene on screen. Runs after every render and once more when the capabilities arrive.
+ function decorate(){
+  const head=current&&root.querySelector('.cp-scene-code .cp-code-file');if(!head)return;
+  if(caps.source&&!head.querySelector('.cp-open-file'))head.insertAdjacentHTML('afterbegin','<button type="button" class="cp-open-file" data-cp-kind="source">ファイル全体を開く</button>');
+ }
+
+ const files=new Map();
+ const fileLines=path=>{
+  if(!files.has(path))files.set(path,fetch('/api/source?path='+encodeURIComponent(path)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text();})
+   .then(t=>(t.endsWith('\n')?t.slice(0,-1):t).split('\n')).catch(e=>{files.delete(path);throw e;}));
+  return files.get(path);
+ };
+
+ // The whole file at the pinned commit, over the scene. The URL stays the scene's, and the scene underneath is
+ // left as it was, so closing returns to the same scene, code-pane scroll and selected lines.
+ function openFile(opener){
+  const {path,start,end}=current,pane=root.querySelector('.cp-code-body'),v={path,start,end,returnTo:{scroll:pane.scrollTop,opener}};
+  viewer=v;
+  root.querySelector('.cp-scene').inert=true;
+  root.insertAdjacentHTML('beforeend',`<section class="cp-viewer" aria-label="${esc(path)} の全体"><div class="cp-viewer-bar"><button type="button" class="cp-btn" data-cp-kind="source">← 場面に戻る</button><p class="cp-viewer-file"><code>${esc(path)}</code><span>場面の範囲 L${start}–L${end} · Reth ${esc(data.version)} · Esc で戻る</span></p></div><div class="cp-viewer-main"><div class="cp-file" tabindex="0" data-cp-kind="source" role="group" aria-label="${esc(path)} の全体（場面の範囲 L${start}–L${end}）"><p class="cp-file-status">読み込んでいます…</p></div></div></section>`);
+  const body=root.querySelector('.cp-file');
+  body.focus();
+  fileLines(path).then(lines=>{
+   if(viewer!==v)return;
+   body.innerHTML=lines.map((t,i)=>`<div class="cp-file-line${i+1>=start&&i+1<=end?' is-scene':''}" data-cp-line="${i+1}"><span class="cp-file-ln">L${i+1}</span><code>${esc(t)||' '}</code></div>`).join('');
+   const first=body.querySelector(`[data-cp-line="${start}"]`);
+   body.scrollTop=Math.max(0,first.offsetTop-3*first.offsetHeight);
+  },()=>{if(viewer===v)body.innerHTML='<p class="cp-file-status">ファイルを読み込めませんでした。「← 場面に戻る」で場面へ戻れます。</p>';});
+ }
+ function closeFile(){
+  const {returnTo}=viewer;viewer=null;
+  root.querySelector('.cp-viewer').remove();
+  root.querySelector('.cp-scene').inert=false;
+  root.querySelector('.cp-code-body').scrollTop=returnTo.scroll;
+  returnTo.opener.focus({preventScroll:true});
+ }
+
  function render(){
   if(!data){root.innerHTML='<p>データを読み込めませんでした。</p>';return;}
   document.getElementById('cp-target').textContent=`Reth ${data.version}`;
   const r=parse();
+  viewer=null;current=null;
   if(r.home){document.title='Rethを基礎から読む · Code Reading Studio';root.className='cp-home';root.innerHTML=homeHtml();}
   else{
-   const {lesson,list,n}=r;
+   const {lesson,list,n}=r,s=list[n-1];
    document.title=`${lesson.title}（${n} / ${list.length}） · Code Reading Studio`;
-   root.className='cp-lesson cp-scene-'+list[n-1].kind;
+   root.className='cp-lesson cp-scene-'+s.kind;
    root.innerHTML=`<article class="cp-scene">${sceneHtml(lesson,list,n)}</article>${navHtml(lesson,list,n)}`;
    remember({lesson:lesson.id,scene:n});
+   if(s.kind==='code'){const ctx=data.contexts[lesson.order.trails[s.trail].steps[s.step].context];current={path:ctx.source.path,start:ctx.source.start,end:ctx.source.end,heading:ctx.title};}
    const pane=root.querySelector('.cp-code-body'),first=pane?.querySelector('.cp-line.is-marked');
    if(pane&&first){const top=first.offsetTop-pane.offsetTop;if(top+first.offsetHeight>pane.clientHeight-24)pane.scrollTop=Math.max(0,top-24);}
   }
+  decorate();
   scrollTo(0,0);
   root.querySelector('.cp-focus')?.focus({preventScroll:true});
  }
 
  root.addEventListener('click',e=>{
+  if(e.target.closest('.cp-open-file'))return openFile(e.target.closest('.cp-open-file'));
+  if(e.target.closest('.cp-viewer-bar .cp-btn'))return closeFile();
   const t=e.target.closest('[data-cp-kind="term"]');if(!t)return;
   const box=t.closest('.cp-terms'),def=box.querySelector('.cp-term-def'),open=t.getAttribute('aria-expanded')==='true';
   for(const b of box.querySelectorAll('[data-cp-kind="term"]'))b.setAttribute('aria-expanded','false');
@@ -149,6 +200,10 @@
   def.innerHTML=`<strong>${esc(term.name)}</strong>：${esc(term.meaning)}${term.example?`<br><span>${esc(term.example)}</span>`:''}`;
   def.hidden=false;t.setAttribute('aria-expanded','true');
  });
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&viewer){e.preventDefault();closeFile();}});
  addEventListener('hashchange',render);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+ if(data)fetch('/api/capabilities',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{
+  if(c?.commit===data.commit)caps={source:c.source===true,ask:c.ask===true};
+ }).catch(()=>{}).then(decorate);
 })();
