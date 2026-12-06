@@ -87,7 +87,7 @@
   if(s.kind==='point'){const [h,t]=L.paragraphs[s.index];return `<p class="cp-kicker">${esc(L.title)} · 要点 ${s.index+1} / ${L.paragraphs.length}</p><h2 class="cp-focus" tabindex="-1">${esc(h)}</h2><p class="cp-point">${esc(t)}</p>`;}
   if(s.kind==='code'){
    const trail=L.order.trails[s.trail],step=trail.steps[s.step],ctx=data.contexts[step.context];
-   return `<p class="cp-kicker">コードで確かめる · 流れ${s.trail+1}（全${L.order.trails.length}）の${s.step+1}段目（全${trail.steps.length}段）</p><p class="cp-trail">${esc(trail.title)}</p><div class="cp-split"><div class="cp-explain"><h2 class="cp-focus" tabindex="-1">${esc(ctx.title)}</h2><p class="cp-via">${viaText(L,trail,step,s.step)}</p>${ctx.intro?`<p>${esc(ctx.intro)}</p>`:''}<p class="cp-hint">色の付いた行が、この場面で読む行です。札はその行の役割（受け取る、条件、呼び出す、結果、失敗など）です。説明が付いた行は、そのすぐ下に日本語の説明があります。</p>${termButtons(ctx.terms)}</div>${codeHtml(step,ctx)}</div>`;
+   return `<p class="cp-kicker">コードで確かめる · 流れ${s.trail+1}（全${L.order.trails.length}）の${s.step+1}段目（全${trail.steps.length}段）</p><p class="cp-trail">${esc(trail.title)}</p><div class="cp-split"><div class="cp-explain"><h2 class="cp-focus" tabindex="-1">${esc(ctx.title)}</h2><p class="cp-via">${viaText(L,trail,step,s.step)}</p>${ctx.intro?`<p>${esc(ctx.intro)}</p>`:''}<p class="cp-hint">色の付いた行を読みます。札は行の役割、行の下は説明です。</p>${termButtons(ctx.terms)}</div>${codeHtml(step,ctx)}</div>`;
   }
   if(s.kind==='route'){
    const r=L.routes[s.route];let file='';

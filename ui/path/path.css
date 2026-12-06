@@ -3,12 +3,13 @@
  --cp-accent:#1f6f5c;--cp-accent-text:#ffffff;--cp-accent-soft:#e6f1ed;
  --cp-code-bg:#16211e;--cp-code-text:#e4ece8;--cp-code-ln:#93a8a0;--cp-mark-bg:#24453b;--cp-note-bg:#20302b;--cp-note-text:#f1e7c4;--cp-note-head:#c9d9a8;
  --cp-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --cp-header-h:69px;--cp-nav-h:72px;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:16px/1.75 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
 a{color:var(--cp-accent)}
 code{font-family:var(--cp-mono);font-size:.92em}
-.cp-header{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--cp-surface);border-bottom:1px solid var(--cp-line)}
+.cp-header{display:flex;align-items:center;gap:14px;height:var(--cp-header-h);padding:12px 20px;background:var(--cp-surface);border-bottom:1px solid var(--cp-line)}
 .cp-brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:var(--cp-text);text-decoration:none}
 .cp-brand-home{padding:2px 10px;border:1px solid var(--cp-accent);border-radius:6px;color:var(--cp-accent);font-size:13px}
 .cp-target{color:var(--cp-muted);font-size:13px}
@@ -68,7 +69,7 @@ h2{font-size:22px;line-height:1.45;margin:4px 0 12px}
 .cp-code{background:var(--cp-code-bg);color:var(--cp-code-text);border-radius:10px;overflow:hidden}
 .cp-code-file{margin:0;padding:8px 14px;font:12px/1.6 var(--cp-mono);color:var(--cp-code-text);border-bottom:1px solid #2c3b36;word-break:break-all}
 .cp-code-file span{color:var(--cp-code-ln)}
-.cp-code-body{max-height:calc(100vh - 300px);min-height:240px;overflow:auto;padding:6px 0}
+.cp-code-body{min-height:240px;overflow:auto;padding:6px 0}
 .cp-line{display:flex;font:13px/1.65 var(--cp-mono);white-space:pre}
 .cp-line code{font-size:inherit;padding-right:14px}
 .cp-ln{flex:0 0 52px;text-align:right;padding-right:12px;color:var(--cp-code-ln);user-select:none}
@@ -85,6 +86,19 @@ h2{font-size:22px;line-height:1.45;margin:4px 0 12px}
 .cp-route-step:last-child{border-bottom:0}
 .cp-route-file{margin:6px 14px 2px;font:12px/1.6 var(--cp-mono);color:var(--cp-code-ln);word-break:break-all}
 .cp-route .cp-line{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* At desktop width a code scene fills the window between the header and the navigation bar: the explanation
+   and the code scroll inside their own columns, so the page itself never scrolls (1280×720 and 1920×1080). */
+@media (min-width:900px){
+ .cp-nav{height:var(--cp-nav-h)}
+ .cp-next{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .cp-lesson.cp-scene-code{display:flex;flex-direction:column;height:calc(100vh - var(--cp-header-h));padding-top:16px;padding-bottom:calc(var(--cp-nav-h) + 12px)}
+ .cp-scene-code .cp-scene{flex:1;min-height:0;display:flex;flex-direction:column}
+ .cp-scene-code .cp-split{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .cp-scene-code .cp-explain{overflow:auto}
+ .cp-scene-code .cp-code{display:flex;flex-direction:column}
+ .cp-scene-code .cp-code-body{flex:1}
+}
 
 @media (max-width:899px){
  .cp-split{grid-template-columns:minmax(0,1fr)}
