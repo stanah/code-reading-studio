@@ -70,6 +70,7 @@ $STUDIO browser count --selector ".files-code-row.is-selected"
 $STUDIO browser snapshot --path startup/step.aria.txt        # ARIA スナップショット
 $STUDIO browser screenshot --path startup/step.png [--full]
 $STUDIO browser url
+$STUDIO browser contrast [--min 3]                          # 見えている文字と背景の比を測る
 $STUDIO api GET /api/state [--save notes/state.json]         # 副作用の確認用
 $STUDIO restart                                              # データを残してサーバーだけ再起動
 ```
@@ -84,6 +85,14 @@ CSS セレクターは、`#files-status` のような ID か、`.is-selected` �
 `api` は利用者の操作経路ではない。
 画面で行った操作の結果を、保存データという第二の視点から確かめるときだけ使う。
 `api POST` で状態を作って画面の証明に代えてはならない。
+
+## 文字の見やすさ
+
+画面の見た目（CSS、クラス名、色）を変えたときは、変更した部品が出る画面ごとに `browser contrast` を実行する。
+見えている文字を、実際に背後に塗られている色と比べ、比が 3:1 未満の要素があれば失敗にする。
+同じクラス名を別の部品に使うと、後ろの規則が前の部品の背景だけを置き換え、文字が背景に溶けることがある。
+静的な同種の検査は `local-app/test/text-contrast.test.mjs` にあり、`npm --prefix local-app test` で走る。
+既知の未修正の組み合わせは `local-app/test/known-low-contrast.json` に記録してある。直したら記録からも消す。
 
 ## 証拠
 

@@ -189,7 +189,14 @@ const commands = {
       const file = evidencePath(run, args.path || `screenshot-${Date.now()}.png`);
       mkdirSync(dirname(file), {recursive: true}); await p.screenshot({path: file, fullPage: !!args.full}); result.file = file;
     }
-    else if (action !== 'url') fail(`Unknown browser action ${action}. Use goto, click, fill, press, wait, text, count, snapshot, screenshot, url.`);
+    else if (action === 'contrast') {
+      // Every visible text node against the colour painted behind it; the shared model also backs the static test.
+      const {renderedTextContrast, MINIMUM_RATIO} = require(join(repoRoot, 'scripts/text-contrast.cjs'));
+      const minimum = Number(args.min || MINIMUM_RATIO);
+      result.minimum = minimum; result.lowContrast = await p.evaluate(renderedTextContrast, minimum);
+      if (result.lowContrast.length) errors.push(`${result.lowContrast.length} text element(s) below ${minimum}:1`);
+    }
+    else if (action !== 'url') fail(`Unknown browser action ${action}. Use goto, click, fill, press, wait, text, count, snapshot, screenshot, contrast, url.`);
     await sleep(100);
     out({ok: errors.length === 0, url: p.url().replace(run.base, ''), title: await p.title(), ...result, ...(errors.length ? {pageErrors: errors} : {})});
     process.exit(errors.length ? 1 : 0);

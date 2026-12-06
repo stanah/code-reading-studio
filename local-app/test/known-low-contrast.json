@@ -1,0 +1,96 @@
+{
+ "note": "既存の低コントラスト（文字と背景の比が3:1未満）。この一覧は修正済みの扱いではなく、未修正の既知の問題の記録である。新しい組み合わせは検査で失敗し、直した項目が残っていても失敗する。数値はWCAGの相対輝度による比。",
+ "minimumRatio": 3,
+ "recordedOn": "2026-12-06",
+ "static": [
+  {
+   "selector": ".step-num",
+   "context": "",
+   "color": "#8d98a5",
+   "background": "white",
+   "ratio": 2.93,
+   "pages": [
+    "dist/explore.html",
+    "dist/reader.html",
+    "dist/zoom.html"
+   ],
+   "status": "pre-existing-not-fixed"
+  },
+  {
+   "selector": ".fold-row:hover",
+   "context": "",
+   "color": "#7c8f9e",
+   "background": "#edf3f5",
+   "ratio": 2.98,
+   "pages": [
+    "dist/explore.html",
+    "dist/reader.html",
+    "dist/zoom.html"
+   ],
+   "status": "pre-existing-not-fixed"
+  },
+  {
+   "selector": ".selected-info",
+   "context": "",
+   "color": "#839687",
+   "background": "#f3f7f3",
+   "ratio": 2.91,
+   "pages": [
+    "dist/explore.html",
+    "dist/reader.html",
+    "dist/zoom.html"
+   ],
+   "status": "pre-existing-not-fixed"
+  },
+  {
+   "selector": ".indexed-chip",
+   "context": "",
+   "color": "#92a19d",
+   "background": "#f1f4f4",
+   "ratio": 2.43,
+   "pages": [
+    "dist/explore.html",
+    "dist/implementation.html",
+    "dist/zoom.html"
+   ],
+   "status": "pre-existing-not-fixed"
+  },
+  {
+   "selector": ".relation-lane",
+   "context": "",
+   "color": "#889b92",
+   "background": "#f8faf9",
+   "ratio": 2.8,
+   "pages": [
+    "dist/explore.html",
+    "dist/implementation.html",
+    "dist/zoom.html"
+   ],
+   "status": "pre-existing-not-fixed"
+  },
+  {
+   "selector": ".relation-lane:hover",
+   "context": "",
+   "color": "#889b92",
+   "background": "#edf4ef",
+   "ratio": 2.63,
+   "pages": [
+    "dist/explore.html",
+    "dist/implementation.html",
+    "dist/zoom.html"
+   ],
+   "status": "pre-existing-not-fixed"
+  },
+  {
+   "selector": ".fn-signature",
+   "context": "",
+   "color": "#839592",
+   "background": "#f3f6f5",
+   "ratio": 2.89,
+   "pages": [
+    "dist/zoom.html"
+   ],
+   "status": "pre-existing-not-fixed"
+  }
+ ]
+}
