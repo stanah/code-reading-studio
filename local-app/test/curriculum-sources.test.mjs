@@ -19,7 +19,6 @@ const publish=(root,data)=>writeFile(join(root,'dist/reading-help-data.js'),'win
 test('a valid crate hash cannot make a continuation source belong to the wrong crate',async()=>{
  const {root,data}=await snapshot();try{
   assert.equal((await measure({root})).metrics.invalidEvidence,0);
-  // This continuation is not the lesson's old representative context.
   data.sourceOwners['area:send-pool-limit']=data.sourceOwners['tx:rpc'];
   await publish(root,data);
   const result=await measure({root});

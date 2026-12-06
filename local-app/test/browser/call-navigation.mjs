@@ -1,4 +1,3 @@
-// Real UI regression: follow an implementation, then return to the exact call line.
 export async function checkCallNavigation(tab) {
  const assert=(ok,message)=>{if(!ok)throw Error(message);};
  const url=await tab.url();

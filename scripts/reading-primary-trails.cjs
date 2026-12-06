@@ -1,5 +1,3 @@
-// Validates each lesson's primary reading order against the pinned source excerpts.
-// A landmark must quote its pinned row; a typed link must quote the caller/sender row in an earlier step.
 const landmarkRoles=['input','condition','call','channel','request','reply','wait','result','error'],viaKinds=['call','macro','request','reply','related'];
 function validatePrimaryTrails(config,{commit,lessonLinks,contexts}){
  const sourceLine=(id,line,match)=>{const s=contexts[id]?.source;return Boolean(s)&&Number.isInteger(line)&&line>=s.start&&line<=s.end&&typeof match==='string'&&Boolean(match.trim())&&s.code.split('\n')[line-s.start].includes(match);};
@@ -18,7 +16,6 @@ function validatePrimaryTrails(config,{commit,lessonLinks,contexts}){
     if(!i){if(step.via)throw Error('First primary step has no incoming link: '+label);return;}
     const via=step.via;if(!via||!viaKinds.includes(via.kind))throw Error('Primary step needs a typed link: '+label+':'+step.context);
     if(via.kind==='related'){if('line' in via||'match' in via||'from' in via)throw Error('A related reading cannot cite a call line: '+label);return;}
-    // The caller/sender is the previous step unless an earlier step is named.
     const from=via.from??t.steps[i-1].context;
     if(!t.steps.slice(0,i).some(s=>s.context===from)||!sourceLine(from,via.line,via.match))throw Error('Primary link evidence differs from pinned source: '+label+':'+step.context);
    });

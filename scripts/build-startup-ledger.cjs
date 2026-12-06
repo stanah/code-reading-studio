@@ -1,4 +1,3 @@
-// Generates authored claim bindings, not a semantic or human comprehension result.
 const fs=require('fs'),cp=require('child_process'),crypto=require('crypto'),P=require('path').resolve(__dirname,'..');process.chdir(P);const g=JSON.parse(fs.readFileSync('local-app/startup-guide.json')),areas=JSON.parse(fs.readFileSync('ui/area-source-excerpts.json')),contexts={};const digest=s=>crypto.createHash('sha256').update(s).digest('hex');for(const s of g.steps)contexts['startup:'+s.id]={title:s.title,source:s.source};for(const [id,c]of Object.entries(areas))contexts['area:'+id]=c;
 const glueContexts=[
  'area:startup-builder-launch',

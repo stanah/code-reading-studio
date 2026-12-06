@@ -1,5 +1,3 @@
-// Real UI regression: a primary-order landmark far below the lesson's sticky phase bar
-// must show its pinned row and adjacent comments inside the code pane and the viewport.
 export async function checkPrimaryOrderNavigation(tab,base){
  const assert=(ok,message)=>{if(!ok)throw Error(message);};
  await tab.goto(base+'/#lesson=send');
@@ -22,8 +20,6 @@ export async function checkPrimaryOrderNavigation(tab,base){
  return {result:'PASS',landmarkRow:true,visibleWithComments:true,samePage:true};
 }
 
-// Real UI regression: clicking a row that is only partly visible at the viewport edge
-// must leave that row and its adjacent comments fully visible, without changing the source.
 export async function checkClickedRowStaysVisible(tab,url){
  const assert=(ok,message)=>{if(!ok)throw Error(message);};
  await tab.goto(url);

@@ -1,5 +1,3 @@
-// Consumer discovery is independent of the public route list. This is a
-// mechanical contract/inventory check, never semantic or human approval.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),cp=require('node:child_process');
 const normal=value=>JSON.parse(JSON.stringify(value));
 const stable=value=>Array.isArray(value)?value.map(stable):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])])):value;
@@ -29,7 +27,6 @@ function deriveRustTopics({script,contexts,commit}){
    const c=contexts[row.context];validateSource(c,row.context);
    if(!row.purpose?.trim()||!Array.isArray(row.claims)||!row.claims.length)throw Error('Missing Rust purpose/claims: '+topic+'/'+row.context);
    for(const claim of row.claims)if(!Number.isInteger(claim.line)||claim.line<c.source.start||claim.line>c.source.end||!claim.match?.trim()||!claim.text?.trim()||!c.source.code.split('\n')[claim.line-c.source.start].includes(claim.match))throw Error('Rust claim no longer matches pinned range: '+topic+'/'+row.context);
-   // Same values as ReadingLenses.rustContextClaims; no paraphrase or generic substitution.
    claimsByContext[row.context]=normal(row.claims);
   }
   topics[topic]={topic,commit,lesson,claimsByContext,readings:rows.map(row=>({context:row.context,title:contexts[row.context].title,purpose:row.purpose,rustTopic:topic,claims:normal(row.claims)})),variants:[null,...lesson.steps],authoring:{path:'local-app/public/lenses.js',kind:'ReadingLenses.lessons/rustEvidence/rustSupport',scriptHash:hash(script)},claimHash:hash({lesson,rows}),reviewStatus:{sourceAnchors:'checked',semantic:'preserved-authoring-requires-independent-review',consumerFit:'pending',displayEquivalence:'not-measured'}};
@@ -48,7 +45,7 @@ function deriveLegacyDetails({pack,contexts,commit}){
 }
 // Scan the production inputs/outputs, rather than consulting routeRegistry to
 // decide what counts as a consumer. Exact site counts detect new/copied/dropped
-// mounts too. The reviewed footprint is a separate acknowledgement boundary.
+// mounts too.
 function productionFiles(root){
  const result={};
  // Exclude explicit non-production trees, not a closed allow-list of current
@@ -56,7 +53,6 @@ function productionFiles(root){
  // docs/evaluations holds recorded evaluation evidence and probes; it is never served.
  const ignored=new Set(['.git','node_modules','targets','work','outputs','test','tests','local-app/test','scripts','docs/evaluations']);
  const visit=dir=>{for(const e of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const rel=dir?dir+'/'+e.name:e.name;if(e.isDirectory()){if(!ignored.has(rel)&&!['.git','node_modules'].includes(e.name))visit(rel);}else if(/\.(?:html|js|mjs)$/.test(rel))result[rel]=fs.readFileSync(path.join(root,rel),'utf8');}};
- // Includes portable docs/reading-guide.html and its own copied renderer.
  visit('');
  return result;
 }
@@ -67,8 +63,7 @@ function discoverConsumerSites(files){
   // Only an entire, strict JSON assignment is pure metadata. A suffix is never
   // an exemption: adding executable code makes this a content-reviewed file.
   // Generated help carries this inventory report, so hashing its own complete
-  // payload would create a self-reference/fixed-point requirement. Validate its
-  // pure-data shape here; authored context/claim/route checks remain separate.
+  // payload would create a self-reference/fixed-point requirement.
   const assignment=text.match(/^\s*window\.([A-Z][A-Z0-9_]*)\s*=\s*([\s\S]*);\s*$/);
   if(assignment){try{const value=JSON.parse(assignment[2]);metadataFiles.push({file,global:assignment[1],classification:'strict-json-assignment-only',payloadHash:assignment[1]==='READING_HELP_DATA'?'self-generated-help:checked-via-authored-inputs-contexts-and-routes':hash(value),semantic:'validated-separately-not-approved-here'});continue;}catch{}}
   // This catches reuse of an existing alias/computed consumer even if the
@@ -89,8 +84,6 @@ function discoverConsumerSites(files){
  return {version:2,sites:[...counts].sort(([a],[b])=>a.localeCompare(b)).map(([key,count])=>{const [file,type,value]=JSON.parse(key);return {file,type,value,count};}),literalContexts:[...literalContexts].sort(),fileDigests:Object.fromEntries(Object.entries(fileDigests).sort(([a],[b])=>a.localeCompare(b))),metadataFiles:metadataFiles.sort((a,b)=>a.file.localeCompare(b.file))};
 }
 function readReviewInputs(root){
- // These are the actual meaning-bearing JSON contracts read by build-help,
- // including fields that are not copied into a route's short introduction.
  // The inventory boundary itself is deliberately not one of its own inputs.
  const files=['reading-target.json','ui/reading-help-content.json','ui/area-source-excerpts.json','ui/lesson-code-links.json','ui/lesson-primary-trails.json','ui/journey-code-links.json','ui/operation-code-links.json','ui/file-role-code-links.json','ui/component-code-links.json','ui/area-readings.json','local-app/startup-guide.json','local-app/annotations.json'];
  return Object.fromEntries(files.map(file=>{const text=fs.readFileSync(path.join(root,file),'utf8');JSON.parse(text);return [file,hash(text)];}));

@@ -37,7 +37,6 @@ topics=[
 seed={}
 for p in sorted({p for a in areas for p in a['entry']}):
  if p in tree:seed[p]=source(p)
-# Include the actual files behind the existing source-backed reading pack.
 pack=json.loads((out/'reth-data.js').read_text().removeprefix('window.RETH_PACK = ').removesuffix(';\n'))
 for s in pack['steps']+pack['details']:
  seed[s['path']]=source(s['path'])

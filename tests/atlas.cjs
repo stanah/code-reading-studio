@@ -1,4 +1,3 @@
-// Logic checks, not a browser rendering test.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const base=path.resolve(__dirname,'../dist');
 function setup(){

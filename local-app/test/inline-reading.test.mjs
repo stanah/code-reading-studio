@@ -52,7 +52,6 @@ test('in-page implementation links are attached to reviewed call sites and prese
  }
 });
 
-// A narrow page can follow an already-reviewed implementation without changing pages.
 test('reviewed call targets stay available on narrow operations and standalone excerpts',()=>{
  const html=help.render('tx:recover',data.commit,{operation:'recover'});
  assert.match(html,/data-reading-jump="tx:submit"/);

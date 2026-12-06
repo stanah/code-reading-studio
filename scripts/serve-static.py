@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Serve the public dist for repeatable browser checks without stale page caches."""
 import argparse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path

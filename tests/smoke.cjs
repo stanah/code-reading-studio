@@ -1,4 +1,3 @@
-// Logic smoke tests only; this is not a browser layout or BroadcastChannel integration test.
 const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -36,7 +35,6 @@ function setup(search = '', saved = {}) {
 const app = setup();
 assert.equal(app.run('steps.length'), 6);
 assert.equal(app.run('current().id'), 'rpc');
-// Operation steps mount the shared operation reader, not a single generic help context.
 assert.equal(app.el('inline-reading-help').dataset.readingOperation,'rpc');
 assert.equal(app.el('inline-reading-help').dataset.operationCommit,app.run('pack.commit'));
 for (let i = 0; i < 6; i++) {

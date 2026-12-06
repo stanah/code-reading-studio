@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Build the standalone reading guide from its reviewed Markdown and CSS."""
 from pathlib import Path
 from html import escape
 from html.parser import HTMLParser
@@ -13,7 +12,6 @@ raw=(root/'dist/reading-help-data.js').read_text()
 help_data=json.loads(raw.removeprefix('window.READING_HELP_DATA = ').strip().removesuffix(';'))
 if guide['commit'] != help_data['commit']: raise ValueError('Startup guide and hints use different commits')
 
-# These are the same reviewed scope definitions used by /startup.
 startup_sections=guide['readingScopes']['staticStartup']
 rendered_sources=[]
 
@@ -134,7 +132,6 @@ for i,part in enumerate(parts[1:]):
 body=header+'\n'+''.join(sections)
 sha=hashlib.sha256(md.encode()).hexdigest()
 css+='\n.runtime-source-evidence{margin-top:32px}.annotated-loop-code{margin:18px 0;border:1px solid #c9d9cf;border-radius:6px;padding:14px}.annotated-loop-code>summary{cursor:pointer;font-weight:600}.guide-annotated-code{background:#17271f;color:#edf4ee;padding:16px 0;overflow:auto;font:12px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace}.guide-code-line{display:block;white-space:pre;min-width:max-content;padding-right:16px}.guide-line-number{display:inline-block;width:4em;padding-right:14px;text-align:right;color:#9bb8a6;user-select:none}.guide-code-comment{display:block;white-space:normal;background:#294536;color:#d3eddb;border-left:3px solid #82b197;padding:8px 14px;margin:8px 14px 5px 4em;font:13px/1.8 -apple-system,BlinkMacSystemFont,sans-serif}.guide-code-comment b{font-size:10px;color:#a3c7b1}@media print{.annotated-loop-code:not([open])>*:not(summary){display:block!important}.guide-annotated-code{overflow:visible;white-space:pre-wrap}.guide-code-line{white-space:pre-wrap;min-width:0}}\n'
-# Same reviewed renderer/data on local, static and the portable docs copy.
 assets={
     'studio.css':root/'dist/studio.css',
     'reading-help-data.js':root/'dist/reading-help-data.js',

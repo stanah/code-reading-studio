@@ -1,4 +1,3 @@
-// A generation/binding gate, not a substitute for real UI or meaning review.
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {pathToFileURL} from 'node:url';

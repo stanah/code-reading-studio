@@ -1,4 +1,3 @@
-// Build source-backed hints from the same pinned Git objects as the reading guides.
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),cp=require('node:child_process'),crypto=require('node:crypto');
 const {buildRouteRegistry}=require('./reading-route-registry.cjs');
 const {validatePrimaryTrails}=require('./reading-primary-trails.cjs');
@@ -19,8 +18,6 @@ for(const [id,hints] of Object.entries(authored.contexts)){
  for(const [line,tokens] of Object.entries(hints.tokenHints||{}))for(const [token,term] of Object.entries(tokens)){if(Number(line)<source.start||Number(line)>source.end||!full.split('\n')[Number(line)-1].includes(token)||!authored.terms[term])throw Error('Invalid token hint: '+id+' L'+line);}
  contexts[id]={...hints,title:item.title,source:{path:source.path,start:source.start,end:source.end,hash,code,url:source.sourceUrl||source.url}};
 }
-// Resolve every displayed context to the nearest owning Cargo package.
-// Lesson entries keep authored reading paths; ownership is derived independently.
 const lessonConfig=JSON.parse(read('ui/lesson-code-links.json')),courseContext={window:{}};
 vm.runInNewContext(read('ui/learning-content.js'),courseContext);
 const lessons=courseContext.window.READING_COURSE.lessons,tracked=new Set(cp.execFileSync('git',['-C',path.join(root,'targets/reth'),'ls-tree','-r','--name-only',target.commit],{encoding:'utf8'}).trim().split('\n'));
@@ -44,9 +41,6 @@ const lessonLinks=lessonConfig.map(r=>{
  for(const reading of r.readings)if(!contexts[reading.context]||!['title','purpose','connection'].every(k=>typeof reading[k]==='string'&&reading[k].trim()))throw Error('Invalid lesson stage '+r.lesson+':'+reading.context);
  return {...r,...sourceOwners[r.context]};
 });
-// Primary trails only order and point into the lesson's existing sources. Each
-// landmark and each call/macro/request/reply link names an actual pinned line;
-// a trail never crosses into another input, so separate trails are not chained.
 const primaryTrails=validatePrimaryTrails(JSON.parse(read('ui/lesson-primary-trails.json')),{commit:target.commit,lessonLinks,contexts});
 const journeyLinks=JSON.parse(read('ui/journey-code-links.json'));
 if(new Set(journeyLinks.map(j=>j.id)).size!==journeyLinks.length)throw Error('Duplicate journey reading path');
@@ -93,8 +87,6 @@ for(const [i,rows] of startupSequences.entries()){
 }
 const areaReadings=JSON.parse(read('ui/area-readings.json'));
 for(const row of areaReadings)for(const [part,label] of [[row,row.area],[row.followup,row.area+':followup']])if(part?.readings)validatePath({goal:part.question,scope:part.boundary,readings:part.readings},'area:'+label);
-// A non-call relation must be anchored at both fixed sources and must not
-// promise that the peer is already mounted by every possible consumer.
 for(const [id,c]of Object.entries(contexts))for(const relation of c.relatedReadings||[]){
  const targetContext=contexts[relation.context];if(!targetContext||relation.relationship!=='related-source'||!relation.title?.trim()||!relation.purpose?.trim())throw Error('Invalid related reading: '+id);
  for(const [side,context]of [['from',c],['to',targetContext]]){const anchor=relation.evidence?.[side];if(!anchor||anchor.line<context.source.start||anchor.line>context.source.end||!context.source.code.split('\n')[anchor.line-context.source.start].includes(anchor.match))throw Error('Related reading anchor differs: '+id+'/'+side);}

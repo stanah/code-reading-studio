@@ -1,10 +1,8 @@
-"""Distribute shared assets and generate the same task-based navigation on every page."""
 from pathlib import Path
 import hashlib,json,re,shutil
 root=Path(__file__).resolve().parent.parent
 reading_target=json.loads((root/'reading-target.json').read_text())
 css_revision=hashlib.sha256((root/'ui/studio.css').read_bytes()).hexdigest()[:12]
-# The learning entry is shared; existing deep links continue to resolve via learning.js.
 page=(root/'ui/learning-page.html').read_text()
 (root/'dist/index.html').write_text(page)
 (root/'local-app/public/index.html').write_text(page.replace('<body class="learning-page">','<body data-studio="local" class="learning-page">').replace('href="studio.css"','href="/studio.css"').replace('src="','src="/'))

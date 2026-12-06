@@ -1,4 +1,3 @@
-// Keep the local reader's explanations identical to the static reading data.
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),ctx={window:{}};
 for(const file of ['reth-data.js','atlas-data.js','drill-data.js'])vm.runInNewContext(fs.readFileSync(path.join(root,'dist',file),'utf8'),ctx);

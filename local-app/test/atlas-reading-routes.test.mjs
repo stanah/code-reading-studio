@@ -34,7 +34,6 @@ test('public availability covers every actual consumer, including scalar areas a
  for(const [id,rows] of Object.entries(guide.readingScopes.steps))expect('guide:step:'+id,rows);
  for(const [id,rows] of Object.entries(guide.readingScopes.loops))expect('guide:loop:'+id,rows);
  for(const name of ['staticStartup','staticRuntime'])guide.readingScopes[name].forEach((r,i)=>expect('guide:'+name+':'+(i+1),r.readings));
- // The last preflight failure was a scalar area omitted from six other bindings.
  const budgetOwners=registry.routes.filter(r=>ids(r.readings).includes('startup:network'));
  assert.equal(budgetOwners.length,7);for(const r of budgetOwners)assert.equal(ids(r.readings).filter(id=>id==='area:network-budget').length,1,r.id);
 });
@@ -163,7 +162,6 @@ test('file changes and closing preserve per-file drafts; unrelated files are not
  assert.equal(a.context.location.search,'');
 });
 
-// Append to the real Atlas adapter suite after improving only the fixture's DOM host lookup.
 test('an explicitly requested existing explanation range opens its own original, not the previous role',()=>{
  const path='crates/rpc/rpc/src/eth/helpers/transaction.rs',a=app({path});
  a.open([365,365]);
@@ -211,7 +209,6 @@ test('uncovered initial lines get raw row focus after fetch, and raw clicks refr
  a.node('raw-row-42').onclick({shiftKey:false});assert.equal(a.node('raw-row-42').focused,true);assert.deepEqual(normal(a.node('raw-row-42').focusOptions),{preventScroll:true});assert.equal(a.node('atlas-selection-status').hidden,true);assert.equal(a.node('source-original').open,true,'actively used raw code remains open after selecting a covered row');
 });
 
-// Real Atlas adapter regression; consume the registry and shared HTML, not a label stub.
 test('Rust topic/start variants have distinct labels and show the selected starting original',()=>{
  for(const topic of Object.keys(help.rustTopics)){
   const variants=registry.routes.filter(r=>r.kind==='rust-topic'&&r.topic===topic);
@@ -229,7 +226,6 @@ test('Rust topic/start variants have distinct labels and show the selected start
  }
 });
 
-// Keyboard retry owns focus only while the user has not moved elsewhere.
 test('keyboard raw retry preserves raw ownership and focuses its replacement retry control',async()=>{
  const path='crates/ethereum/cli/src/app.rs',a=app({path,fetcher:async()=>{throw Error('blocked external fixture');}});await a.open([159,159]);a.node('reading-question').value='unsaved C8 question';a.node('source-original').emit('click',{target:{closest:()=>a.node('source-original-summary')}});a.node('source-original').open=true;const before=normal(a.read('({selection:source.selection,anchor:source.anchor,offset:source.offset,choice:source.choice,rawManual:source.rawManual})'));const focusCalls=a.mounts.filter(x=>x?.focus).length;assert.ok(focusCalls>0,'fixture initially focuses a covered preview');a.node('retry-source').focus();await a.node('retry-source').onclick();assert.equal(a.context.document.activeElement.id,'retry-source');assert.equal(a.node('reading-question').value,'unsaved C8 question');assert.equal(a.node('source-original').open,true);assert.deepEqual(normal(a.read('({selection:source.selection,anchor:source.anchor,offset:source.offset,choice:source.choice,rawManual:source.rawManual})')),before);assert.equal(a.mounts.filter(x=>x?.focus).length,focusCalls);
 });

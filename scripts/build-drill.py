@@ -23,9 +23,6 @@ roles={
 'crates/rpc/rpc/src/eth/helpers/transaction.rs':{'name':'Ethereum 向け送信処理','role':'通常のプール追加と、設定に応じた blob 変換・外部転送を扱う。','input':'origin とエンコード付きトランザクション','output':'ハッシュまたはエラー'},
 'crates/rpc/rpc/src/eth/core.rs':{'name':'RPC 内部の部品と要求チャネル','role':'API 内部のプール・設定・チャネルなどを保持し、追加要求をバッチ処理へつなぐ。','input':'未検証トランザクションと origin','output':'追加結果の非同期応答'}
 }
-# The local reader publishes these startup roles too. Use the same authored
-# claims in the static structure view, rather than treating their files as
-# unexplained catalogue entries while source-backed role paths already exist.
 guide=json.loads((root/'local-app/startup-guide.json').read_text())
 if guide['commit']!=atlas['commit']:
  raise ValueError('Startup roles and structural data must use the same commit')

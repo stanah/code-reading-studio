@@ -1,4 +1,3 @@
-// UI preflight, separate from comprehension scoring and the full 108-unit audit.
 export async function checkReadingFlows(tab,base='http://127.0.0.1:4317',lessons=['send','reading','startup','reth']) {
  const assert=(ok,message)=>{if(!ok)throw Error(message);},observations=[];
  for(const lesson of lessons){
