@@ -229,10 +229,10 @@
  },
  "notDone": [
   "Independent check of the landmarks added after the re-review",
-  "Landmark probe, r5all and r5gen on the current runtime (running)",
   "Open needs-review items under independentReview.stillNeedsReview and reReviewOfChanges.stillOpen",
   "Freeze, formal two-round matrix, AI persona reruns",
-  "Human learning (0) and whole-code coverage remain unmet"
+  "Human learning (0) and whole-code coverage remain unmet",
+  "Second consecutive run of the same conditions on the same runtime (formal matrix)"
  ],
  "functionalLoopComplete": false,
  "humanParticipants": 0,
@@ -256,5 +256,13 @@
    "fix": "ui/reading-help.js keepLineVisible: after a row click, scroll the least amount so the row and its adjacent comments are inside the pane and below the sticky bars (safe-top shared with alignReadingTarget)",
    "afterFixSpotChecks": "known/rust explicit entry for batch/pool: pass; browser check checkClickedRowStaysVisible PASS on static batch/pool and local area=network, FAIL on the pre-fix copy"
   }
+ },
+ "browserOnffd6bfb": {
+  "runtime": "reading-help.js sha256 02499a51e20f5738ed9d042b156484a80c28d766cad2a84e480f4f856b463840, identical in dist, local-app/public and as served on 4430 and 4317",
+  "landmarks": "pass 3258/3258, non-pass 0, page errors 0; log r6-landmark-probe-ffd6bfb.log",
+  "r5all": "7 lessons x static/local: no fail record; log r5all-ffd6bfb.log",
+  "r5gen": "new/first, new/other, known/rust: every route pass, no fail; the 7 failures recorded on 666d676 no longer occur; log r5gen-ffd6bfb.log",
+  "unattributedEarlierRun": "r5gen-spot-unattributed.log (04:58) shows file-role local fail 1 and a crash in new/other at browserContext.close. Which runtime it ran on was not recorded, so it is kept as is and not counted as pass or fail for either version",
+  "scope": "one run on one frozen runtime; this is UI behaviour evidence only, not the formal two-round matrix and not evidence of learning"
  }
 }
