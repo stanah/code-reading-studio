@@ -1,0 +1,21 @@
+{
+ "note": "既存の低コントラスト（文字と背景の比が3:1未満）。この一覧は修正済みの扱いではなく、未修正の既知の問題の記録である。新しい組み合わせは検査で失敗し、直した項目が残っていても失敗する。数値はWCAGの相対輝度による比。",
+ "minimumRatio": 3,
+ "recordedOn": "2026-12-06",
+ "static": [],
+ "history": [
+  {
+   "date": "2026-12-06",
+   "removed": [
+    ".step-num",
+    ".fold-row:hover",
+    ".selected-info",
+    ".indexed-chip",
+    ".relation-lane",
+    ".relation-lane:hover",
+    ".fn-signature"
+   ],
+   "reason": "一本道への作り直しで、これらを表示していた explore/reader/zoom/implementation の画面そのものを削除した。色を直したのではない。"
+  }
+ ]
+}

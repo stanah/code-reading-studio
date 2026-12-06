@@ -3,68 +3,54 @@
 ## 全体図
 
 ```text
-targets/reth (固定コミット, 読み取りのみ)
-        │ git cat-file / ls-tree
-        ▼
-scripts/build-*.{py,cjs} ──生成──▶ dist/ (静的版)
-        ▲                     ├──▶ local-app/public/ (ローカル版の画面)
-ui/ (共通UIと説明データ)        └──▶ docs/reading-guide.html ほか (持ち運び用の起動ガイド)
+reading-target.json ─┐
+ui/learning-content.js ─┤
+ui/path-contexts.json ──┤                                   ┌─▶ dist/index.html, path.js, path.css
+ui/lesson-primary-trails.json ─┼─▶ scripts/build-path.cjs ──┤
+ui/path-routes.json ────┤        ▲                          └─▶ dist/path-data.js
+ui/path/ ───────────────┘        │ git show <commit>:<path>
+                                 targets/reth (固定コミット, 読み取りのみ)
 
-ブラウザー ──HTTP──▶ local-app/server.mjs ──▶ local-app/core.mjs ──▶ targets/reth の Git オブジェクト
-                         │
-                         ├──▶ local-app/.reading-data/*.json (読解メモ)
-                         └──▶ AI_BASE_URL (任意, 利用者の操作時のみ)
+ブラウザー ──GET──▶ local-app/server.mjs ──▶ dist/  (静的配信でも同じ dist/)
+ブラウザー ──▶ localStorage (最後に読んだ場面だけ)
 ```
 
 ## 構成要素
 
 | 場所 | 役割 |
 | --- | --- |
-| `local-app/core.mjs` | 固定Gitツリーの索引、本文取得、関数候補の字句抽出、根拠ハッシュ、AIアダプター |
-| `local-app/server.mjs` | localhost API、認証、読解メモの永続化 |
-| `local-app/annotations.json`, `local-app/startup-guide.json` | 固定コミット専用の送信経路と起動の説明。生成物 |
-| `ui/` | 共通UI、学習内容、読解補助、説明データ（JSON）の生成元 |
-| `dist/` | 静的版。生成物。ローカルAPIを使わない |
-| `scripts/` | 生成と検査 |
-| `docs/requirements.json` | 達成条件の原本 |
-| `docs/global-reading-audit.json` | 説明単位と表示経路の固定条件 |
-| `evaluations/`, `docs/evaluations/` | 評価ラウンドの記録。追記のみ |
-
-## ローカル版の画面
-
-| パス | 内容 |
-| --- | --- |
-| `/` | 学習の入口。7つの解説と代表コード |
-| `/reader` | 構造、送信経路、Rust の読解ワークスペース |
-| `/startup` | 起動ガイド。全体像、段階、個別処理 |
-| `/files` | ファイルツリー、検索、400行単位の本文表示 |
-| `/guide` | `docs/reading-guide.html` をそのまま返す |
+| `ui/learning-content.js` | 7レッスンの本文と用語 |
+| `ui/path-contexts.json` | 原文の抜粋82範囲、各行の説明、共通の用語 |
+| `ui/lesson-primary-trails.json` | 各レッスンの読み順。目印の行と、行どうしのつながり（call、macro、request、reply、related） |
+| `ui/path-routes.json` | 結果が呼び出し元へ戻る道を、逆向きに一行ずつ示す場面 |
+| `ui/path/` | ホームとレッスンの画面 |
+| `scripts/build-path.cjs` | 上の入力を固定コミットの原文と照合し、`dist/` を生成する |
+| `scripts/reading-primary-trails.cjs` | 読み順の検証。`build-path.cjs` とテストが使う |
+| `scripts/text-contrast.cjs` | 文字と背景の比の計算。静的な検査とブラウザーでの検査が同じモデルを使う |
+| `local-app/server.mjs` | `dist/` を返すだけのサーバー |
+| `docs/redesign/` | 作り直しの計画、評価条件、評価記録 |
+| `docs/global-reading-audit.json` | 旧画面を含む説明単位の一覧 |
 
 ## 信頼境界
 
-- サーバーは `127.0.0.1` にだけバインドする。`Host` と `Origin` が `127.0.0.1:<port>` か `localhost:<port>` でなければ403を返す。
-- `/api/*` はセッション開始時に発行したトークンを要求する。
-- `/api/tree` と `/api/file` は固定コミットの追跡済みblobだけを返す。作業ツリーの変更、未追跡ファイル、シンボリックリンクの先は返さない。2 MiB超とバイナリは本文を返さない。
-- Git由来の文字列とAIの応答はHTMLとして実行しない。
-- 読解メモは `READING_DATA_DIR`（既定 `local-app/.reading-data/`）に保存する。Gitの追跡対象外。同じ保存先への複数プロセスの同時書き込みは扱わない。
-- AIへ送るのは、利用者が「この範囲をAIで解説」を押したときの選択コード、パス、コミット、質問だけ。
+- サーバーは `127.0.0.1` にだけバインドする。`Host` が `127.0.0.1:<port>` か `localhost:<port>` でなければ403を返す。
+- `GET` と `HEAD` 以外は405を返す。
+- `dist/` の外を指すパス、NUL を含むパス、`.html` `.js` `.css` `.txt` 以外は404を返す。範囲内の全パスでの確認は `.claude/skills/verify-server-requests/`。
+- 応答には `Content-Security-Policy: default-src 'self'` などを付け、外部のスクリプトとスタイルを読まない。
+- サーバーはAPIを持たず、何も書き込まない。
+- 起動時のコミット引数が `dist/path-data.js` のコミットと違えば、起動を止める。
 
 ## 主要フロー
 
-### 説明データの生成
+### 生成
 
-1. `build-atlas.py` が固定コミットの全ファイルを読み、`dist/atlas-data.js` を作る。
-2. `build-help.cjs` が `ui/*.json` の説明を固定Gitの原文と照合し、`reading-help-data.js` を `dist/` と `local-app/public/` に書く。消費者インベントリが基準と違えば止まる。
-3. `build-guide.py` が `docs/reth-startup-guide.md` から `docs/reading-guide.html` と `dist/startup.html` を作り、共通資産を `docs/` へコピーする。
-4. `build-design.py` が `ui/` の共通ファイルを `dist/` と `local-app/public/` へコピーし、資産URLに内容ハッシュを付ける。
-5. `check-reading-data.mjs` が抜粋、ハッシュ、リンク、固定コミットを照合する。
+1. `reading-target.json` のコミットと、`ui/` の各JSONのコミットが一致するかを確かめる。
+2. 各抜粋を `targets/reth` から `git show <commit>:<path>` で読み、内容のハッシュと、説明の付いた各行の字句を照合する。
+3. 読み順の目印とつながりの行が抜粋の中にあり、字句が合うかを確かめる。
+4. 用語が二重に定義されていないかを確かめる。
+5. `dist/path-data.js` と画面のファイルを書く。どれかが合わなければ何も書かずに失敗する。
 
-### 達成状況の計測
+### 読む
 
-`measure-reading.mjs` が `docs/requirements.json` と評価記録を読み、`docs/reading-status.{json,md}` と `docs/coverage-ledger.json` を書く。
-評価記録は、条件と資産のハッシュが現行と一致するときだけ数える。
-
-### 読解メモの保存
-
-`/api/item`、`/api/explain`、`/api/delete` が書き込みを直列化して保存する。
-順序と障害時の性質は `.claude/skills/verify-notes-persistence/` の TLA+ モデルで検査する。
+ホームの「最初から読む」から、画面下の「次へ」で場面を進む。
+最後に読んだ場面をlocalStorageに保存し、ホームの「続きから読む」で戻る。

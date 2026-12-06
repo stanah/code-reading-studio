@@ -1,0 +1,19 @@
+{"runtime":"local-app at commit e388e0e","viewport":"1440x1000","run":"ai-c2-a","note":"AIによる模擬の報告を保存したもの（手順の記述は短くした。回答の根拠行と迷った箇所は報告どおり）。採点は candidate-e388e0e.json にある。",
+"tasks":[
+{"id":"T1","operations":1,"limit":2,"result":"pass","answer":"ホームの「最初から読む →」でレッスン1の場面1/9の本文が表示された。","notes":"目立つボタンが一つだけなので迷わなかった。"},
+{"id":"T2","operations":6,"limit":10,"result":"pass","answer":"send_raw_transaction。crates/rpc/rpc-eth-api/src/core.rs L921 `async fn send_raw_transaction(&self, tx: Bytes) -> RpcResult<B256> {`。L923 で次の担当（helpers/transaction.rs L84）へ渡す。","steps":["op1 レッスン5","op2〜op5 次へ（要点1/4〜4/4）","op6 次へ → 場面6 core.rs L920–924"],"notes":"場面6の答えの行はコード欄の右側が切れていて（`RpcResult<B25` で途切れ、横スクロールバーあり）、行の全体を読むには横スクロールが必要だった。"},
+{"id":"T3","operations":20,"limit":20,"result":"pass","answer":"検証に失敗した取引はプールに追加されず、エラーが呼び出し元に返る。ハッシュは返らない。1) eth.rs L774–775 NonceNotConsistent、L792/L794 InsufficientFunds。2) eth.rs L687–689、L693–694 `return TransactionValidationOutcome::Invalid(transaction, err)`。3) pool/mod.rs L629 `TransactionValidationOutcome::Invalid(tx, err) => {`、L631 `(Err(PoolError::new(*tx.hash(), err)), None)`、L633/L635。4) pool/mod.rs L741 `results` → lib.rs L502 `results.pop().expect(...)` → batcher.rs L71 `let pool_result = pool.add_transaction(origin, pool_tx).await;`、L72 `let _ = response_tx.send(pool_result);`。5) rpc/src/eth/core.rs L503 `Ok(response_rx.await??)` → rpc/src/eth/helpers/transaction.rs L111 `self.inner.add_pool_transaction(origin, pool_transaction).await?;`（L113 `Ok(hash)` に進まない）→ rpc-eth-api/src/helpers/transaction.rs L94 `.await` → rpc-eth-api/src/core.rs L923 `...await?`。転送先RPCが設定されている場合は L102/L104 でローカルの検証失敗は返答に現れない。PoolErrorがRPCのエラーコードや文言としてどう見えるかは画面になかった。","steps":["start: ホームに「続きから読む：送信された要求を追う →」（#/send/6）が出ていた","op1 続きから読む → 場面6","op2〜op20 次へ → 場面7〜25"],"notes":"上限ちょうどの20操作。『検証に失敗したら何が返るか』を一か所で説明している場面はなかった。各場面の原文が長く（場面9は83行、場面21は204行）、どの行を答えに使えばよいかを探すのに時間がかかった。"},
+{"id":"T4","operations":3,"limit":6,"result":"pass","answer":"場面25の「次へ →」「← 前へ」「ホーム」。3つとも予想どおり。"},
+{"id":"T5","operations":2,"limit":4,"result":"pass","answer":"場面6から「ホーム」→「続きから読む」で同じ場面6へ戻れた。","notes":"T2の直後に実施した。"}],
+"t4":[{"element":"場面25の「次へ →」","prediction":"場面26へ進み答えが出る。最後なので次のレッスンへのリンクに変わる。","actual":"場面26「答えの例」。右は「次のレッスンへ →」に変わった。","match":true},{"element":"「← 前へ」（場面26で押した）","prediction":"場面25に戻る。","actual":"場面25に戻った。","match":true},{"element":"bannerの「ホーム」","prediction":"ホームに戻り、続きから読むの行き先は場面25。","actual":"そのとおり。","match":true}],
+"confusions":[
+{"where":"場面2〜5","lookingFor":"受け取る関数とコード","saw":"文章だけの要点1/4〜4/4","why":"どこでコードが始まるか予告がない。"},
+{"where":"場面6のコード欄","lookingFor":"L921の行全体","saw":"`RpcResult<B25` で右側が切れ、横スクロールバーがある（1440幅でも）","why":"返す型が画面上で見えない。"},
+{"where":"場面6〜10の上部の流れ説明文","lookingFor":"今の場面で何を読むか","saw":"毎回同じ長い文（L102、L106 の分岐を含む）","why":"場面6ではまだ helpers/transaction.rs が出ていないのに、その行番号が先に出てくる。"},
+{"where":"場面6と場面7","lookingFor":"最初に受け取る関数","saw":"同じ名前 send_raw_transaction が2か所","why":"場面7の『L923 から呼ばれます』で順番が分かった。"},
+{"where":"場面8（traits.rs）","lookingFor":"送信者の復元とは何か","saw":"似た名前の関数が6つ。説明に hook、cache の hit/miss、optメソッドなど","why":"どれが実際に使われるのか分からない。新しい言葉が負担になった。"},
+{"where":"場面9（L32–114）","lookingFor":"通常経路で何が返るか","saw":"L39–86 に札も説明もない","why":"飛ばしてよいのかが書かれていない。"},
+{"where":"T3全体","lookingFor":"何が返るかを一か所で確かめたい","saw":"失敗の発生（場面22〜24）、Invalid→Err（場面15）、返答口（場面12）、?（場面10・9・6）が別々で、逆向きの道案内がない","why":"流れ3の結果がどの場面のどの行につながるかが書かれていない。"},
+{"where":"T3の答え","lookingFor":"ウォレットに届くエラーの形","saw":"PoolError、EthApiError の型名だけ","why":"RPCのエラーへの変換がどこで起きるか分からなかった。"},
+{"where":"場面11（batcher.rs）","lookingFor":"追加担当が何をするか","saw":"Future、poll、Pin、Context、Poll::Pending、ready! の説明","why":"要点にたどり着くまでが長い。"},
+{"where":"場面25・26","lookingFor":"検証失敗時の返事の確認","saw":"問いと答えの例は成功／転送の話が中心","why":"T3の答えを確かめる場所にならなかった。"}]}

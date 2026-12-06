@@ -3,9 +3,16 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # The olympus supervisor (stanah/iris scripts/ci/self-hosted-runner/supervisor.sh) only registers
+    # runners while this variable is true, and its job-started hook refuses forks and Dependabot.
+    runs-on: ${{ (vars.IRIS_CI_SELF_HOSTED == 'true' && github.actor != 'dependabot[bot]' && github.triggering_actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))) && 'crs-ci-linux' || 'ubuntu-latest' }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,12 +22,12 @@ jobs:
         with:
           node-version: 22
       - run: npm --prefix local-app test
-      - run: node tests/smoke.cjs
-      - run: node tests/atlas.cjs
-      - run: node tests/zoom.cjs
-      - run: node scripts/check-reading-data.mjs
+      - name: Built dist matches its sources
+        run: |
+          node scripts/build-path.cjs
+          git diff --exit-code -- dist
       - name: Evaluation records are append-only
         if: github.event_name == 'pull_request'
         run: |
-          changed=$(git diff --no-renames --diff-filter=MD --name-only "origin/${{ github.base_ref }}...HEAD" -- evaluations docs/evaluations)
+          changed=$(git diff --no-renames --diff-filter=MD --name-only "origin/${{ github.base_ref }}...HEAD" -- evaluations docs/evaluations 'docs/redesign/ai-*' 'docs/redesign/baseline*' 'docs/redesign/candidate-*' 'docs/redesign/review-*')
           if [ -n "$changed" ]; then echo "Existing evaluation records changed:"; echo "$changed"; exit 1; fi

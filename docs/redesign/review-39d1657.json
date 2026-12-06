@@ -1,0 +1,41 @@
+{
+ "reviewer": "independent (AIのサブエージェント。結論を渡さず、固定コミットの原文だけで判定させた)",
+ "commit": "3d592ece6de8c4559987416a544fc215fd6d6921",
+ "target": "39d1657 で直した主張（戻り道の lead の条件、batcher.rs L77 の行とその位置、送信レッスンの bridge）",
+ "result": {
+  "claims": 4,
+  "pass": 4,
+  "needs-review": 0,
+  "fail": 0
+ },
+ "verdicts": [
+  {
+   "id": "route:lead",
+   "verdict": "pass",
+   "evidence": "転送先なし（rpc helpers/transaction.rs L89 が None で L110–111 へ）と1件ずつ（batcher.rs L77 が真で L78→L71）は、どちらも必要で、検証が不正の結果について14行の道に十分。受け手の型は core.rs L311–313、node.rs L698、lib.rs L342・L469・L352 で確認。"
+  },
+  {
+   "id": "route:row:batcher.rs:77",
+   "verdict": "pass",
+   "evidence": "L76–80、L69–72、L85–86・L91・L101、L119 poll_recv_many・L122・L125 を確認。複数件は L71–72 と lib.rs L500–502 を通らない。"
+  },
+  {
+   "id": "route:row-position:batcher.rs:77",
+   "verdict": "pass",
+   "evidence": "L77 は戻りの辺そのものではないが、結果を受け取る関数に入る直前の分岐の目印として妥当で、制御の流れを誤って述べていない。"
+  },
+  {
+   "id": "lesson:send:bridge",
+   "verdict": "pass",
+   "evidence": "起動レッスンの engine.rs L140（→ common.rs L929 → components/builder.rs L389 build_pool）と L294（→ rpc.rs L1182 build_eth_api → core.rs L311–314 tx-batcher）が、用意し始める呼び出しであることを確認。"
+  }
+ ],
+ "optionalSuggestions": [
+  "pool/mod.rs L666 の委譲を L741 と lib.rs L502 の間の行に足す",
+  "Error の結果（pool/mod.rs L633/L635）も同じ道で戻ることを書く",
+  "転送先の分岐 rpc helpers/transaction.rs L89 を条件の行として足す",
+  "L77 の説明で、まとめて取り出す行（L119）を示す",
+  "起動レッスンの L140・L294 の説明に、プールと eth API（tx-batcher を持つ）がその中で作られることを書く"
+ ],
+ "note": "任意の提案は、評価中の版を変えないため 39d1657 には入れていない。"
+}

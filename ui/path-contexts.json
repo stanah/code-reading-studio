@@ -1,0 +1,4170 @@
+{
+ "commit": "3d592ece6de8c4559987416a544fc215fd6d6921",
+ "note": "単一の読み順（ui/path）が使う原文の範囲、日本語の説明、用語。scripts/build-path.cjs が生成のたびに固定コミットの原文と照合する。内容は、コミット fc67021 時点の ui/reading-help-content.json など（その後削除）の検証済みデータから移したもの。",
+ "terms": {
+  "async": {
+   "name": "async",
+   "meaning": "待ちを含む処理を、Futureとして扱える形に書くための指定です。",
+   "example": "async関数を呼ぶとFutureが得られます。本体を進めるには、.awaitなどによるポーリングが必要です。asyncだけで別スレッドが作られるわけではありません。"
+  },
+  "await": {
+   "name": ".await・Future",
+   "meaning": "この処理の結果が用意できるまで待つ場所です。RustではFutureという、処理の進行と結果を表す値を進めて待ちます。",
+   "example": "結果がまだ用意できない間は、ほかの処理へ実行を譲れます。asyncだけで別スレッドが作られるわけではありません。"
+  },
+  "block": {
+   "name": "ブロック",
+   "meaning": "複数の処理の要求と、それらをまとめる情報を持つ記録の単位です。",
+   "example": "この読解では、その中のトランザクションを順に実行する箇所も確認します。"
+  },
+  "boolean": {
+   "name": "true・false",
+   "meaning": "条件が成り立つかどうかを表す2つの値です。",
+   "example": "検査に合格したという結果と、トランザクションの実行結果が成功したことは別に読みます。"
+  },
+  "bytes": {
+   "name": "バイト列",
+   "meaning": "データを小さな数の並びとして表したものです。文字や金額の項目が、送信用の形式にまとめられています。",
+   "example": "見方の例：送信用の数の並び → 項目を読み取る → 宛先や署名などを扱えるデータ。ここでは実際の署名済みデータの例は送信しません。"
+  },
+  "chain-config": {
+   "name": "チェーンの設定",
+   "meaning": "どのネットワークのルールや最初の状態を使うかを定める情報です。",
+   "example": "mainnet、テスト用ネットワークなどでは、同じ設定を使うとは限りません。"
+  },
+  "channel": {
+   "name": "チャネル・oneshot",
+   "meaning": "別の処理へデータを渡すための経路です。oneshotで送れる返答は1回です。",
+   "example": "送信用の口を要求に添え、受信用の口を持つ側が結果を待ちます。"
+  },
+  "cli": {
+   "name": "CLI・コマンド",
+   "meaning": "文字で指示を入力する操作の入口です。reth nodeはノードの起動を頼むコマンドです。",
+   "example": "この読解アプリではコマンドを実行せず、Rethがその指示をどう読むかをコードで確かめます。"
+  },
+  "closure": {
+   "name": "move・使う値を取り込む",
+   "meaning": "クロージャーやasyncブロックが、外側の値を自分の側へ取り込む指定です。値の型によって、所有権の移動やコピーが起きます。",
+   "example": "起動の入口では実行する処理をクロージャーとして渡します。送信経路のasync moveブロックでは、そこで必要な値を非同期処理へ取り込みます。"
+  },
+  "database": {
+   "name": "データベース・DB",
+   "meaning": "ブロックや状態などを保存し、必要なときに読み出すための仕組みです。",
+   "example": "起動時には、どこに保存するかを決めて開きます。"
+  },
+  "engine": {
+   "name": "Engine API",
+   "meaning": "合意側のソフトウェアと、実行側のRethが要求や結果を受け渡す窓口です。",
+   "example": "ウォレット向けRPCの窓口と区別します。合意側は履歴の選択や確定を追います。"
+  },
+  "evm": {
+   "name": "EVM",
+   "meaning": "Ethereumのプログラムを、決められたルールで動かす仕組みです。",
+   "example": "実行結果として変わる残高やデータを、実行側のRethが検証します。"
+  },
+  "for-implementation": {
+   "name": "for・操作の約束をこの型に実装する",
+   "meaning": "impl ... for ... は、ある型が操作の約束を実装する書き方です。この行は繰り返し処理ではありません。",
+   "example": "ここではNetworkManagerがFutureとして処理を進められるように、後ろでpollを実装します。"
+  },
+  "for-loop": {
+   "name": "for・順に処理する",
+   "meaning": "複数の値を一つずつ取り出し、同じ処理を繰り返します。",
+   "example": "for tx in ... なら、取り出した一つの値をtxという名前で使います。"
+  },
+  "function": {
+   "name": "関数・呼び出し",
+   "meaning": "処理をひとまとまりにし、必要な場所から使えるようにしたものです。",
+   "example": "fnの後が名前、丸かっこの中が受け取るデータ、{ }の中が処理のまとまりです。名前(...)でその処理を呼び出します。"
+  },
+  "genesis": {
+   "name": "genesis",
+   "meaning": "チェーンの出発点となる最初の状態・ブロックです。",
+   "example": "ノードは選んだネットワークに対応する出発点を使います。"
+  },
+  "handle": {
+   "name": "handle",
+   "meaning": "別の部品へ指示を出したり、その状態を待ったりするための値です。",
+   "example": "起動の入口では、起動後に得たhandleでノードの終了を待ちます。ほかの箇所では操作する相手が異なるため、周囲の処理も確認します。"
+  },
+  "hardfork": {
+   "name": "ルールの切り替え",
+   "meaning": "チェーンで使うルールが、指定されたブロック番号や時刻などから切り替わることです。",
+   "example": "設定の一覧から、その時点で有効なルールに対応する値を選びます。この関数自体が時計を読み取るわけではありません。"
+  },
+  "if": {
+   "name": "if・条件で分ける",
+   "meaning": "条件が成り立つときに、その後の処理のまとまりを実行します。",
+   "example": "elseがある場合は、条件が成り立たないときの処理を表します。"
+  },
+  "json": {
+   "name": "JSON",
+   "meaning": "データの項目と値を、文字で表す形式です。",
+   "example": "ここではRethに組み込まれたmainnet用の最初の状態の設定を読み取ります。"
+  },
+  "logging": {
+   "name": "ログに値を表示する ?",
+   "meaning": "trace! や info! などのログを記録する式では、? は続く値をデバッグ用の形で記録する指定です。",
+   "example": "例：trace!(?tx) の ?tx は値の記録方法です。work().await? のように、失敗時にエラーを返す ? とは役割が違います。"
+  },
+  "macro-optional": {
+   "name": "マクロの ?（0回か1回）",
+   "meaning": "マクロの $(...) ? は、かっこ内のパターンや展開を0回または1回使う指定です。関数の失敗を返す ? とは読み方が異なります。",
+   "example": "$(, $on_ready_none:expr;)? は終了時の処理を省略できる引数のまとまり、$(,)? は末尾のカンマを省略できる指定です。$($on_ready_none;)? は、指定があるときだけその処理を展開します。"
+  },
+  "node": {
+   "name": "ノード",
+   "meaning": "ネットワークに参加し、届いたデータをルールで確かめるコンピューターです。",
+   "example": "Rethは、その中の実行・検証・状態管理を担うソフトウェアです。"
+  },
+  "option": {
+   "name": "Option・Some・None",
+   "meaning": "値がある場合と、値がない場合を分ける形です。",
+   "example": "Some(値)は値あり、Noneは値なしです。ResultのErrという読取失敗とは別なので、見つからないだけでエラーとは限りません。"
+  },
+  "poll": {
+   "name": "poll・Pending",
+   "meaning": "非同期処理を進められるか確かめる呼び出しです。すぐには結果が出ないときはPendingを返します。",
+   "example": "後で再び進めてもらえるよう通知を予約する場合もあります。"
+  },
+  "pool": {
+   "name": "トランザクションプール",
+   "meaning": "まだブロックに取り込まれていないトランザクションを、ノードが検証して保持する場所です。",
+   "example": "プール追加の成功、ブロックへの取り込み、履歴の確定はそれぞれ別です。"
+  },
+  "ready": {
+   "name": "ready!・準備できるまで待つ",
+   "meaning": "PollがPendingなら今のpollからPendingを返し、Readyなら中の値を取り出す記法です。",
+   "example": "待機中の間もループで回り続けるという意味ではありません。"
+  },
+  "receipt": {
+   "name": "レシート",
+   "meaning": "トランザクションを実行した結果を表す記録です。",
+   "example": "送信要求へのハッシュの返答とは別で、実行が成功したかや使用したガスなどを扱います。"
+  },
+  "recover": {
+   "name": "送信者の復元",
+   "meaning": "署名済みデータの署名などから、送信者のアドレスを求めて確かめる処理です。",
+   "example": "ウォレットを開いたり、秘密鍵を取り出したりする処理ではありません。署名の問題などで失敗する場合があります。"
+  },
+  "result": {
+   "name": "Result・Ok・Err",
+   "meaning": "成功の値か、失敗の情報のどちらかを返す形です。",
+   "example": "Ok(値)は成功、Err(エラー)は失敗を表します。Ok(())の()は、成功時に追加のデータを返さないという形です。"
+  },
+  "return": {
+   "name": "戻り値・出力",
+   "meaning": "呼び出した処理から、呼び出し元へ返る結果です。",
+   "example": "関数宣言の -> の後は、返す結果の種類です。成功か失敗かを含めて返す場合もあります。"
+  },
+  "rpc": {
+   "name": "RPC",
+   "meaning": "アプリがノードへ、名前を指定して処理を頼む窓口です。",
+   "example": "例：残高を尋ねる要求と、署名済みトランザクションを送る要求があります。"
+  },
+  "state": {
+   "name": "状態",
+   "meaning": "ある時点の残高や、プログラムが保持するデータなどです。",
+   "example": "実行で変わる状態と、それを保存先へ確定する処理を分けて読みます。"
+  },
+  "thread": {
+   "name": "スレッド・タスク",
+   "meaning": "スレッドはOSが処理を進める実行の単位です。非同期タスクは、待ちを含む処理を実行環境に進めてもらう単位です。",
+   "example": "両者は一対一とは限りません。どこで別の処理を始め、何を待つかを分けます。"
+  },
+  "trait": {
+   "name": "trait・Self",
+   "meaning": "型が提供する操作などの約束と、それを実装する型を表す書き方です。",
+   "example": "Selfは今の実装の型です。実装を差し替えられる境界を読むときに確かめます。"
+  },
+  "type": {
+   "name": "型",
+   "meaning": "扱うデータや結果の種類を指定するための約束です。",
+   "example": "例：Bytesはバイト列の種類です。B256はハッシュなど、32バイトの値を表す種類です。"
+  },
+  "cache": {
+   "name": "キャッシュ",
+   "meaning": "一度求めた結果を取っておき、同じものが来たときに計算をやり直さずに使い回す仕組みです。"
+  }
+ },
+ "contexts": {
+  "area:block-link": {
+   "title": "前のブロックとのつながりを検証する",
+   "intro": "ブロックの見出しにある、前を指すハッシュと番号のつながりを確かめます。",
+   "terms": [
+    "block",
+    "lesson:blockchain:0",
+    "result",
+    "option"
+   ],
+   "lines": [
+    {
+     "line": 294,
+     "match": "if parent.hash() != header.parent_hash()",
+     "label": "前を指すハッシュを比べる",
+     "explanation": "このブロックが前のブロックとして指す値を、渡された親のハッシュと比べます。異なればParentHashMismatchを返します。"
+    },
+    {
+     "line": 300,
+     "match": "let Some(parent_number)",
+     "label": "親の番号に1を足せるか確かめる",
+     "explanation": "checked_add(1)は番号に1を足せた場合Some、数の上限を超える場合Noneです。足せない場合はelseで番号のエラーを返します。"
+    },
+    {
+     "line": 309,
+     "match": "if parent_number != header.number()",
+     "label": "番号が一つ先か確かめる",
+     "explanation": "親の番号に1を足した値と、このブロックの番号を比べます。一致しなければParentBlockNumberMismatchを返します。"
+    },
+    {
+     "line": 316,
+     "match": "    Ok(())",
+     "label": "この検査の成功を返す",
+     "explanation": "ここまでの条件を満たせば追加データのない成功を返します。採用や確定まで終わったという意味ではありません。"
+    }
+   ],
+   "note": "この関数は渡された親とのつながりを検査する一部です。共有の履歴を選ぶことや確定を決める処理、ブロック検証の全条件を示すものではありません。",
+   "source": {
+    "path": "crates/consensus/common/src/validation.rs",
+    "start": 290,
+    "end": 317,
+    "hash": "d95e4fad6597ea43c131a28d05884247cff4680aa1bbdf374a849bb4f34322f1"
+   }
+  },
+  "area:execution": {
+   "title": "ブロック内のトランザクションを実行する",
+   "intro": "受け取ったブロックのトランザクションを順に実行し、実行結果を返します。前後に必要な状態変更も行います。",
+   "terms": [
+    "block",
+    "state",
+    "receipt",
+    "for-loop"
+   ],
+   "lines": [
+    {
+     "line": 596,
+     "match": "fn execute_one",
+     "label": "ブロックを受け取る入口",
+     "explanation": "blockという引数で、送信者が復元されたトランザクションを含むブロックを受け取ります。成功時の結果か実行エラーを返します。"
+    },
+    {
+     "line": 606,
+     "match": "let has_bal =",
+     "label": "BALを扱うかをヘッダーから判断する",
+     "explanation": "ヘッダーのblock_access_list_hashがSomeならhas_balをtrueにします。以降でBAL用の処理を加えるかを、この値で分けます。"
+    },
+    {
+     "line": 608,
+     "match": "if has_bal",
+     "label": "BAL用の記録を組み立てる値を用意する",
+     "explanation": "trueなら次の行でBAL用の記録を組み立てる値をSomeにし、falseならNoneにします。BALの有無は、下の取引ループ自体を実行しないという条件ではありません。"
+    },
+    {
+     "line": 614,
+     "match": "apply_pre_execution_changes",
+     "label": "実行前の変更を行う",
+     "explanation": "ブロック内の要求を処理する前に必要な変更を行います。失敗なら?でエラーを返します。"
+    },
+    {
+     "line": 617,
+     "match": "bump_bal_index()",
+     "label": "前処理のあと、BAL有りの場合だけ進める",
+     "explanation": "BALがある場合だけ、前処理のあとでBAL用のindexを進めます。indexの内部での使い方やBALの全形式は、必要な場合に追加の原文で確認します。"
+    },
+    {
+     "line": 620,
+     "match": "for tx",
+     "label": "要求を一つずつ取り出す",
+     "explanation": "ブロック内のトランザクションを、順に一つずつ取り出します。"
+    },
+    {
+     "line": 621,
+     "match": "execute_transaction(tx)?",
+     "label": "一件を実行し、処理エラーを確かめる",
+     "explanation": "取引を実行します。この?はRustのResult::Errならブロックの処理を中断してエラーを返します。EthereumのコントラクトのRevert（処理の取り消し）は、正常に得られたExecutionResultに含まれる失敗結果で、失敗印のレシートへ進みます。"
+    },
+    {
+     "line": 623,
+     "match": "bump_bal_index()",
+     "label": "取引のあともBAL有りの場合だけ進める",
+     "explanation": "各取引を実行したあとも、BALがある場合だけindexを進めます。取引の実行そのものは、BALがない場合も行います。"
+    },
+    {
+     "line": 627,
+     "match": "apply_post_execution_changes",
+     "label": "実行後の変更と結果",
+     "explanation": "必要な実行後の変更を行い、resultに実行結果を持ちます。"
+    },
+    {
+     "line": 631,
+     "match": "Ok(result)",
+     "label": "実行結果を返す",
+     "explanation": "実行結果を成功として返します。保存先へのcommitをこの行で実行しているわけではありません。"
+    }
+   ],
+   "note": "execute_transactionのResult::Errはブロック処理を中断するエラーです。正常に受け取ったExecutionResultの中でコントラクトがRevertしている場合は、失敗印のレシートにできます。?のエラー伝播とレシートのsuccessを区別します。BALの有無の分岐も含みます。",
+   "source": {
+    "path": "crates/evm/evm/src/execute.rs",
+    "start": 596,
+    "end": 632,
+    "hash": "e2d250e6445fc04f2a8f22e4d5102947f67d11d71c631a31163d16e72854316f"
+   }
+  },
+  "area:execution-receipt": {
+   "title": "失敗した実行も、レシートには残る？",
+   "intro": "実行結果から、種類・成功印・累積ガス・ログを持つレシートを組み立てます。",
+   "terms": [
+    "evm",
+    "receipt",
+    "lesson:ethereum:1",
+    "boolean",
+    "for-implementation"
+   ],
+   "lines": [
+    {
+     "line": 17,
+     "match": "let ReceiptBuilderCtx",
+     "label": "渡された情報を取り出す",
+     "explanation": "ctxから種類、実行結果、累積ガスを取り出します。"
+    },
+    {
+     "line": 18,
+     "match": "        Receipt {",
+     "label": "レシートを組み立てる",
+     "explanation": "この値が関数の戻り値になります。Errを返す関数宣言ではありません。"
+    },
+    {
+     "line": 22,
+     "match": "success: result.is_success()",
+     "label": "実行成功かを印にする",
+     "explanation": "実行して得たExecutionResultの成功印をレシートへ写します。Revert（コントラクトによる取り消し）などの結果ならfalseです。execute_transactionのResult::Errでブロック処理を中断する場合とは別です。この関数自体はReceiptを返します。"
+    },
+    {
+     "line": 24,
+     "match": "logs: result.into_logs()",
+     "label": "実行結果のログを移す",
+     "explanation": "累積ガスとともに、実行結果から取り出したログをレシートへ入れます。"
+    }
+   ],
+   "note": "このresultはExecutionResultという実行結果です。Revertならsuccess=falseのReceiptを作ります。一方、取引実行がRustのResult::Errになった場合は、ブロックを処理する側でエラーを返すため、この「失敗結果からレシートを作る」話とは別です。保存や確定も別の段階です。",
+   "source": {
+    "path": "crates/ethereum/evm/src/receipt.rs",
+    "start": 12,
+    "end": 27,
+    "hash": "299af6fbea744e4558ceb00f1a1941518efdfaf3849e3cccb595440e7820844e"
+   }
+  },
+  "area:foundation": {
+   "title": "組み込みのチェーン設定を読む",
+   "intro": "mainnet用に組み込まれた最初の状態のJSONを読み、チェーンの設定を組み立てます。",
+   "terms": [
+    "chain-config",
+    "genesis",
+    "json"
+   ],
+   "lines": [
+    {
+     "line": 115,
+     "match": "pub static MAINNET",
+     "label": "mainnet設定を用意する",
+     "explanation": "LazyLockは、この値が必要になったときに初期化するための仕組みです。組み込みのmainnet設定を用意します。"
+    },
+    {
+     "line": 116,
+     "match": "serde_json::from_str",
+     "label": "組み込まれたJSONを読む",
+     "explanation": "入力はinclude_str!で取り込むmainnet.jsonの文字列です。"
+    },
+    {
+     "line": 117,
+     "match": ".expect",
+     "label": "読み取れなければ停止する",
+     "explanation": "読み取りに失敗したときは、指定メッセージでpanicを起こします。RPCの呼び出し元へResultで返す処理とは異なります。"
+    },
+    {
+     "line": 119,
+     "match": "let mut spec = ChainSpec",
+     "label": "設定を組み立てる",
+     "explanation": "読み取ったgenesisや、どのルール変更を使うかなどをChainSpecへまとめます。"
+    },
+    {
+     "line": 142,
+     "match": "spec.into()",
+     "label": "共有する設定値へ変換",
+     "explanation": "組み立てた設定を、外側のMAINNETが保持する共有用の形へ変換して返します。"
+    }
+   ],
+   "note": "これは組み込みmainnet用の設定です。利用者が指定した任意ファイルを解析する処理や、接続・同期の完了を示すコードではありません。",
+   "source": {
+    "path": "crates/chainspec/src/spec.rs",
+    "start": 114,
+    "end": 143,
+    "hash": "c76ea04a3faac76d238f6f222c7e4fe703a378e17e12e60ed02368b840f27f58"
+   }
+  },
+  "area:journey-block-after-execute": {
+   "title": "実行結果とレシート集約の返答を受け取る",
+   "intro": "取引実行が返ったあと、状態変更を保持し、レシートrootの計算結果を受け取り、実行後検証を呼びます。",
+   "terms": [
+    "state",
+    "receipt",
+    "thread",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 757,
+     "match": "let output = Arc::new(output);",
+     "label": "状態の出力を共有できる形へする",
+     "explanation": "execute_blockが返した状態変更と実行結果をArcに包み、後の検証や計算で使います。"
+    },
+    {
+     "line": 761,
+     "match": "let valid_block_tx = handle.terminate_caching(Some(output.clone()));",
+     "label": "実行完了後のキャッシュ処理を終える",
+     "explanation": "出力を渡してキャッシュ処理を終えます。キャッシュの終了はブロックの採用や永続保存の完了ではありません。"
+    },
+    {
+     "line": 769,
+     "match": "self.runtime.spawn_blocking_named(\"hash-post-state\", move || {",
+     "label": "状態変更のハッシュ計算を別処理へ渡す",
+     "explanation": "実行の状態変更を使う計算をタスクへ渡します。先に計算された結果が得られなければここで計算する分岐があります。"
+    },
+    {
+     "line": 795,
+     "match": "receipt_root_rx",
+     "label": "レシートrootとbloomの返答を待つ",
+     "explanation": "実行中に送ったレシートからの計算結果を待ちます。返答経路が閉じた場合はログを記録し、Noneとして次へ渡します。"
+    },
+    {
+     "line": 807,
+     "match": "self.validate_post_execution(",
+     "label": "実行後ルールの検証へ渡す",
+     "explanation": "ブロック、親、実行結果とレシートの集約値をvalidate_post_executionへ渡します。この検証結果はマクロで確認され、エラーなら処理を中断します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/payload_validator.rs",
+    "start": 750,
+    "end": 816,
+    "hash": "2dcda1d08ddeef5a29bbb7e22d507cc13ec7c3afd1e69a4f9a507cd9ce5cf7e2"
+   }
+  },
+  "area:journey-block-canonical": {
+   "title": "検証済みの履歴を採用する",
+   "intro": "検証済みの履歴を採用するの実装を読みます。",
+   "terms": [
+    "engine",
+    "block",
+    "state"
+   ],
+   "lines": [
+    {
+     "line": 1347,
+     "match": "self.on_new_head(state.head_block_hash)",
+     "label": "指定されたheadへつながる変更を用意する",
+     "explanation": "手元の検証済みのブロックから、採用する履歴の変更を作ります。"
+    },
+    {
+     "line": 1348,
+     "match": "self.is_consistent_forkchoice_state",
+     "label": "指示と履歴の変更が整合するか確かめる",
+     "explanation": "整合しない場合はinvalid_stateという結果を返します。"
+    },
+    {
+     "line": 1353,
+     "match": "self.on_canonical_chain_update",
+     "label": "現在採用する履歴を更新する",
+     "explanation": "新しい履歴の採用をReth内部へ反映します。これとディスク保存の完了は別です。"
+    },
+    {
+     "line": 1356,
+     "match": "self.ensure_consistent_forkchoice_state",
+     "label": "safeとfinalizedの値も確認する",
+     "explanation": "合意側から来たsafe・finalizedの指示の整合性を確かめます。Reth自身が投票でfinalityを決める処理ではありません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 1346,
+    "end": 1371,
+    "hash": "d6cc524eb2d8a9914ee5e01768a1448c2f84e30d116759c3775c4ea6711dab8f"
+   }
+  },
+  "area:journey-block-canonical-state": {
+   "title": "採用中の先端と状態を更新し通知する",
+   "intro": "採用する履歴の変更を、メモリー内の先端・状態・通知へ反映します。",
+   "terms": [
+    "block",
+    "state",
+    "engine"
+   ],
+   "lines": [
+    {
+     "line": 2881,
+     "match": "self.state.tree_state.set_canonical_head",
+     "label": "採用中の先端を更新する",
+     "explanation": "chain_updateの先端を、tree側が追う現在の先端へ設定します。"
+    },
+    {
+     "line": 2887,
+     "match": "if let NewCanonicalChain::Reorg",
+     "label": "履歴の差し替えなら新旧を扱う",
+     "explanation": "reorgでは採用した側と外した側のブロックを保持し、必要な状態を整えます。"
+    },
+    {
+     "line": 2899,
+     "match": "self.canonical_in_memory_state.update_chain",
+     "label": "採用中の履歴の状態を更新する",
+     "explanation": "保存前のメモリー内で、新しい採用履歴の状態へ切り替えます。"
+    },
+    {
+     "line": 2907,
+     "match": "self.canonical_in_memory_state.notify_canon_state",
+     "label": "採用した履歴の変更を通知する",
+     "explanation": "プールなどの購読側へ、履歴が変わったことを知らせます。この通知とディスク保存の完了は別です。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 2876,
+    "end": 2914,
+    "hash": "a23b29f4a59fe4e21fdb6136db5a22488d6f8b82652489b08681a1f368302497"
+   }
+  },
+  "area:journey-block-consensus-check": {
+   "title": "Ethereumの実行後検証を呼ぶ",
+   "intro": "共通のconsensus呼び出しに対応するEthereumの実装です。チェーン設定と検証用フラグも渡します。",
+   "terms": [
+    "result",
+    "lesson:ethereum:1",
+    "receipt",
+    "hardfork"
+   ],
+   "lines": [
+    {
+     "line": 125,
+     "match": "let res = validation::validate_block_post_execution_with_bal_hashes(",
+     "label": "Ethereum用の検証関数へ渡す",
+     "explanation": "ブロック、実行結果、チェーン設定、レシート集約値、BAL hashと設定フラグを次の検証関数へ渡します。"
+    },
+    {
+     "line": 134,
+     "match": "if self.skip_requests_hash_check &&",
+     "label": "requests hash検証の省略設定を分ける",
+     "explanation": "skip_requests_hash_check設定がある場合、requests hashの不一致だけを成功へ変える条件があります。全ての検証エラーを無視する分岐ではありません。"
+    },
+    {
+     "line": 140,
+     "match": "res",
+     "label": "検証関数の結果を返す",
+     "explanation": "上の特例に当てはまらなければ、検証の成功またはConsensusErrorを呼び出し元へ返します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/ethereum/consensus/src/lib.rs",
+    "start": 118,
+    "end": 141,
+    "hash": "1ef318820e38ce2d30473948cb91d7cf5e2b5e27e08464718e51f7f5822adb29"
+   }
+  },
+  "area:journey-block-dispatch": {
+   "title": "NewPayloadを実行し、その結果を返答口へ戻す",
+   "intro": "NewPayloadを実行し、その結果を返答口へ戻すの実装を読みます。",
+   "terms": [
+    "engine",
+    "channel",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 1690,
+     "match": "BeaconEngineMessage::NewPayload",
+     "label": "NewPayload要求の分岐へ入る",
+     "explanation": "要求に入っているpayloadと返答口txを取り出します。"
+    },
+    {
+     "line": 1694,
+     "match": "self.on_new_payload(payload)",
+     "label": "ブロックの受付処理を呼ぶ",
+     "explanation": "次に読むon_new_payloadで、検証や保留の分岐を進めます。"
+    },
+    {
+     "line": 1707,
+     "match": "tx.send(output.map",
+     "label": "処理結果を要求元へ返す",
+     "explanation": "得られた結果をPayloadStatusまたはエラーにして、最初に作った返答経路へ送ります。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 1690,
+    "end": 1718,
+    "hash": "950be0ffff535603eabe63701940b633c87691f6b22483fc172389b5d4779401"
+   }
+  },
+  "area:journey-block-execute": {
+   "title": "取引を一件ずつ実行してレシートを得る",
+   "intro": "取引を一件ずつ実行してレシートを得るの実装を読みます。",
+   "terms": [
+    "block",
+    "evm",
+    "receipt"
+   ],
+   "lines": [
+    {
+     "line": 1285,
+     "match": "let Some(tx_result)",
+     "label": "次の取引を取り出す",
+     "explanation": "取引がなくなったらループを終えます。"
+    },
+    {
+     "line": 1288,
+     "match": "let tx = tx_result.map_err",
+     "label": "取引を扱える結果か確認する",
+     "explanation": "送信者復元などの失敗があれば、?で実行全体のエラーへ返します。"
+    },
+    {
+     "line": 1306,
+     "match": "executor.execute_transaction(tx)?",
+     "label": "この取引をEVMで実行する",
+     "explanation": "現在の状態で取引を実行します。この?はRustのResult::Errをブロック処理のエラーとして返します。コントラクトのRevertという実行結果と、処理を続けられないErrは区別します。"
+    },
+    {
+     "line": 1316,
+     "match": "if let Some(receipt)",
+     "label": "得られたレシートを後続の計算へ渡す",
+     "explanation": "実行結果のレシートを、レシートのまとめの計算にも使います。"
+    },
+    {
+     "line": 1322,
+     "match": "if has_bal {",
+     "label": "BALのindex更新も条件で分ける",
+     "explanation": "取引後のBAL index更新はhas_balの場合だけ行います。通常ループにもBALに関する条件が残っています。"
+    },
+    {
+     "line": 1329,
+     "match": "Ok((executor, senders))",
+     "label": "実行担当と送信者一覧を返す",
+     "explanation": "取引ループが完了するとexecute_blockへ戻します。その呼び出し元でfinishを行い、ブロック全体の結果へまとめます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/payload_validator.rs",
+    "start": 1244,
+    "end": 1330,
+    "hash": "a21f66d8e989c663b0a78bb0533662e34108574c72f3938b4e8353a6854fac93"
+   }
+  },
+  "area:journey-block-execute-choice": {
+   "title": "実行方法を選び、現在の状態を渡す",
+   "intro": "実行方法を選び、現在の状態を渡すの実装を読みます。",
+   "terms": [
+    "block",
+    "state",
+    "evm"
+   ],
+   "lines": [
+    {
+     "line": 729,
+     "match": "self.execute_block_bal",
+     "label": "BALを使う場合の実行へ進む",
+     "explanation": "事前条件が揃う場合はブロックアクセスリストを使う実行へ進みます。"
+    },
+    {
+     "line": 731,
+     "match": "let state_provider = make_state_provider(false)",
+     "label": "通常実行で使う状態を用意する",
+     "explanation": "通常経路では親につながる状態を読むためのproviderを作ります。"
+    },
+    {
+     "line": 733,
+     "match": "Ok(state_provider) => self.execute_block",
+     "label": "通常の取引実行を呼ぶ",
+     "explanation": "状態、実行環境、ブロックのデータを渡します。次はこの通常実行の取引ループです。"
+    }
+   ],
+   "note": "BAL実行と通常実行は分岐です。次の範囲では通常実行の側を追います。",
+   "source": {
+    "path": "crates/engine/tree/src/tree/payload_validator.rs",
+    "start": 724,
+    "end": 749,
+    "hash": "c4e189e665f1d08917262e0c64586729aa4f465241385f456a536f7547d140cf"
+   }
+  },
+  "area:journey-block-executor": {
+   "title": "状態とEVMを用意して実行結果へまとめる",
+   "intro": "通常のexecute_block本体です。実行担当の生成から取引ループ、finish、状態変更の取り出しまでを読みます。",
+   "terms": [
+    "evm",
+    "state",
+    "receipt",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 1038,
+     "match": "let mut db = debug_span!(target: \"engine::tree\", \"build_state_db\").in_scope(|| {",
+     "label": "親から読める状態で実行用DBを作る",
+     "explanation": "state_providerを読むDBに渡し、ブロックの状態変更をまとめて保持するようにします。"
+    },
+    {
+     "line": 1050,
+     "match": "let evm = evm_config.evm_with_env(&mut db, env.evm_env);",
+     "label": "指定された実行環境でEVMを作る",
+     "explanation": "環境envとDBからEVMを作り、続けてブロック実行用のexecutorを生成します。"
+    },
+    {
+     "line": 1078,
+     "match": "let (receipt_tx, result_rx) = self.spawn_receipt_root_task(transaction_count);",
+     "label": "レシートから集約値を計算する返答経路を用意する",
+     "explanation": "取引数に合わせたレシートrootの計算タスクを起動し、レシートを送る口と結果を受け取る口を得ます。"
+    },
+    {
+     "line": 1085,
+     "match": "let (executor, senders) = self.execute_transactions(",
+     "label": "取引ループへ実行担当と取引列を渡す",
+     "explanation": "次のexecute_transactionsが取引を順に実行し、実行担当と送信者一覧を返します。Errは?でこの関数のエラーになります。"
+    },
+    {
+     "line": 1098,
+     "match": ".in_scope(|| executor.finish())",
+     "label": "ブロック実行の後処理を終えて結果を得る",
+     "explanation": "取引ループの後、executor.finishでブロックの後処理を行い実行結果を受け取ります。"
+    },
+    {
+     "line": 1113,
+     "match": "let output = BlockExecutionOutput { result, state: db.take_bundle() };",
+     "label": "実行結果と状態変更を出力へまとめる",
+     "explanation": "resultとDBに蓄積した状態変更をBlockExecutionOutputへまとめます。"
+    },
+    {
+     "line": 1120,
+     "match": "Ok((output, senders, result_rx, built_bal))",
+     "label": "呼び出し元へ実行結果と返答用の口を返す",
+     "explanation": "出力、送信者一覧、レシートrootの受信口、BAL情報を返します。採用やディスク保存を完了させる返答ではありません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/payload_validator.rs",
+    "start": 1017,
+    "end": 1121,
+    "hash": "92421e55b428911f9cd556a922e468b964bd273ba1b9920aaf90e91ce75bc416"
+   }
+  },
+  "area:journey-block-forkchoice": {
+   "title": "合意側の履歴採用の指示を処理する",
+   "intro": "合意側の履歴採用の指示を処理するの実装を読みます。",
+   "terms": [
+    "engine",
+    "block",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 1150,
+     "match": "fn on_forkchoice_updated",
+     "label": "採用するheadなどの指示を受け取る",
+     "explanation": "newPayloadによる実行検証とは別の要求です。合意側が指定したhead・safe・finalizedなどを扱います。"
+    },
+    {
+     "line": 1161,
+     "match": "self.validate_forkchoice_state",
+     "label": "指示された値の前提を確かめる",
+     "explanation": "不正なheadや既知の不正な祖先に加え、同期中も早く返答する分岐です。次のvalidate_forkchoice_state本体で、INVALIDとSYNCINGを区別して読みます。"
+    },
+    {
+     "line": 1172,
+     "match": "self.apply_chain_update",
+     "label": "必要なら採用する履歴を更新する",
+     "explanation": "現在のheadと異なる場合、次のapply_chain_updateの該当部分で変更を試みます。"
+    },
+    {
+     "line": 1177,
+     "match": "self.handle_missing_block",
+     "label": "まだブロックがない場合は同期へ進める",
+     "explanation": "指示されたブロックが手元にない場合、検証済みとして扱わず取得が必要な経路へ進みます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 1150,
+    "end": 1178,
+    "hash": "23f95db945554ba018f60281c74367fc353104f230b91a1cdb04ac0b45f25cb2"
+   }
+  },
+  "area:journey-block-forkchoice-consistency": {
+   "title": "safeとfinalizedが採用履歴に合うかを調べる",
+   "intro": "履歴を切り替える前の整合検査です。新しい枝か、残る採用履歴の範囲にsafe/finalizedが入ることを確かめます。",
+   "terms": [
+    "engine",
+    "lesson:blockchain:0",
+    "option",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 3416,
+     "match": "let canonical_head_number = match chain_update {",
+     "label": "採用履歴に残る高さを決める",
+     "explanation": "新しい枝への切替時は、その最初のブロックより前が残る履歴です。切替なしなら指定headが採用履歴にあることを調べ、その高さを使います。"
+    },
+    {
+     "line": 3430,
+     "match": "for hash in [state.finalized_block_hash, state.safe_block_hash] {",
+     "label": "finalizedとsafeをそれぞれ調べる",
+     "explanation": "合意側が指定した二つのハッシュを順に検査します。投票でハッシュを決める処理ではありません。"
+    },
+    {
+     "line": 3431,
+     "match": "if hash.is_zero() || chain_update.is_some_and(|update| update.contains(hash)) {",
+     "label": "未指定と新しい枝の中を区別する",
+     "explanation": "ゼロのハッシュはこの検査を通過します。切替先の枝に含まれるハッシュもここで通過します。"
+    },
+    {
+     "line": 3434,
+     "match": "let Some(header) = self.find_canonical_header(hash)? else { return Ok(false) };",
+     "label": "残る採用履歴にないものを拒否する",
+     "explanation": "指定ハッシュの採用履歴上のヘッダーが見つからなければfalseを返します。DB参照エラーは?で別に返ります。"
+    },
+    {
+     "line": 3435,
+     "match": "if header.number() > canonical_head_number {",
+     "label": "切替で捨てる高さの指定を拒否する",
+     "explanation": "ヘッダーがあっても、残る採用履歴の上限より高ければ整合しないとします。"
+    },
+    {
+     "line": 3439,
+     "match": "Ok(true)",
+     "label": "この整合検査を通過する",
+     "explanation": "trueはこの履歴整合検査の結果です。ディスク保存や合意側の投票完了を示す値ではありません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 3411,
+    "end": 3440,
+    "hash": "14041726f3e843af0fb69a53889dbfd0c162e71faf07890cacfa19f41789982f"
+   }
+  },
+  "area:journey-block-forkchoice-message": {
+   "title": "履歴採用の指示と返答口をEngineへ送る",
+   "intro": "合意側からのforkchoiceUpdatedを、NewPayloadとは別の要求としてEngineへ渡します。",
+   "terms": [
+    "engine",
+    "channel",
+    "await"
+   ],
+   "lines": [
+    {
+     "line": 399,
+     "match": "self.to_engine.send",
+     "label": "採用指示の要求を送る",
+     "explanation": "head・safe・finalizedなどのstate、任意の候補作成属性、返答口をForkchoiceUpdatedにまとめます。"
+    },
+    {
+     "line": 398,
+     "match": "let (tx, rx)",
+     "label": "採用指示の返答口を用意する",
+     "explanation": "返答を送るtxと、呼び出し元が待つrxを作ります。"
+    },
+    {
+     "line": 387,
+     "match": ".map_err(BeaconForkChoiceUpdateError::internal)",
+     "label": "返答の失敗を扱う",
+     "explanation": "送信先から受け取った結果が失敗なら、この要求のエラーとして返します。後続の結果も待って呼び出し元へ戻します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/primitives/src/message.rs",
+    "start": 378,
+    "end": 405,
+    "hash": "b5cff2af722715415155185b38d8d2d55128ba155836eb83d1decd11cd72695e"
+   }
+  },
+  "area:journey-block-forkchoice-precheck": {
+   "title": "forkchoiceの不正と同期中を区別する",
+   "intro": "前段の早期返答には、不正だけでなく同期中という別の理由があります。",
+   "terms": [
+    "engine",
+    "result",
+    "option",
+    "lesson:blockchain:0"
+   ],
+   "lines": [
+    {
+     "line": 1193,
+     "match": "if state.head_block_hash.is_zero() {",
+     "label": "ゼロのheadを拒否する",
+     "explanation": "headがゼロならINVALID_STATEを返す早期条件です。"
+    },
+    {
+     "line": 1200,
+     "match": "if let Some(status) = self.check_invalid_ancestor(lowest_buffered_ancestor_fcu)? {",
+     "label": "既知の不正な祖先を調べる",
+     "explanation": "祖先が既知の不正なブロックと接続していれば、その不正のstatusを返します。"
+    },
+    {
+     "line": 1204,
+     "match": "if !self.backfill_sync_state.is_idle() {",
+     "label": "同期処理中かを分ける",
+     "explanation": "backfillが稼働中ならDBを同時に扱わないよう、指示の採用処理を進めません。不正だと判定したわけではありません。"
+    },
+    {
+     "line": 1208,
+     "match": "return Ok(Some(OnForkChoiceUpdated::syncing()));",
+     "label": "同期中という返答を返す",
+     "explanation": "この早期返答はSYNCINGです。上のINVALIDとは意味が異なります。"
+    },
+    {
+     "line": 1211,
+     "match": "Ok(None)",
+     "label": "早期返答せず呼び出し元の続きへ進む",
+     "explanation": "Noneは採用成功を表しません。この事前チェックで早く返す理由がなく、次の履歴処理へ進めることを表します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 1189,
+    "end": 1212,
+    "hash": "f600ce2b61e2fa44e60d1d74fb75f517eef1599a724fa2a295bbf587438bad5a"
+   }
+  },
+  "area:journey-block-insert": {
+   "title": "検証結果をVALID・SYNCINGなどへ変換する",
+   "intro": "検証結果をVALID・SYNCINGなどへ変換するの実装を読みます。",
+   "terms": [
+    "block",
+    "engine",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 820,
+     "match": "match self.insert_payload(payload)",
+     "label": "実際の取り込み・検証を呼ぶ",
+     "explanation": "insert_payloadへ渡し、その成功・失敗を見てPayloadStatusを組み立てます。"
+    },
+    {
+     "line": 823,
+     "match": "InsertPayloadOk::Inserted(BlockStatus::Valid)",
+     "label": "接続できた有効なブロックをVALIDとする",
+     "explanation": "有効だったブロックを基準に、待機していた子ブロックも接続できるか試みます。"
+    },
+    {
+     "line": 832,
+     "match": "InsertPayloadOk::Inserted(BlockStatus::Disconnected",
+     "label": "親とつながらない場合はSYNCINGとする",
+     "explanation": "まだ必要な履歴と接続できない場合、ここでは不正と断定せず同期が必要な状況を返します。"
+    },
+    {
+     "line": 846,
+     "match": "Err(error) =>",
+     "label": "取り込みや検証の失敗を結果へ変える",
+     "explanation": "ブロック側の問題とpayload側の問題を分けて扱います。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 811,
+    "end": 857,
+    "hash": "de517d1a66a3881446dc99919e629594e468d33b31781fea2bfb02d19937a7bd"
+   }
+  },
+  "area:journey-block-insert-state": {
+   "title": "親の状態を確かめ、検証済みブロックをメモリーへ保持する",
+   "intro": "取り込みの共通処理で、既知のブロックや親の不足を分け、検証結果をメモリーへ挿入します。",
+   "terms": [
+    "block",
+    "state",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 3160,
+     "match": "if self.state.tree_state.contains_hash",
+     "label": "すでにあるブロックか確かめる",
+     "explanation": "既知のブロックは新しい検証の結果と区別してAlreadySeenを返します。"
+    },
+    {
+     "line": 3182,
+     "match": "if !self.state.tree_state.contains_hash",
+     "label": "親の状態を使えるか確かめる",
+     "explanation": "メモリーと保存済みの履歴を確かめ、親がなければbufferへ置いてDisconnectedを返します。"
+    },
+    {
+     "line": 3222,
+     "match": "execute(&mut self.payload_validator",
+     "label": "渡された検証処理を呼ぶ",
+     "explanation": "insert_payloadが渡したvalidate_payloadの呼び出しです。状態を扱うctxと入力を渡し、検証済みの実行結果を受け取ります。"
+    },
+    {
+     "line": 3254,
+     "match": "self.state.tree_state.insert_executed(executed.clone())",
+     "label": "検証済みのブロックを保持する",
+     "explanation": "実行済みの結果をメモリー内のtreeへ加えます。まだ全てのデータがディスクに保存されたことを表しません。"
+    },
+    {
+     "line": 3277,
+     "match": "Ok(InsertPayloadOk::Inserted(BlockStatus::Valid))",
+     "label": "取り込みの結果を返す",
+     "explanation": "このValidがtry_insert_payloadへ戻り、PayloadStatusのVALIDに変換されます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 3142,
+    "end": 3278,
+    "hash": "87271310ed6572c4f81d3908d7b202104a5018821e2adc50d87108586aed3f45"
+   }
+  },
+  "area:journey-block-parent": {
+   "title": "親を見つけ、基本的な変換と検査を始める",
+   "intro": "親を見つけ、基本的な変換と検査を始めるの実装を読みます。",
+   "terms": [
+    "block",
+    "state",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 496,
+     "match": "let parent_hash",
+     "label": "前のブロックの識別子を読む",
+     "explanation": "親の状態から取引を実行するため、まず入力が指す親を特定します。"
+    },
+    {
+     "line": 504,
+     "match": "match self.sealed_header_by_hash",
+     "label": "親のブロックを探す",
+     "explanation": "親がない場合や保存データの読取に失敗した場合は、成功として先へ進みません。"
+    },
+    {
+     "line": 521,
+     "match": "self.spawn_convert_and_validate",
+     "label": "形式変換と基本検査を始める",
+     "explanation": "payloadからブロックへの変換など、実行前にできる検査を並行して始めます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/payload_validator.rs",
+    "start": 487,
+    "end": 535,
+    "hash": "eb38e94d428fa755c9ca712de5117dcba6c73df32c9e34351c93ec47b21551d6"
+   }
+  },
+  "area:journey-block-postcheck": {
+   "title": "実行後の結果がブロックのルールに合うか検証する",
+   "intro": "実行後の結果がブロックのルールに合うか検証するの実装を読みます。",
+   "terms": [
+    "block",
+    "receipt",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 1373,
+     "match": "self.consensus.validate_block_post_execution",
+     "label": "実行後に分かる条件を照合する",
+     "explanation": "レシートのまとめや実行出力などを、ブロックの実行後ルールで確かめます。ここでいうconsensusは実行側の検証部品です。"
+    },
+    {
+     "line": 1381,
+     "match": "if let Err(err)",
+     "label": "検証が失敗したら不正なブロックとして扱う",
+     "explanation": "失敗を記録する処理を呼び、エラーを返します。"
+    },
+    {
+     "line": 1394,
+     "match": "Ok(())",
+     "label": "実行後の検証成功を返す",
+     "explanation": "この検証で問題がなければOk(())でvalidate_block_with_stateへ戻ります。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/payload_validator.rs",
+    "start": 1344,
+    "end": 1395,
+    "hash": "f47fe2bd0c2b4ad8a8111a88d37a97a887014c46e30763a5af50d10827fc16ec"
+   }
+  },
+  "area:journey-block-postconditions": {
+   "title": "実行結果とブロックの値を照合する",
+   "intro": "Ethereumの具体的な実行後条件です。gas、レシート、requests、BALを、適用時点のルールで照合します。",
+   "terms": [
+    "lesson:ethereum:1",
+    "receipt",
+    "lesson:blockchain:0",
+    "hardfork",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 57,
+     "match": "if block.header().gas_used() != result.gas_used {",
+     "label": "gasの計算結果とヘッダーの値を比べる",
+     "explanation": "ブロック全体で使用したgasがヘッダーと異なればBlockGasUsedを返します。"
+    },
+    {
+     "line": 68,
+     "match": "if chain_spec.is_byzantium_active_at_block(block.header().number()) {",
+     "label": "レシート検証の適用時点を分ける",
+     "explanation": "Byzantiumが有効なブロックでは、レシートrootとログのbloomを検証します。"
+    },
+    {
+     "line": 69,
+     "match": "let res = if let Some((receipts_root, logs_bloom)) = receipt_root_bloom {",
+     "label": "すでに計算した集約値があるかを分ける",
+     "explanation": "receipt_root_bloomがあればその値をヘッダーと比較し、なければレシート列から計算して照合します。"
+    },
+    {
+     "line": 96,
+     "match": "if chain_spec.is_prague_active_at_timestamp(block.header().timestamp()) {",
+     "label": "Prague以降のrequestsを照合する",
+     "explanation": "対象時点ではヘッダーのrequests hashが必要です。実行結果から得た値が一致しなければエラーになります。"
+    },
+    {
+     "line": 109,
+     "match": "let is_allowed_pre_amsterdam_bal_hash = allow_bal_hashes &&",
+     "label": "有効化前のBALを許す設定を調べる",
+     "explanation": "Amsterdamより前でも許可設定とヘッダーのBAL hashがある場合は、後の比較対象になります。"
+    },
+    {
+     "line": 114,
+     "match": "if is_amsterdam && block_access_list_hash.is_none() {",
+     "label": "AmsterdamでBAL hashが必要かを調べる",
+     "explanation": "Amsterdamが有効なのに計算したBAL hashがなければBlockAccessListHashMissingを返します。"
+    },
+    {
+     "line": 118,
+     "match": "if (is_amsterdam || is_allowed_pre_amsterdam_bal_hash) &&",
+     "label": "適用対象のBAL hashを照合する",
+     "explanation": "Amsterdamまたは有効化前の許可条件を満たす場合、計算値とヘッダーの値が違えばエラーを返します。"
+    },
+    {
+     "line": 129,
+     "match": "Ok(())",
+     "label": "適用される条件を通過する",
+     "explanation": "各時点の検証を通ればOkでEthereum側の実装へ戻ります。"
+    },
+    {
+     "line": 141,
+     "match": "let receipts_root = calculate_receipt_root(&receipts_with_bloom);",
+     "label": "レシート列からrootを計算する",
+     "explanation": "集約値が渡されなかった場合に使う関数です。レシート列からrootとログbloomを求め、比較関数へ渡します。"
+    },
+    {
+     "line": 162,
+     "match": "if calculated_receipts_root != expected_receipts_root {",
+     "label": "レシートrootの不一致を返す",
+     "explanation": "計算したrootとヘッダーのrootが一致しなければBodyReceiptRootDiffを返します。"
+    },
+    {
+     "line": 168,
+     "match": "if calculated_logs_bloom != expected_logs_bloom {",
+     "label": "ログbloomの不一致を返す",
+     "explanation": "ログの集約値bloomが一致しない場合も専用のエラーを返し、一致すれば末尾でOkを返します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/ethereum/consensus/src/validation.rs",
+    "start": 43,
+    "end": 175,
+    "hash": "beae261b839a2e9318b7b12c0f9918b12ca12aba197738018cdc701e2009e43e"
+   }
+  },
+  "area:journey-block-receive": {
+   "title": "無効な祖先・同期中・通常検証を分ける",
+   "intro": "無効な祖先・同期中・通常検証を分けるの実装を読みます。",
+   "terms": [
+    "engine",
+    "block",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 735,
+     "match": "fn on_new_payload",
+     "label": "新しいブロックの受付を始める",
+     "explanation": "既知のブロックや不正な祖先、同期中かどうかを順に確認します。"
+    },
+    {
+     "line": 779,
+     "match": "if let Some(invalid)",
+     "label": "不正な祖先があれば早く結果を返す",
+     "explanation": "既に不正と判定した履歴につながる場合、通常の実行へ進まずその結果を返します。"
+    },
+    {
+     "line": 788,
+     "match": "self.try_insert_payload(payload)?",
+     "label": "同期の取り込みが動いていなければ検証を進める",
+     "explanation": "通常経路ではtry_insert_payloadへ進みます。同期中は別の分岐で一時保管します。"
+    },
+    {
+     "line": 794,
+     "match": "if outcome.outcome.is_valid()",
+     "label": "有効でも採用は別の条件を見る",
+     "explanation": "検証が有効で、指定された同期先のheadでもある場合に、採用を進める出来事を作ります。"
+    },
+    {
+     "line": 806,
+     "match": "Ok(outcome)",
+     "label": "検証状況と必要な出来事を返す",
+     "explanation": "この返り値が先ほどのNewPayload分岐へ戻ります。ディスクへの保存完了を待つ処理ではありません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 735,
+    "end": 807,
+    "hash": "b8a846de8c725500dbae5f49d28fce04294f1461f472219b744945050ad1fbbf"
+   }
+  },
+  "area:journey-block-root": {
+   "title": "計算した状態のまとめをヘッダーと照合し結果を返す",
+   "intro": "計算した状態のまとめをヘッダーと照合し結果を返すの実装を読みます。",
+   "terms": [
+    "block",
+    "state",
+    "lesson:blockchain:0",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 836,
+     "match": "let root_outcome = ensure_ok_post_block!(",
+     "label": "状態rootの計算結果を受け取る",
+     "explanation": "実行後の状態変更を使うstate_root_jobの結果を受け取ります。計算に失敗したらマクロのエラー経路へ進みます。"
+    },
+    {
+     "line": 876,
+     "match": "if let Err(err) = hashed_state_validate_result {",
+     "label": "状態変更に関する追加検証のエラーも返す",
+     "explanation": "計算済みの状態を使う追加検証がエラーなら、ヘッダーのstate_rootが一致するかの比較へ進まずエラーを返します。"
+    },
+    {
+     "line": 889,
+     "match": "if state_root != block.header().state_root()",
+     "label": "計算結果と宣言された状態を比べる",
+     "explanation": "実行後に計算した状態のまとめstate_rootが、ブロックのヘッダーの値と一致するか確かめます。"
+    },
+    {
+     "line": 901,
+     "match": "ConsensusError::BodyStateRootDiff",
+     "label": "一致しなければ検証エラーを返す",
+     "explanation": "計算結果とブロックの値が違う場合、そのブロックを有効として受け入れません。"
+    },
+    {
+     "line": 934,
+     "match": "Ok(ValidationOutput::new",
+     "label": "検証を通った実行結果を返す",
+     "explanation": "検証済みブロックと状態変更などの結果を取り込み側へ返します。これだけで履歴の採用やディスク保存が完了するわけではありません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/payload_validator.rs",
+    "start": 818,
+    "end": 935,
+    "hash": "637397d644226d2d753fc423127447ad27a676d3d2b78b8f9e76607c2aed379c"
+   }
+  },
+  "area:journey-block-save-complete": {
+   "title": "保存完了をtree側へ反映する",
+   "intro": "保存完了をtree側へ反映するの実装を読みます。",
+   "terms": [
+    "database",
+    "block",
+    "state"
+   ],
+   "lines": [
+    {
+     "line": 1538,
+     "match": "let PersistenceResult",
+     "label": "保存担当から戻った位置を受け取る",
+     "explanation": "ブロックと状態の保存済み位置、commit時間などを受け取ります。"
+    },
+    {
+     "line": 1545,
+     "match": "self.persistence_state.finish",
+     "label": "保存中の状態を完了へ更新する",
+     "explanation": "保存が終わったことをtree側へ反映します。newPayloadへのVALID応答とは別の出来事です。"
+    },
+    {
+     "line": 1570,
+     "match": "self.on_new_persisted_block()?",
+     "label": "保存されたブロックの後処理へ進む",
+     "explanation": "保存済みになった位置を使い、メモリー内の状態の整理など後続の処理を進めます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 1531,
+    "end": 1575,
+    "hash": "d5ca7e38795af67e413db2c488b16fe35f7762bb0680437f9cb0fedb09060f29"
+   }
+  },
+  "area:journey-block-save-queue": {
+   "title": "保存依頼を専用の経路へ送る",
+   "intro": "保存依頼を専用の経路へ送るの実装を読みます。",
+   "terms": [
+    "database",
+    "channel"
+   ],
+   "lines": [
+    {
+     "line": 347,
+     "match": "pub fn save_blocks",
+     "label": "保存するデータと返答口を受け取る",
+     "explanation": "保存担当へ渡すためのhandleのメソッドです。"
+    },
+    {
+     "line": 352,
+     "match": "self.send_action",
+     "label": "SaveBlocksという依頼として送る",
+     "explanation": "依頼の送信と、保存先へのcommitの成功は別です。次の専用処理が受信します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/persistence.rs",
+    "start": 347,
+    "end": 354,
+    "hash": "99a9c2c1502502b9e83ab396f0b67f757a4880b2cd0883eaa236014f09e1bc27"
+   }
+  },
+  "area:journey-block-save-start": {
+   "title": "保存の条件を確認して別の処理へ依頼する",
+   "intro": "保存の条件を確認して別の処理へ依頼するの実装を読みます。",
+   "terms": [
+    "database",
+    "channel",
+    "block"
+   ],
+   "lines": [
+    {
+     "line": 1429,
+     "match": "crossbeam_channel::bounded(1)",
+     "label": "保存完了の返答経路を作る",
+     "explanation": "保存担当が結果を返すtxと、それを待つrxを用意します。"
+    },
+    {
+     "line": 1430,
+     "match": "self.persistence.save_blocks",
+     "label": "保存担当へ依頼する",
+     "explanation": "次のPersistenceHandleへ、保存入力と返答口を渡します。"
+    },
+    {
+     "line": 1432,
+     "match": "self.persistence_state.start_save",
+     "label": "保存中として記録する",
+     "explanation": "結果を受け取るまで、この保存が進行中であることを管理します。"
+    },
+    {
+     "line": 1440,
+     "match": "if !self.persistence_state.in_progress()",
+     "label": "保存を重ねて始めないようにする",
+     "explanation": "まだ保存中なら新しい保存を始めません。"
+    },
+    {
+     "line": 1455,
+     "match": "PersistTarget::Threshold",
+     "label": "通常の保存対象があるか確かめる",
+     "explanation": "保存対象を選ぶ関数がSomeを返した場合に、persist_blocksを呼びます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 1425,
+    "end": 1461,
+    "hash": "f8ee7a543ce985f60e68bb29bc78f0f9a1fe28c276b8bf34ad2cc1eb360a891a"
+   }
+  },
+  "area:journey-block-save-target": {
+   "title": "採用中の履歴から保存範囲を選ぶ",
+   "intro": "採用中の履歴から保存範囲を選ぶの実装を読みます。",
+   "terms": [
+    "block",
+    "database",
+    "state"
+   ],
+   "lines": [
+    {
+     "line": 2216,
+     "match": "let canonical_head_number",
+     "label": "採用中の先端番号を読む",
+     "explanation": "保存範囲の上限を決める基準です。検証した全ブロックを無条件で保存対象にするわけではありません。"
+    },
+    {
+     "line": 2227,
+     "match": "PersistTarget::Threshold =>",
+     "label": "通常の保存の条件を確かめる",
+     "explanation": "候補作成中の抑制、同期の状況、メモリー内のブロック数などを見て、まだ保存しない場合はNoneを返します。"
+    },
+    {
+     "line": 2269,
+     "match": "let mut current_hash =",
+     "label": "採用中の先端から親をたどる",
+     "explanation": "採用中の履歴をさかのぼり、設定された保存範囲のブロックを集めます。"
+    },
+    {
+     "line": 2295,
+     "match": "blocks.reverse()",
+     "label": "古い順に並べる",
+     "explanation": "先端から集めた並びを逆にし、保存処理へ渡す順番にします。"
+    },
+    {
+     "line": 2297,
+     "match": "Some(SaveBlocksInput::new",
+     "label": "保存する範囲と状態の境界を渡す",
+     "explanation": "集めたブロックと、前回・今回の保存境界を一つの入力として返します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 2209,
+    "end": 2304,
+    "hash": "9ab158190b28692ec0c8b0acfe0bb663c1208d2452a9bb8a648b16dad774a302"
+   }
+  },
+  "area:journey-block-save-worker": {
+   "title": "保存担当が依頼を受け取り結果を返す",
+   "intro": "保存担当が依頼を受け取り結果を返すの実装を読みます。",
+   "terms": [
+    "database",
+    "channel",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 97,
+     "match": "while let Ok(action)",
+     "label": "保存の依頼を受け取り続ける",
+     "explanation": "経路が開いている間は、到着した保存や削除の依頼を処理します。"
+    },
+    {
+     "line": 106,
+     "match": "PersistenceAction::SaveBlocks",
+     "label": "ブロック保存の分岐へ入る",
+     "explanation": "保存する入力と、要求元へ返すsenderを取り出します。"
+    },
+    {
+     "line": 109,
+     "match": "self.on_save_blocks(input)?",
+     "label": "実際の保存処理を呼ぶ",
+     "explanation": "次に読む処理で保存とcommitを行います。失敗すれば?でこの保存処理のエラーになります。"
+    },
+    {
+     "line": 111,
+     "match": "let _ = sender.send(result);",
+     "label": "保存結果を要求元へ返す",
+     "explanation": "保存処理が返した結果を、最初のtree側が待つ経路へ送ります。"
+    },
+    {
+     "line": 121,
+     "match": "PersistenceAction::SaveFinalizedBlock(finalized_block) => {",
+     "label": "finalizedの目印の保存を保留する",
+     "explanation": "この依頼では目印をpending_finalized_blockへ置きます。後のブロック保存と一緒に書き込むため、この代入だけでディスク保存は完了しません。"
+    },
+    {
+     "line": 124,
+     "match": "PersistenceAction::SaveSafeBlock(safe_block) => {",
+     "label": "safeの目印の保存も保留する",
+     "explanation": "safeの指定も保留して、次の保存処理で扱います。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/persistence.rs",
+    "start": 93,
+    "end": 130,
+    "hash": "46681faf273c80398f48b38494338111ad75438d410e94ca813a24636216e0e2"
+   }
+  },
+  "area:journey-block-save-write": {
+   "title": "ブロックと状態を保存しcommitする",
+   "intro": "ブロックと状態を保存しcommitするの実装を読みます。",
+   "terms": [
+    "database",
+    "block",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 184,
+     "match": "database_provider_rw()",
+     "label": "書き込み用の保存先を用意する",
+     "explanation": "ブロックや状態を書き込むためのproviderを取得します。"
+    },
+    {
+     "line": 198,
+     "match": "provider_rw.save_blocks(&input)?",
+     "label": "ブロックと実行結果を書き込む",
+     "explanation": "保存入力に指定された範囲を書き込みます。失敗なら成功として先へ進みません。"
+    },
+    {
+     "line": 201,
+     "match": "provider_rw.save_finalized_block_number",
+     "label": "合意側から受け取った確定位置を保存する",
+     "explanation": "finalizedの値を保存します。この行で投票を集めて確定を決めるわけではありません。"
+    },
+    {
+     "line": 213,
+     "match": "provider_rw.commit()?",
+     "label": "保存の変更を確定する",
+     "explanation": "書き込みをcommitし、失敗した場合はエラーを返します。"
+    },
+    {
+     "line": 224,
+     "match": "Ok(PersistenceResult",
+     "label": "保存された位置と処理結果を返す",
+     "explanation": "保存済みのブロック・状態の位置などを、保存依頼の呼び出し元へ返します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/persistence.rs",
+    "start": 163,
+    "end": 225,
+    "hash": "c54d03d224fc07e8244fc4bb773efa2cdbac38567fa55b7682800b3b69f16d07"
+   }
+  },
+  "area:journey-block-validate-call": {
+   "title": "取り込みの中からpayloadの検証を呼ぶ",
+   "intro": "取り込みの中からpayloadの検証を呼ぶの実装を読みます。",
+   "terms": [
+    "block",
+    "function"
+   ],
+   "lines": [
+    {
+     "line": 3105,
+     "match": "self.insert_block_or_payload",
+     "label": "ブロック取り込みの共通処理へ渡す",
+     "explanation": "親との関係、payload、検証する処理、変換する処理を共通処理へ渡します。"
+    },
+    {
+     "line": 3108,
+     "match": "validator.validate_payload(payload, ctx)",
+     "label": "検証担当と状態を接続する",
+     "explanation": "共通処理はこの検証関数を使います。validate_payloadの実装は、状態を使うブロック検証へ進みます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 3101,
+    "end": 3111,
+    "hash": "9b4536d1d9dc551b21815e2ecc2ec4965784c1f85bc1730943ee40bf01bd72f7"
+   }
+  },
+  "area:journey-block-validator-entry": {
+   "title": "payloadを状態付きブロック検証へ渡す",
+   "intro": "payloadを状態付きブロック検証へ渡すの実装を読みます。",
+   "terms": [
+    "block",
+    "state",
+    "function"
+   ],
+   "lines": [
+    {
+     "line": 1863,
+     "match": "fn validate_payload",
+     "label": "payloadの検証を受け取る",
+     "explanation": "Engineから届いたデータと、treeの状態を扱うctxを受け取ります。"
+    },
+    {
+     "line": 1868,
+     "match": "self.validate_block_with_state",
+     "label": "実行と結果照合を行う処理へ進む",
+     "explanation": "payloadを入力の種類として明示し、親の取得・実行・検証を行う共通処理へ渡します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/payload_validator.rs",
+    "start": 1863,
+    "end": 1869,
+    "hash": "c66538723c75d22023c83ae37c961c7b6274b911073853cc78cb4829908e2c56"
+   }
+  },
+  "area:loop-cli": {
+   "title": "CLIの処理完了・異常終了・停止指示を待つ",
+   "intro": "CLIはノードの処理、重要タスクの異常、利用者からの停止指示を待ち分けます。",
+   "terms": [
+    "node",
+    "thread",
+    "await",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 240,
+     "match": "tokio::select! {",
+     "label": "重要タスクの異常と処理の完了を待ち分ける",
+     "explanation": "tokio::select!で準備できた側を進めます。重要タスクのpanicが通知されたらエラーとして返します。"
+    },
+    {
+     "line": 246,
+     "match": "res = fut => res?,",
+     "label": "通常処理のエラーも返す",
+     "explanation": "futの結果がエラーなら?で返し、成功ならこの待機処理も成功へ進みます。"
+    },
+    {
+     "line": 259,
+     "match": "let ctrl_c = tokio::signal",
+     "label": "停止操作を待つ準備をする",
+     "explanation": "Ctrl-Cという利用者の停止操作を待てるようにします。"
+    },
+    {
+     "line": 263,
+     "match": "let mut stream = tokio::signal::unix",
+     "label": "Unixの終了シグナルも待つ",
+     "explanation": "Unix上ではSIGTERMという終了要求も待ちます。これはブロックの確定を待つ処理ではありません。"
+    },
+    {
+     "line": 269,
+     "match": "tokio::select! {",
+     "label": "停止操作と処理の完了を待ち分ける",
+     "explanation": "Unix側ではCtrl-C、SIGTERM、通常処理futのいずれかが準備できたら、その分岐を進めます。"
+    },
+    {
+     "line": 293,
+     "match": "Ok(())",
+     "label": "待機処理の成功を返す",
+     "explanation": "ノードの終了や停止指示を扱ったあとに戻ります。チェーンの同期完了とは別です。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/cli/runner/src/lib.rs",
+    "start": 228,
+    "end": 294,
+    "hash": "c28085da2ec8d3805bb10bbd2cd855a1ad5a85621bf59b0b233ff4b08ab10cab"
+   }
+  },
+  "area:network-budget": {
+   "title": "通信を一回にどこまで進めるかを決める",
+   "intro": "NetworkManagerが使うmacroの定義です。取得できた項目を処理し、一回の上限まで数えます。trueは上限到達の印で、残件があることを直接確認した値ではありません。",
+   "terms": [
+    "poll",
+    "macro-optional"
+   ],
+   "lines": [
+    {
+     "line": 40,
+     "match": "macro_rules! poll_nested_stream_with_budget",
+     "label": "マクロの定義と返す値",
+     "explanation": "これはマクロの定義です。呼び出し側から上限値と、取り出し・一件処理の式を受け取り、下のループでtrueかfalseを決めます。Futureを返す関数ではありません。"
+    },
+    {
+     "line": 42,
+     "match": "let mut budget: u32",
+     "label": "一回に処理する件数の上限を持つ",
+     "explanation": "呼び出し側が渡した上限を、このmacro内で減らすbudgetへ入れます。"
+    },
+    {
+     "line": 46,
+     "match": "Poll::Ready(Some(item))",
+     "label": "一件受け取れた場合",
+     "explanation": "項目があれば、呼び出し側が渡した処理をこのitemに対して実行します。"
+    },
+    {
+     "line": 49,
+     "match": "budget -= 1",
+     "label": "処理した件数を数える",
+     "explanation": "一件処理するごとに残りの件数を減らします。"
+    },
+    {
+     "line": 50,
+     "match": "if budget == 0",
+     "label": "上限に達したら今回は止める",
+     "explanation": "残りが0なら次のbreak trueでmacroのループを終えます。次の一件があるかを確認する前に止めるので、trueは残件の確定ではありません。"
+    },
+    {
+     "line": 54,
+     "match": "Poll::Ready(None)",
+     "label": "取得先が終了した場合",
+     "explanation": "指定があれば終了時の処理を行い、falseでこのループを終えます。"
+    },
+    {
+     "line": 58,
+     "match": "Poll::Pending => break false",
+     "label": "今は項目を得られない場合",
+     "explanation": "取得先がPendingなら、上限到達の印を付けずfalseで戻ります。"
+    }
+   ],
+   "note": "macro呼び出しはFutureを返す関数呼び出しとは違います。返したboolがmanagerのmaybe_more_*に入り、trueならwake_by_refとPendingへ進む関係を比較します。",
+   "source": {
+    "path": "crates/net/network/src/budget.rs",
+    "start": 38,
+    "end": 62,
+    "hash": "6b00b2871168e4155ae0cfe459333f604404e3935601ccaf2b9f2c13866be795"
+   }
+  },
+  "area:node-exit": {
+   "title": "終了を待つ間、成功と失敗をどう返す？",
+   "intro": "終了を表す内部処理を進め、結果がまだなければ待機し、用意できた成功・エラーを返します。",
+   "terms": [
+    "node",
+    "await",
+    "ready",
+    "option",
+    "result",
+    "for-implementation"
+   ],
+   "lines": [
+    {
+     "line": 39,
+     "match": "if let Some(rx)",
+     "label": "内部処理があるか確かめる",
+     "explanation": "Someなら待機対象を取り出し、ない場合は後ろのelseでPendingを返します。"
+    },
+    {
+     "line": 40,
+     "match": "match ready!",
+     "label": "まだ結果がなければ待つ",
+     "explanation": "ready!は内部処理がPendingなら、このpollもPendingで戻します。結果があれば成功・失敗を分けます。"
+    },
+    {
+     "line": 42,
+     "match": "this.consensus_engine_fut.take();",
+     "label": "成功した待機対象を取り除く",
+     "explanation": "成功した後、保持していた内部処理を取り除きます。"
+    },
+    {
+     "line": 45,
+     "match": "Err(err) =>",
+     "label": "失敗をそのまま返す",
+     "explanation": "内部処理のエラーをReady(Err(err))として返します。成功に変える処理ではありません。"
+    }
+   ],
+   "note": "終了の要求を送る処理ではありません。内部処理がない場合もPendingで、起動成功や同期完了とは区別します。",
+   "source": {
+    "path": "crates/node/core/src/exit.rs",
+    "start": 34,
+    "end": 51,
+    "hash": "ebf7213c538babcaeb8db341934e038b5112fac76ee0bc7e7f07810013d7bebc"
+   }
+  },
+  "area:node-handle": {
+   "title": "起動した部品と終了待ちを呼び出し元へ返す",
+   "intro": "実行設定・プール・通信・RPCをFullNodeへまとめ、終了待ちを持つNodeHandleを返します。",
+   "terms": [
+    "node",
+    "pool",
+    "engine",
+    "handle"
+   ],
+   "lines": [
+    {
+     "line": 417,
+     "match": "let full_node =",
+     "label": "動いているノードの部品をまとめる",
+     "explanation": "実行設定、プール、通信、保存先、RPCのhandleなどを一つのFullNodeへまとめます。"
+    },
+    {
+     "line": 435,
+     "match": "on_node_started.on_event",
+     "label": "起動を待っていた処理へ知らせる",
+     "explanation": "部品を持つFullNodeを、起動時のフックへ渡します。"
+    },
+    {
+     "line": 440,
+     "match": "node_exit_future:",
+     "label": "ノードの終了を待つ値を用意する",
+     "explanation": "起動の成功とは別に、そのあとノードの処理が終了するまで待つための値を保持します。"
+    },
+    {
+     "line": 444,
+     "match": "Ok(handle)",
+     "label": "呼び出し元へ起動結果を返す",
+     "explanation": "このhandleがCLIの起動呼び出しへ戻り、wait_for_node_exitで終了を待つために使われます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/node/builder/src/launch/engine.rs",
+    "start": 417,
+    "end": 445,
+    "hash": "04aebdce464223aae3b0dd3b6085a6f6b062d6bc8a10cf24c91b43da35cb4a54"
+   }
+  },
+  "area:pool-balance": {
+   "title": "残高が足りない要求は、いつ失敗になる？",
+   "intro": "必要額と送信者の残高を比べ、検査が有効で残高が不足していればエラーを返します。",
+   "terms": [
+    "pool",
+    "lesson:ethereum:0",
+    "result",
+    "if"
+   ],
+   "lines": [
+    {
+     "line": 785,
+     "match": "pub fn validate_sender_balance(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "取引と送信者の口座情報を借りて、必要額と残高を検査します。成功ならOk(())、失敗ならInvalidPoolTransactionErrorです。検査の有効・無効と比較条件は下の行で確かめます。"
+    },
+    {
+     "line": 790,
+     "match": "let cost =",
+     "label": "必要額を取得する",
+     "explanation": "トランザクションのcostを読みます。costの内部計算式はこの抜粋の外です。"
+    },
+    {
+     "line": 792,
+     "match": "if !self.disable_balance_check",
+     "label": "検査が有効で、残高より大きいか",
+     "explanation": "!は否定、&&は両方を満たす条件です。検査無効なら残高不足の分岐へ入りません。"
+    },
+    {
+     "line": 794,
+     "match": "return Err(InvalidTransactionError::InsufficientFunds",
+     "label": "不足のエラーを返す",
+     "explanation": "実際の残高と必要額をエラーに入れて返します。"
+    },
+    {
+     "line": 799,
+     "match": "Ok(())",
+     "label": "この検査の成功を返す",
+     "explanation": "不足分岐に入らなければ、この関数は成功を返します。"
+    }
+   ],
+   "note": "Okはこの残高検査を通ったことだけです。無効設定の場合もOkとなり、他の検査・実行・確定の成功は示しません。",
+   "source": {
+    "path": "crates/transaction-pool/src/validate/eth.rs",
+    "start": 783,
+    "end": 801,
+    "hash": "f866a8645febe255f2b629d59278403ba631b955696eb0fc1437281d45928a7d"
+   }
+  },
+  "area:rpc-balance-entry": {
+   "title": "残高問い合わせのRPC入口",
+   "intro": "eth_getBalanceはアドレスと参照するブロックを受け取り、残高の読取結果かエラーを返します。",
+   "terms": [
+    "rpc",
+    "lesson:ethereum:0",
+    "lesson:blockchain:0"
+   ],
+   "lines": [
+    {
+     "line": 696,
+     "match": "async fn balance",
+     "label": "アドレスと参照先を受け取る",
+     "explanation": "addressは残高を知りたいアドレス、block_numberはどのブロック時点を調べるかの指定です。"
+    },
+    {
+     "line": 698,
+     "match": "EthState::balance",
+     "label": "読取処理を呼び、結果を返す",
+     "explanation": "次の範囲のbalanceへ渡します。成功なら残高をOkで返し、失敗なら?でRPCのエラーを返します。取引をプールに追加する処理ではありません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/rpc/rpc-eth-api/src/core.rs",
+    "start": 695,
+    "end": 699,
+    "hash": "f07bffb57ee40502842464c878b5fb536d8c762fc66196d235d8c931eebbdee7"
+   }
+  },
+  "area:rpc-balance-read": {
+   "title": "指定した状態から残高を読む",
+   "intro": "指定したブロックの状態を使って残高を読み、値がなければ既定値の0を返します。",
+   "terms": [
+    "rpc",
+    "lesson:ethereum:0",
+    "state",
+    "option"
+   ],
+   "lines": [
+    {
+     "line": 79,
+     "match": "fn balance(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "アドレスaddressと任意のブロック指定block_idを受け取ります。Futureの完了値は残高U256またはSelf::Errorです。取引のプール追加を待つ操作ではありません。"
+    },
+    {
+     "line": 84,
+     "match": "spawn_blocking_io_with_state",
+     "label": "読む時点の状態を用意する",
+     "explanation": "block_idの指定があればその時点、なければ既定の指定で状態を扱う読取処理を実行します。"
+    },
+    {
+     "line": 86,
+     "match": ".account_balance(&address)",
+     "label": "アドレスに対応する残高を読む",
+     "explanation": "account_balanceに調べるアドレスを渡します。ここでは状態を書き換えません。"
+    },
+    {
+     "line": 87,
+     "match": ".map_err(Self::Error::from_eth_err)?",
+     "label": "読取エラーを返す",
+     "explanation": "読取に失敗したらRPCで扱えるエラーへ変換し、?で返します。"
+    },
+    {
+     "line": 88,
+     "match": ".unwrap_or_default())",
+     "label": "値なしを0として返す",
+     "explanation": "口座の値がない場合は既定の数値0を返します。読取エラーと値なしは別です。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/rpc/rpc-eth-api/src/helpers/state.rs",
+    "start": 78,
+    "end": 90,
+    "hash": "23030b3ae163ff86bcea08dffb8d95189bad177f51e02a14923641f962e6a012"
+   }
+  },
+  "area:rpc-launch": {
+   "title": "RPCを起動してEngineの窓口を受け取る",
+   "intro": "追加機能を起動し、アプリ向けRPCやEngine用のhandleを受け取ります。",
+   "terms": [
+    "rpc",
+    "engine",
+    "node"
+   ],
+   "lines": [
+    {
+     "line": 289,
+     "match": "rpc_server_handles,",
+     "label": "起動したRPCのhandleを受け取る",
+     "explanation": "起動後のRPCを参照・管理するための値を受け取ります。"
+    },
+    {
+     "line": 294,
+     "match": "add_ons.launch_add_ons",
+     "label": "準備した設定でRPCなどを起動する",
+     "explanation": "設定やノード部品を渡し、RPCなどの起動結果を待ちます。失敗すれば?でノード起動のエラーを返します。"
+    },
+    {
+     "line": 297,
+     "match": "EngineShutdown::new()",
+     "label": "Engineを止めるための経路を用意する",
+     "explanation": "稼働後にEngineへ停止を伝え、終了を待てるようにします。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/node/builder/src/launch/engine.rs",
+    "start": 288,
+    "end": 300,
+    "hash": "1f587935df27b9e9b1695425728f7f2e4e6a9e44a136c5e8e18e80e4e140c8ab"
+   }
+  },
+  "area:send-nonce": {
+   "title": "古い通し番号を拒否する",
+   "intro": "送信者の状態が持つ次の通し番号より、取引の番号が古ければ拒否します。",
+   "terms": [
+    "pool",
+    "lesson:ethereum:0",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 767,
+     "match": "pub fn validate_sender_nonce(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "取引と送信者の口座情報を借りて、通し番号を検査します。成功ならOk(())、失敗ならInvalidPoolTransactionErrorです。比較する条件は下の行で確かめます。"
+    },
+    {
+     "line": 772,
+     "match": "let tx_nonce",
+     "label": "取引の通し番号を読む",
+     "explanation": "nonceは同じ送信者の取引の順番を管理する番号です。"
+    },
+    {
+     "line": 774,
+     "match": "if tx_nonce < sender.nonce",
+     "label": "すでに使い終わった番号か比べる",
+     "explanation": "取引の番号が状態側の番号より小さければ、NonceNotConsistentというエラーを返します。"
+    },
+    {
+     "line": 780,
+     "match": "}",
+     "label": "この番号検査に通ったことを返す",
+     "explanation": "番号が先の場合も、この関数だけならOkです。先に必要な取引が届くまでプール内で待つ場合があります。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/validate/eth.rs",
+    "start": 766,
+    "end": 782,
+    "hash": "4e0e5f2dc7ce30ecfe53a5f135655bea8ea3fc3d3ecdc69078460e0122b59f87"
+   }
+  },
+  "area:send-pool-add": {
+   "title": "検証結果から内部プールへの追加結果を作る",
+   "intro": "検証でValidとなった取引だけを内部プールへ渡し、追加の成功・失敗を返します。",
+   "terms": [
+    "pool",
+    "result",
+    "lesson:blockchain:0"
+   ],
+   "lines": [
+    {
+     "line": 578,
+     "match": "fn add_transaction(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "書込用の内部プール、出所、検証結果、時刻を受け取ります。取引の追加結果と、通知等に使う任意の追加情報を組にして返します。Futureを返す関数ではありません。"
+    },
+    {
+     "line": 585,
+     "match": "match tx {",
+     "label": "検証結果によって分ける",
+     "explanation": "Valid、Invalid、読取などのErrorを分けて扱います。"
+    },
+    {
+     "line": 618,
+     "match": "let added = match pool.add_transaction",
+     "label": "内部プールへ追加する",
+     "explanation": "Validの取引を内部プールへ渡します。追加が失敗したら、そのエラーを返します。検証に通っただけでは追加成功とは限りません。"
+    },
+    {
+     "line": 627,
+     "match": "(Ok(AddedTransactionOutcome",
+     "label": "追加成功の結果を作る",
+     "explanation": "追加された取引のハッシュと、プール内での状態を返します。"
+    },
+    {
+     "line": 629,
+     "match": "TransactionValidationOutcome::Invalid(tx, err)",
+     "label": "検証失敗を追加の失敗として返す",
+     "explanation": "不正な取引は内部プールへ追加せず、元の検証エラーを含む結果を返します。"
+    },
+    {
+     "line": 633,
+     "match": "TransactionValidationOutcome::Error(tx_hash, err)",
+     "label": "検証処理自体のエラーも返す",
+     "explanation": "状態読取などのエラーも、成功とせず呼び出し元へ返します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/mod.rs",
+    "start": 578,
+    "end": 639,
+    "hash": "d8fdb7e83cd2c227a66b0a688bb28cc0866c37f8855ca3950d37c405d971f83b"
+   }
+  },
+  "area:send-pool-limit": {
+   "title": "内部プールの追加と容量制限をまとめて返す",
+   "intro": "内部プールを更新し、容量制限で新しい取引が取り除かれた場合も反映して結果を返します。",
+   "terms": [
+    "pool",
+    "result",
+    "lesson:blockchain:0"
+   ],
+   "lines": [
+    {
+     "line": 661,
+     "match": "pub fn add_transactions(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "出所originと検証結果の列を受け取り、内部追加へ渡します。この関数はasyncではなく、各取引の追加結果またはエラーを並べたVecを返します。"
+    },
+    {
+     "line": 666,
+     "match": "self.add_transactions_with_origins",
+     "label": "出所を添えて共通の追加処理へ渡す",
+     "explanation": "一件または複数件の検証結果に出所を添え、共通の追加処理へ渡します。"
+    },
+    {
+     "line": 682,
+     "match": "let mut pool = self.pool.write()",
+     "label": "内部プールを書き換える間の排他制御を取る",
+     "explanation": "同時に別の処理が書き換えないようにして、追加を進めます。"
+    },
+    {
+     "line": 687,
+     "match": "let (result, meta) = self.add_transaction",
+     "label": "一件ずつ追加し、その結果を集める",
+     "explanation": "次の「検証結果から内部プールへの追加結果を作る」で読むadd_transactionへ渡します。この箇所では一件ずつの成功・失敗と通知用の情報を集めます。"
+    },
+    {
+     "line": 702,
+     "match": "let discarded = pool.discard_worst()",
+     "label": "容量の上限を守る",
+     "explanation": "追加後に容量を超えていれば、優先度などに従って取引を取り除きます。"
+    },
+    {
+     "line": 713,
+     "match": "self.on_added_transaction(meta)",
+     "label": "追加された取引を通知する",
+     "explanation": "排他制御を解放したあと、追加の通知やblobの保存を行います。"
+    },
+    {
+     "line": 736,
+     "match": "*res = Err(PoolError::new",
+     "label": "追加直後に取り除いた取引は失敗へ直す",
+     "explanation": "新しい取引が容量制限ですぐ取り除かれたら、成功だった結果をDiscardedOnInsertへ置き換えます。"
+    },
+    {
+     "line": 741,
+     "match": "results",
+     "label": "最終的な追加結果を返す",
+     "explanation": "この追加結果は公開プール、batcherの返答口、add_pool_transactionの呼び出し元へ戻ります。通常の送信経路は応答に使い、転送後のローカル追加では呼び出し元が結果を捨てます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/mod.rs",
+    "start": 661,
+    "end": 742,
+    "hash": "322e19798a192c7863dffc2c31f97853bfce69c5aa3d3b8540e34dab4f6d02a9"
+   }
+  },
+  "area:send-receive": {
+   "title": "内部キューから追加依頼を受け取る",
+   "intro": "追加担当は内部キューから依頼を取り出し、まとめて処理するタスクへ渡します。",
+   "terms": [
+    "pool",
+    "channel",
+    "thread",
+    "await"
+   ],
+   "lines": [
+    {
+     "line": 108,
+     "match": "Future for BatchTxProcessor",
+     "label": "Futureとしての受信担当",
+     "explanation": "BatchTxProcessorにFutureを実装する宣言です。要求の受信と、追加の仕事を動かすタスクの起動をpollで進めます。"
+    },
+    {
+     "line": 112,
+     "match": "type Output = ();",
+     "label": "Futureの完了値の型",
+     "explanation": "このFutureのOutputは()です。そのため次のpollの戻り値はPoll<()>です。型の宣言と、実際に完了を通知することは別で、この範囲の返却箇所はPendingです。"
+    },
+    {
+     "line": 114,
+     "match": "fn poll",
+     "label": "受信担当を一回進める",
+     "explanation": "実行器から渡されたcxを使って受信をpollします。要求キューを読むことと、その先の追加結果が返ることを分けて追います。"
+    },
+    {
+     "line": 119,
+     "match": "request_rx.poll_recv_many",
+     "label": "キューから届いた依頼を取り出す",
+     "explanation": "受信をpollし、結果がPendingならstd::task::ready!がこの行でpoll全体からPendingを返します。その場合は下のL121やL133へ進みません。Readyなら取得した件数を取り出し、bufを調べる処理へ続きます。"
+    },
+    {
+     "line": 122,
+     "match": "let batch =",
+     "label": "受信した依頼をまとめる",
+     "explanation": "受信バッファから、その回に処理する依頼のまとまりを取り出します。"
+    },
+    {
+     "line": 124,
+     "match": "tokio::spawn",
+     "label": "追加処理を別のタスクとして進める",
+     "explanation": "次のprocess_batchを動かす非同期タスクを始めます。キューを受信する役割と、検証・追加を待つ役割が分かれます。"
+    },
+    {
+     "line": 133,
+     "match": "return Poll::Pending",
+     "label": "次の入力まで待つ",
+     "explanation": "L119の受信操作がReadyだったあと、bufが空でL121の分岐に入らなかった場合のPendingです。L119のready!による早期返却とは別の場所であり、プール追加の成功通知でもありません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/batcher.rs",
+    "start": 108,
+    "end": 137,
+    "hash": "f9f435a35e90fa74ec30605228d75d9a7e67135a49c6eec50c3c4f1e3710fef5"
+   }
+  },
+  "area:send-stateful": {
+   "title": "残高や通し番号を状態と照合する",
+   "intro": "送信者の状態を読み、通し番号や残高などの条件を照合して検証結果を作ります。",
+   "terms": [
+    "pool",
+    "state",
+    "lesson:ethereum:0",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 661,
+     "match": "pub fn validate_stateful<P>(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "出所origin、取引、口座情報を読める状態stateを受け取り、検証結果TransactionValidationOutcomeを返します。この関数はasyncではありません。"
+    },
+    {
+     "line": 671,
+     "match": "let account = match state.basic_account",
+     "label": "送信者の現在の状態を読む",
+     "explanation": "アドレスから口座の状態を読みます。状態がない場合と読取エラーを分けて扱います。"
+    },
+    {
+     "line": 679,
+     "match": "match self.validate_sender_bytecode",
+     "label": "取引を送れる種類の口座か確かめる",
+     "explanation": "送信者が持つコードがルールに合うか、別の検査関数で確認します。"
+    },
+    {
+     "line": 687,
+     "match": "let Err(err) = self.validate_sender_nonce",
+     "label": "通し番号を状態と比べる",
+     "explanation": "送信者が既に使った番号より古くないかを調べます。具体的な条件は次の範囲で読みます。"
+    },
+    {
+     "line": 693,
+     "match": "if let Err(err) = self.validate_sender_balance",
+     "label": "残高で必要額を払えるか確かめる",
+     "explanation": "送る金額と最大手数料などを含む必要額を、現在の残高と比べます。"
+    },
+    {
+     "line": 698,
+     "match": "let maybe_blob_sidecar =",
+     "label": "blob付き取引の証明データを調べる",
+     "explanation": "必要ならblobに付くデータや証明を別の関数で検証します。単純なETH送金ではこの種類に当たりません。"
+    },
+    {
+     "line": 704,
+     "match": "if let Some(check) = &self.additional_stateful_validation",
+     "label": "状態を使う追加の検査を適用する",
+     "explanation": "拡張された検査があれば、その失敗もInvalidとして返します。"
+    },
+    {
+     "line": 712,
+     "match": "TransactionValidationOutcome::Valid {",
+     "label": "検証済みの取引と読み取った状態を返す",
+     "explanation": "Validに取引、残高、通し番号などをまとめます。このあと内部プールへの追加が失敗する場合もあります。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/validate/eth.rs",
+    "start": 657,
+    "end": 727,
+    "hash": "1aeef3b2402ddc01658083b526258d2aa1c0e54b94de80e55613620a48114fbc"
+   }
+  },
+  "area:send-stateless": {
+   "title": "形式・サイズ・ガス・手数料・ネットワークを検査する",
+   "intro": "validate_statelessの全体です。データの形式や設定を使う条件を順に確認します。",
+   "terms": [
+    "pool",
+    "lesson:ethereum:1",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 455,
+     "match": "pub fn validate_stateless(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "出所originと借りた取引を受け取り、データだけで検査します。成功なら追加の値のないOk(())、失敗ならInvalidPoolTransactionErrorを返します。状態付き検査やプール追加はこの結果とは別です。"
+    },
+    {
+     "line": 461,
+     "match": "match transaction.ty()",
+     "label": "現在のルールで対応する取引形式か確かめる",
+     "explanation": "まだ有効になっていない形式や、未対応の形式ならエラーを返します。"
+    },
+    {
+     "line": 490,
+     "match": "transaction.nonce() == u64::MAX",
+     "label": "通し番号の上限を確かめる",
+     "explanation": "通し番号の上限検査が必要な取引では、許されない最大値を拒否します。"
+    },
+    {
+     "line": 494,
+     "match": "// Reject transactions over defined size",
+     "label": "データのサイズを制限する",
+     "explanation": "大きすぎるデータを拒否します。blob付きの取引と通常の取引では、数えるデータが異なります。"
+    },
+    {
+     "line": 529,
+     "match": "transaction.ensure_max_init_code_size",
+     "label": "新しいコントラクトの初期コードを検査する",
+     "explanation": "対象のルールが有効なら、初期コードのサイズ上限も確認します。"
+    },
+    {
+     "line": 535,
+     "match": "if transaction_gas_limit > block_gas_limit",
+     "label": "ガス上限がブロックの枠を超えないか確かめる",
+     "explanation": "取引のガス上限がブロック全体の上限を超えていれば、プールに受け付けません。"
+    },
+    {
+     "line": 553,
+     "match": "if transaction.max_priority_fee_per_gas() >",
+     "label": "手数料の設定の矛盾を確かめる",
+     "explanation": "優先手数料の上限が、手数料全体の上限を超えていればエラーです。"
+    },
+    {
+     "line": 563,
+     "match": "if is_local {",
+     "label": "ローカルから届いた取引の手数料制限を確認する",
+     "explanation": "RPCなどから届いた取引では、設定された最大手数料の制限を確認します。0や未設定はこの制限を適用しません。"
+    },
+    {
+     "line": 579,
+     "match": "// Drop dynamic fee transactions",
+     "label": "ノードが受け付ける最低優先手数料を確認する",
+     "explanation": "動的手数料の取引には、設定に応じた最低優先手数料の条件があります。"
+    },
+    {
+     "line": 593,
+     "match": "if let Some(chain_id)",
+     "label": "対象ネットワークが合っているか確かめる",
+     "explanation": "取引に入っているチェーンIDが、このノードのネットワークと違えばエラーです。"
+    },
+    {
+     "line": 610,
+     "match": "ensure_intrinsic_gas(transaction",
+     "label": "最低限必要なガスを確かめる",
+     "explanation": "データ量などから決まる最低限のガスを満たすか、別の検査関数に確かめてもらいます。"
+    },
+    {
+     "line": 614,
+     "match": "// light blob tx pre-checks",
+     "label": "blob付き取引に固有の条件を確認する",
+     "explanation": "ルールの有効化やblobの個数を確認します。証明データの重い検査は後段です。"
+    },
+    {
+     "line": 645,
+     "match": "if tx_gas_limit_cap > 0",
+     "label": "ルール上の取引単位のガス上限を確認する",
+     "explanation": "有効な上限がある場合、取引のgas_limitが超えていないか確かめます。"
+    },
+    {
+     "line": 650,
+     "match": "if let Some(check) = &self.additional_stateless_validation",
+     "label": "追加設定の検査を適用する",
+     "explanation": "拡張された検査があれば、その結果も確認します。"
+    },
+    {
+     "line": 654,
+     "match": "Ok(())",
+     "label": "この段階の検査に通ったことを返す",
+     "explanation": "Okはデータだけで判定する条件を通ったことです。状態付き検査や実際のコントラクト実行の成功はまだ表しません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/validate/eth.rs",
+    "start": 452,
+    "end": 655,
+    "hash": "fae8976e3d419011ac952728f6aefbef46974bdccc97fb774fbd55535e690d9e"
+   }
+  },
+  "area:send-validation-dispatch": {
+   "title": "プールから検証担当へ渡す",
+   "intro": "公開の追加処理から呼ばれるvalidateは、設定されたvalidatorへ検証を委譲します。",
+   "terms": [
+    "pool",
+    "await",
+    "trait"
+   ],
+   "lines": [
+    {
+     "line": 384,
+     "match": "async fn validate(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "出所originと検証したい取引を受け取ります。設定されたvalidatorの処理を待ち、完了値としてTransactionValidationOutcomeを返します。この型のValidと実際のプール追加成功は別です。"
+    },
+    {
+     "line": 389,
+     "match": "self.pool.validator()",
+     "label": "設定された検証担当の結果を待つ",
+     "explanation": "プールに設定されたvalidatorのvalidate_transactionを呼びます。次の範囲は標準構成で使う検証タスクとEthereumの検証処理です。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/lib.rs",
+    "start": 383,
+    "end": 391,
+    "hash": "d81320211af96cf6228a736a62bfd0fb472faefd6013f353f8fbc6b6166f4263"
+   }
+  },
+  "area:send-validation-entry": {
+   "title": "Ethereumの検証へ入る",
+   "intro": "Ethereum用のvalidatorは、一件の検証をvalidate_oneへ渡します。",
+   "terms": [
+    "pool",
+    "function",
+    "return"
+   ],
+   "lines": [
+    {
+     "line": 1010,
+     "match": "async fn validate_transaction(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "TransactionValidatorの操作に対するEthereumの実装です。出所originと取引を受け取り、完了値として検証結果TransactionValidationOutcomeを返します。"
+    },
+    {
+     "line": 1015,
+     "match": "self.validate_one",
+     "label": "一件の検証へ進む",
+     "explanation": "validate_oneが最新状態の取得方法を渡し、次のvalidate_one_with_providerへつなぎます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/validate/eth.rs",
+    "start": 1009,
+    "end": 1016,
+    "hash": "50e6f6ecf8ccb3635568690ff106e5165862010c09d98c67a63e8d75f529a8d9"
+   }
+  },
+  "area:send-validation-order": {
+   "title": "データだけの検査から状態を使う検査へ進む",
+   "intro": "最新状態の取得方法を渡し、データだけでできる検査に通った取引を状態付き検査へ進めます。",
+   "terms": [
+    "pool",
+    "state",
+    "result",
+    "option"
+   ],
+   "lines": [
+    {
+     "line": 371,
+     "match": "pub fn validate_one(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "出所originと取引を受け取り、一件の検証結果TransactionValidationOutcomeを返します。必要になったときの最新状態の取得方法も、次の処理へ渡します。"
+    },
+    {
+     "line": 377,
+     "match": "self.validate_one_with_provider(origin, transaction, &mut state",
+     "label": "最新状態を取得する方法を渡す",
+     "explanation": "最初は状態をまだ読んでいません。必要になったらclient.latest()で最新状態を取得するよう渡します。"
+    },
+    {
+     "line": 411,
+     "match": "match self.validate_stateless",
+     "label": "まず取引のデータを調べる",
+     "explanation": "形式、サイズ、ガス、手数料、チェーンIDなど、口座の状態を読まずに判定できる条件を確かめます。"
+    },
+    {
+     "line": 416,
+     "match": "match state_provider()",
+     "label": "必要な状態を読む",
+     "explanation": "データだけの検査を通ったあと、残高や通し番号の検査に使う状態を取得します。取得エラーも別の結果になります。"
+    },
+    {
+     "line": 431,
+     "match": "self.validate_stateful",
+     "label": "状態を使った検査へ進む",
+     "explanation": "取得した状態を使い、送信者の残高や通し番号などを調べます。"
+    },
+    {
+     "line": 433,
+     "match": "Err(err) => TransactionValidationOutcome::Invalid",
+     "label": "最初の検査で不正なら先へ進めない",
+     "explanation": "形式などの検査で失敗した取引は、状態を読む後続の検査へ進めずInvalidを返します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/validate/eth.rs",
+    "start": 367,
+    "end": 435,
+    "hash": "c8f79b8faf1478f6f49c76740d59666e24710f76bac1c85a7ad5f8022ea7e4b5"
+   }
+  },
+  "area:send-validation-task": {
+   "title": "検証タスクへ仕事を渡し結果を待つ",
+   "intro": "検証用の仕事を専用タスクへ送り、その仕事の結果を返答経路で受け取ります。",
+   "terms": [
+    "pool",
+    "channel",
+    "await"
+   ],
+   "lines": [
+    {
+     "line": 233,
+     "match": "async fn validate_transaction(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "出所originと取引を受け取る非同期処理です。別の検証タスクへ仕事を渡して返事を待ち、完了値として検証結果TransactionValidationOutcomeを返します。"
+    },
+    {
+     "line": 239,
+     "match": "oneshot::channel()",
+     "label": "検証結果を返す経路を作る",
+     "explanation": "このtxとrxは検証用の返答経路です。RPC受付とプール追加担当の返答経路とは別にあります。"
+    },
+    {
+     "line": 244,
+     "match": "validator.validate_transaction",
+     "label": "Ethereumの検証処理を呼ぶ",
+     "explanation": "検証タスクで内側のvalidatorを呼び、結果をtxで戻します。"
+    },
+    {
+     "line": 247,
+     "match": "self.to_validation_task.send",
+     "label": "用意した検証の仕事を送る",
+     "explanation": "検証タスクへの送信結果を待ちます。送れない場合はValidationServiceUnreachableを返します。"
+    },
+    {
+     "line": 257,
+     "match": "match rx.await",
+     "label": "検証結果か受信失敗を返す",
+     "explanation": "返答を受け取れたらその検証結果を返します。経路が切れた場合は検証を成功扱いしません。"
+    }
+   ],
+   "note": "ここは専用タスクへの委譲です。タスクはValidationTask::runで受け取られ、用意されたFutureを進めます。",
+   "source": {
+    "path": "crates/transaction-pool/src/validate/task.rs",
+    "start": 233,
+    "end": 264,
+    "hash": "75cb01031de790ec7fddbe0506a7998d80f2db1acfcd0ba43f1d3fa3d8418cfd"
+   }
+  },
+  "area:send-validation-worker": {
+   "title": "検証用の仕事を受け取り実行する",
+   "intro": "検証担当のタスクは、検証用キューから仕事を取り出して進めます。",
+   "terms": [
+    "pool",
+    "thread",
+    "await"
+   ],
+   "lines": [
+    {
+     "line": 59,
+     "match": "pub async fn run",
+     "label": "検証担当の待機処理を始める",
+     "explanation": "この処理が続いている間、追加された検証の仕事を受け取れます。"
+    },
+    {
+     "line": 63,
+     "match": "self.validation_jobs.lock()",
+     "label": "検証用キューから一件を受け取る",
+     "explanation": "キューを共有する他の検証担当も仕事を取れるよう、受信が済んだらロックを解放します。"
+    },
+    {
+     "line": 65,
+     "match": "task.await",
+     "label": "受け取った検証処理を進める",
+     "explanation": "この仕事の中でEthereumのvalidatorを呼び、用意した返答経路へ結果を返します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/validate/task.rs",
+    "start": 56,
+    "end": 67,
+    "hash": "6209a54dad8b85b64e7bdd4d462ef279de9bb692417d61940b8c8ca4953ce023"
+   }
+  },
+  "area:startup-builder-dispatch": {
+   "title": "builderから渡されたlauncherへ起動を依頼する",
+   "intro": "NodeBuilderWithComponentsのlaunch_withです。型Lに求めるLaunchNodeの操作で、builder自身を渡します。",
+   "terms": [
+    "node",
+    "trait",
+    "return"
+   ],
+   "lines": [
+    {
+     "line": 276,
+     "match": "impl<T, CB, AO> NodeBuilderWithComponents<T, CB, AO>",
+     "label": "部品付きbuilderの実装を読む",
+     "explanation": "このimplはNodeBuilderWithComponentsのメソッドです。T、CB、AOにはwhereで条件を求めます。"
+    },
+    {
+     "line": 283,
+     "match": "pub fn launch_with<L>(self, launcher: L) -> L::Future",
+     "label": "launcherとそのFutureの型を受け取る",
+     "explanation": "launcherはLaunchNode<Self>を満たす型です。戻り値はその型LのFutureです。"
+    },
+    {
+     "line": 287,
+     "match": "launcher.launch_node(self)",
+     "label": "launcherへbuilder自身を渡す",
+     "explanation": "launcher.launch_node(self)を呼び、返るFutureをそのまま返します。ここではawaitしていません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/node/builder/src/builder/states.rs",
+    "start": 276,
+    "end": 288,
+    "hash": "9ef1c3113d359f2f12bc8443b26281218a2560ab115dc6d5c2e25b87635790bb"
+   }
+  },
+  "area:startup-builder-launch": {
+   "title": "mainのbuilderがDebug/Engine launcherを組み合わせる",
+   "intro": "mainの起動closureが呼ぶlaunch_with_debug_capabilitiesです。内側にEngineNodeLauncherを持つDebugNodeLauncherを作り、builderへ渡します。",
+   "terms": [
+    "node",
+    "type",
+    "handle",
+    "function"
+   ],
+   "lines": [
+    {
+     "line": 740,
+     "match": "pub fn launch_with_debug_capabilities(",
+     "label": "mainが呼ぶ起動メソッドを読む",
+     "explanation": "返り値はDebugNodeLauncherが作るFutureの型です。このメソッド内でノード起動完了を待つのではありません。"
+    },
+    {
+     "line": 747,
+     "match": "let Self { builder, task_executor } = self;",
+     "label": "builderとタスク実行器を取り出す",
+     "explanation": "WithLaunchContextが持つbuilderとtask_executorを起動に使います。"
+    },
+    {
+     "line": 751,
+     "match": "let launcher = DebugNodeLauncher::new(EngineNodeLauncher::new(",
+     "label": "Engine launcherをDebug launcherで包む",
+     "explanation": "タスク実行器、データ保存先、tree設定からEngineNodeLauncherを作り、それをDebugNodeLauncherの内側へ入れます。"
+    },
+    {
+     "line": 756,
+     "match": "builder.launch_with(launcher)",
+     "label": "選んだlauncherをbuilderへ渡す",
+     "explanation": "builder.launch_withの返り値をそのまま返します。実際の待機はmainの.awaitで進みます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/node/builder/src/builder/mod.rs",
+    "start": 736,
+    "end": 757,
+    "hash": "f677e5afd3cd4c184ca2ad605c08613aef0e5dc9450112b83a9fe80940d4e315"
+   }
+  },
+  "area:startup-cli-configure": {
+   "title": "CliからCliAppへ型をつなぐ",
+   "intro": "公開Cli::runが呼ぶconfigureの本体です。戻る型がCliAppであることを、同名メソッドを推測せず確かめます。",
+   "terms": [
+    "cli",
+    "type",
+    "return"
+   ],
+   "lines": [
+    {
+     "line": 112,
+     "match": "pub fn configure(self) -> CliApp<C, Ext, Rpc, SubCmd> {",
+     "label": "返す型を明記する",
+     "explanation": "configureはCliApp<C, Ext, Rpc, SubCmd>を返すメソッドです。元のCliとは違う型です。"
+    },
+    {
+     "line": 113,
+     "match": "CliApp::new(self)",
+     "label": "CLIの値をCliAppの作成へ渡す",
+     "explanation": "selfをCliApp::newへ渡し、その返り値をそのまま返します。このあと呼ばれるrunはCliAppのメソッドです。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/ethereum/cli/src/interface.rs",
+    "start": 112,
+    "end": 114,
+    "hash": "6aa59a8adcb2c71e7f16bf9f9e2d37091fe812d35c920df00e71537f813137ec"
+   }
+  },
+  "area:startup-cli-entry": {
+   "title": "公開Cli.runがclosureをadapterへ渡す",
+   "intro": "mainが呼ぶCli::runの本体です。起動用closureをFnLauncherに包み、CliAppのrunへ渡します。",
+   "terms": [
+    "cli",
+    "closure",
+    "await",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 158,
+     "match": "pub fn run<L, Fut>(self, launcher: L) -> eyre::Result<()>",
+     "label": "mainから起動用の処理を受け取る",
+     "explanation": "launcherというclosureを受け取り、CLI全体の実行結果をResult<()>で返します。"
+    },
+    {
+     "line": 160,
+     "match": "L: FnOnce(WithLaunchContext<NodeBuilder<DatabaseEnv, C::ChainSpec>>, Ext) -> Fut,",
+     "label": "渡せるclosureの入力と結果を定める",
+     "explanation": "launcherはDB付きbuilderと拡張引数を受け、Result<()>を返すFutureを作る処理です。"
+    },
+    {
+     "line": 164,
+     "match": "self.configure()",
+     "label": "CLIをCliAppへ組み替える",
+     "explanation": "configureが返す型はCliAppです。この同名runと、ここで定義するCli::runを区別します。"
+    },
+    {
+     "line": 165,
+     "match": ".run(FnLauncher::new::<C, Ext>(async move |builder, ext| launcher(builder, ext).await))",
+     "label": "最初の関数adapterに包んで実行へ渡す",
+     "explanation": "mainから来たlauncherを呼ぶ非同期closureをFnLauncher::newで保持し、CliApp::runへ渡します。CliApp内のwrapperとNode分岐で作る別のFnLauncherも、同じadapterの実装を使います。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/ethereum/cli/src/interface.rs",
+    "start": 158,
+    "end": 166,
+    "hash": "577f1e0a8c7039100049df7918aaf02bbc07689036fa8c41bee0e585ea438e8b"
+   }
+  },
+  "area:startup-cli-prepare": {
+   "title": "実行環境・ログ・metricsを準備してコマンドへ渡す",
+   "intro": "CliApp::runが具体的な部品構成とlauncherをrun_with_componentsへ渡し、その本体が実行環境・ログ・metricsを用意してコマンド分岐へ進みます。",
+   "terms": [
+    "cli",
+    "function",
+    "result",
+    "logging",
+    "thread"
+   ],
+   "lines": [
+    {
+     "line": 68,
+     "match": "pub fn run(self, launcher: impl Launcher<C, Ext>) -> Result<()>",
+     "label": "通常のEthereum構成でコマンドを実行する入口",
+     "explanation": "CliApp::runはlauncherを受け取り、最後に呼ぶrun_with_componentsのResult<()>をそのまま自分の結果として返します。"
+    },
+    {
+     "line": 80,
+     "match": ".expect(\"failed to start revmc JIT backend\");",
+     "label": "部品作成の失敗時の扱いを区別する",
+     "explanation": "EVM構成の作成はここではexpectを使います。失敗ならpanicとなり、後段の?によるResultのエラー返却と同じ書き方ではありません。"
+    },
+    {
+     "line": 81,
+     "match": "(evm_config, Arc::new(EthBeaconConsensus::new(spec)))",
+     "label": "実行側の検証部品を選ぶ",
+     "explanation": "EthBeaconConsensusは実行側でブロック等のルールを検証する部品です。外部のコンセンサスクライアントそのものをこの行で起動するわけではありません。"
+    },
+    {
+     "line": 84,
+     "match": "self.run_with_components::<EthereumNode>(components, async move |builder, ext| {",
+     "label": "準備の本体へ部品と起動用の処理を渡す",
+     "explanation": "run_with_componentsに部品を作るclosureとlauncherを呼ぶ非同期closureを渡します。この式のResultがrunの返り値であり、この場所に?を付けて返しているわけではありません。"
+    },
+    {
+     "line": 94,
+     "match": "pub fn run_with_components<N>(",
+     "label": "CLIと起動用の処理を受け取る",
+     "explanation": "self、部品を作るcomponents、ノードを起動するlauncherを受け取り、Result<()>を返す関数です。"
+    },
+    {
+     "line": 106,
+     "match": "let runner = match self.runner.take() {",
+     "label": "runnerの有無で準備方法を分ける",
+     "explanation": "渡されたrunnerがあれば使います。なければコマンドの種類に合うruntime設定を作り、CliRunnerを生成します。"
+    },
+    {
+     "line": 110,
+     "match": "Commands::Node(command) => {",
+     "label": "node用の実行設定を選ぶ",
+     "explanation": "nodeのときはCPUやworkerに関する指定をruntime設定へ渡します。ほかのコマンドでは既定設定を使います。"
+    },
+    {
+     "line": 126,
+     "match": "if let Some(chain_spec) = self.cli.command.chain_spec() {",
+     "label": "チェーンに応じたログの保存先を選ぶ",
+     "explanation": "コマンドからチェーン設定が得られる場合、その名前をログ用ディレクトリに加えます。"
+    },
+    {
+     "line": 132,
+     "match": "if matches!(self.cli.command, Commands::Node(_)) {",
+     "label": "node用のログの既定値を反映する",
+     "explanation": "nodeコマンドの場合だけapply_node_defaultsを呼びます。"
+    },
+    {
+     "line": 136,
+     "match": "self.init_tracing(&runner)?;",
+     "label": "ログ記録の初期化を行う",
+     "explanation": "同じ範囲のinit_tracingを呼び、失敗なら?で戻ります。"
+    },
+    {
+     "line": 142,
+     "match": "install_prometheus_recorder();",
+     "label": "metricsの記録器を用意する",
+     "explanation": "コマンド実行前にPrometheusの記録器を登録します。"
+    },
+    {
+     "line": 144,
+     "match": "run_commands_with::<C, Ext, Rpc, N, SubCmd>(self.cli, runner, components, launcher)",
+     "label": "コマンド分岐へ準備した値を渡す",
+     "explanation": "CLI、runner、components、launcherをrun_commands_withへ渡し、その結果を返します。"
+    },
+    {
+     "line": 151,
+     "match": "if let Some(layers) = self.layers.take() {",
+     "label": "ログ用layerがある場合に初期化する",
+     "explanation": "layersがある場合だけCLIのtracing初期化を呼び、返ったguardを保持します。なければそのままOkで戻ります。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/ethereum/cli/src/app.rs",
+    "start": 64,
+    "end": 157,
+    "hash": "a6c790c8388f9a764d54829cb936cc008bf91383af93bc4034d3747142867696"
+   }
+  },
+  "area:startup-component-choice": {
+   "title": "Ethereum用の具体的なbuilderを選ぶ",
+   "intro": "共通のComponentsBuilderで使う具体的な型を、通常のEthereumNodeが選ぶ構成です。呼出し本体とは別の、型の対応を読む箇所です。",
+   "terms": [
+    "type",
+    "trait",
+    "node",
+    "pool",
+    "engine"
+   ],
+   "lines": [
+    {
+     "line": 79,
+     "match": "pub fn components<Node>() -> ComponentsBuilder<",
+     "label": "返すComponentsBuilderの型を宣言する",
+     "explanation": "Ethereumのpool・payload・network・executor・consensusのbuilder型を型パラメータとして選びます。"
+    },
+    {
+     "line": 88,
+     "match": "Node: FullNodeTypes<",
+     "label": "この構成を使えるノード型の条件を読む",
+     "explanation": "NodeTypesのチェーン設定、取引/ブロックの型、payloadの型などに条件があります。"
+    },
+    {
+     "line": 97,
+     "match": "ComponentsBuilder::default()",
+     "label": "builderを組み合わせる",
+     "explanation": "既定値から始め、pool/executor/payload/network/consensusの具体的なbuilderを登録して返します。型の対応であり、ここで全サービスが起動済みになるわけではありません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/ethereum/node/src/node.rs",
+    "start": 77,
+    "end": 104,
+    "hash": "375884d2b503f1246c58a6147123aeafd73ff58a8919dc41fc0946e533c75f0b"
+   }
+  },
+  "area:startup-debug-adapter": {
+   "title": "Debug launcherが内側とtargetをFutureへ保持する",
+   "intro": "DebugNodeLauncherがLaunchNodeを実装する箇所と、その返り値がawaitされると呼ぶIntoFutureの接続です。",
+   "terms": [
+    "trait",
+    "async",
+    "type",
+    "return"
+   ],
+   "lines": [
+    {
+     "line": 354,
+     "match": "impl<L, Target, N, AddOns, B> IntoFuture for DebugNodeLauncherFuture<L, Target, N, B>",
+     "label": "awaitへ変換する実装を読む",
+     "explanation": "DebugNodeLauncherFutureはIntoFutureを実装します。mainの.awaitはこの変換を介して非同期の起動本体へ進みます。"
+    },
+    {
+     "line": 365,
+     "match": "fn into_future(self) -> Self::IntoFuture {",
+     "label": "保持した起動本体をFutureへ変換する",
+     "explanation": "self.launch_node()のFutureをBox::pinして返します。これはDebugNodeLauncherFutureの非同期メソッドです。"
+    },
+    {
+     "line": 370,
+     "match": "impl<L, Target, N, AddOns> LaunchNode<Target> for DebugNodeLauncher<L>",
+     "label": "DebugNodeLauncherの起動操作を実装する",
+     "explanation": "builderから渡されたlauncherに対するLaunchNodeの実装です。直前のIntoFutureとは、実装対象の型が異なります。"
+    },
+    {
+     "line": 381,
+     "match": "fn launch_node(self, target: Target) -> Self::Future {",
+     "label": "targetと内側のlauncherを保持する",
+     "explanation": "受け取ったtargetとself.innerをDebugNodeLauncherFutureへ保存し、debug用の追加値はNoneから始めます。Futureを作ることと、その処理が完了することは別です。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/node/builder/src/launch/debug.rs",
+    "start": 354,
+    "end": 391,
+    "hash": "4c0c8da9f41e23ffe4188cbc53600e05b4aee327d5fb8e07d6c1a381c582d5aa"
+   }
+  },
+  "area:startup-debug-inner": {
+   "title": "Debugの非同期本体が内側のEngine起動を待つ",
+   "intro": "DebugNodeLauncherFutureの非同期メソッドの入力分解と、通常の内側の起動へ委譲する箇所です。",
+   "terms": [
+    "async",
+    "await",
+    "result",
+    "node"
+   ],
+   "lines": [
+    {
+     "line": 211,
+     "match": "async fn launch_node(self) -> eyre::Result<NodeHandle<N, AddOns>> {",
+     "label": "起動本体が返す結果の型を読む",
+     "explanation": "この非同期メソッドはNodeHandleまたはeyreのエラーを返す型です。ここで表示しているのは、その冒頭の入力と内側起動の受け渡しです。"
+    },
+    {
+     "line": 212,
+     "match": "let Self {",
+     "label": "内側のlauncherとtargetを取り出す",
+     "explanation": "Futureが保持したinnerとtarget、追加のdebug設定を分けて取り出します。"
+    },
+    {
+     "line": 221,
+     "match": "let handle = inner.launch_node(target).await?;",
+     "label": "内側の起動を待ちhandleを受け取る",
+     "explanation": "inner.launch_node(target)の結果をawaitします。内側起動に失敗したら?で返り、成功ならNodeHandleをhandleへ保持します。設定に応じたdebug処理を経た末尾のOk(handle)は別の範囲で確認します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/node/builder/src/launch/debug.rs",
+    "start": 211,
+    "end": 221,
+    "hash": "51723cf23e2fc47655dd684c6f5ffa492fb17204a34b242004ab436891e156d2"
+   }
+  },
+  "area:startup-engine-dispatch": {
+   "title": "Engine launcherのtrait操作を起動本体へつなぐ",
+   "intro": "EngineNodeLauncherに対するLaunchNodeの実装です。同名のtraitメソッドから、型自身の非同期の起動本体へ渡します。",
+   "terms": [
+    "trait",
+    "node",
+    "type",
+    "return"
+   ],
+   "lines": [
+    {
+     "line": 448,
+     "match": "impl<N, DB, T, CB, AO> LaunchNode<NodeBuilderWithComponents<T, CB, AO>> for EngineNodeLauncher",
+     "label": "builderに対応するEngine launcherの実装を読む",
+     "explanation": "NodeBuilderWithComponentsを入力とするLaunchNodeを、EngineNodeLauncherに実装しています。"
+    },
+    {
+     "line": 462,
+     "match": "type Node = NodeHandle<NodeAdapter<T, CB::Components>, AO>;",
+     "label": "成功時のノード型とFutureを示す",
+     "explanation": "成功時はNodeHandleです。FutureはそのNodeHandleのResultを返します。"
+    },
+    {
+     "line": 465,
+     "match": "fn launch_node(self, target: NodeBuilderWithComponents<T, CB, AO>) -> Self::Future {",
+     "label": "traitの入口でbuilderを受け取る",
+     "explanation": "targetは設定と部品のbuilderを持つ値です。"
+    },
+    {
+     "line": 466,
+     "match": "Box::pin(self.launch_node(target))",
+     "label": "型自身の起動本体のFutureを返す",
+     "explanation": "self.launch_node(target)はEngineNodeLauncherの非同期メソッドです。同じtraitメソッドを無限に再帰呼出しする意味ではありません。Box::pinでそのFutureを返し、本体は起動用の69行以降です。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/node/builder/src/launch/engine.rs",
+    "start": 448,
+    "end": 468,
+    "hash": "96df36e2f299996e2a3accdc685631ac264d574729d982ef97a3833c97e4db16"
+   }
+  },
+  "area:startup-launcher-entry": {
+   "title": "FnLauncherが保持した起動closureを呼ぶ",
+   "intro": "関数をLauncherという操作に合わせるadapterです。同じ型の宣言を使っても、CLIの各層で保持するclosureの型Fと値は別です。",
+   "terms": [
+    "closure",
+    "trait",
+    "function",
+    "return",
+    "async"
+   ],
+   "lines": [
+    {
+     "line": 43,
+     "match": "pub struct FnLauncher<F> {",
+     "label": "起動に使う処理を保持する型を読む",
+     "explanation": "FnLauncher<F>はfuncという処理を持つ値です。Fは保持するclosureなどの具体的な型です。"
+    },
+    {
+     "line": 57,
+     "match": "pub fn new<C, Ext>(func: F) -> Self",
+     "label": "渡された処理からadapterを作る",
+     "explanation": "newはfuncを受け取り、そのまま保持するSelfを返します。CとExtは型の条件を決めるための引数で、別のフィールドとして保存していません。"
+    },
+    {
+     "line": 60,
+     "match": "F: AsyncFnOnce(",
+     "label": "処理の入力と非同期の結果に条件を付ける",
+     "explanation": "funcはDB付きbuilderと拡張引数を受け、Result<()>を返す非同期の処理であることを求めます。"
+    },
+    {
+     "line": 75,
+     "match": "impl<C, Ext, F> Launcher<C, Ext> for FnLauncher<F>",
+     "label": "Launcherとして呼べるように実装する",
+     "explanation": "このimplが、保持したFの処理をLauncher::entrypointという共通の呼び方へつなぎます。"
+    },
+    {
+     "line": 84,
+     "match": "fn entrypoint(",
+     "label": "NodeCommandから呼ばれる入口を読む",
+     "explanation": "entrypointはbuilderとbuilder_argsを受け取ります。"
+    },
+    {
+     "line": 89,
+     "match": "(self.func)(builder, builder_args)",
+     "label": "保持していた処理へ値を渡す",
+     "explanation": "self.funcへ二つの値を渡し、得られたFutureをそのまま返します。実行結果を待つのは呼出元です。CLIで作る各wrapperを介して、mainの起動closureへつながります。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/cli/commands/src/launcher.rs",
+    "start": 38,
+    "end": 91,
+    "hash": "861f42a577b70ee0953aa72bb46ba89af4c83c5ab87c89e15ee740d06ae911ca"
+   }
+  },
+  "area:startup-node-components": {
+   "title": "EthereumNodeの関連型と部品構成を結びつける",
+   "intro": "Nodeという約束をEthereumNodeが具体化する実装です。components_builderが返す型と、実際に呼ぶSelf::componentsを対応づけます。",
+   "terms": [
+    "node",
+    "type",
+    "trait",
+    "return"
+   ],
+   "lines": [
+    {
+     "line": 460,
+     "match": "impl<N> Node<N> for EthereumNode",
+     "label": "EthereumNodeがNodeを実装する箇所を読む",
+     "explanation": "NodeBuilderのnodeメソッドが使う、具体的なEthereumNodeの実装です。"
+    },
+    {
+     "line": 464,
+     "match": "type ComponentsBuilder = ComponentsBuilder<",
+     "label": "返すComponentsBuilderの型を宣言する",
+     "explanation": "EthereumのPool/Payload/Network/Executor/Consensusのbuilder型を関連型ComponentsBuilderに定めます。"
+    },
+    {
+     "line": 473,
+     "match": "type AddOns =",
+     "label": "追加機能の型も定める",
+     "explanation": "AddOnsの型はEthereumAddOnsで、eth APIとEngine検証用のbuilder型を組み合わせています。"
+    },
+    {
+     "line": 476,
+     "match": "fn components_builder(&self) -> Self::ComponentsBuilder {",
+     "label": "部品構成を作るメソッドへ渡す",
+     "explanation": "components_builderはSelf::components()を呼んで、その具体的な構成を返します。"
+    },
+    {
+     "line": 480,
+     "match": "fn add_ons(&self) -> Self::AddOns {",
+     "label": "追加機能の既定構成を返す",
+     "explanation": "add_onsはEthereumAddOnsの既定値を返します。部品構成の値を作ることとサーバー起動を分けます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/ethereum/node/src/node.rs",
+    "start": 460,
+    "end": 483,
+    "hash": "4b643da504829019c73d460defa622046ca87bebc2f7b872618f9916664813cc"
+   }
+  },
+  "area:startup-node-selection": {
+   "title": "指定したnode型から部品builderと追加機能を選ぶ",
+   "intro": "mainのbuilder.node(EthereumNode::default())が使うnodeメソッドです。Node型の操作で、部品builderと追加機能を組み合わせます。",
+   "terms": [
+    "node",
+    "type",
+    "trait",
+    "return"
+   ],
+   "lines": [
+    {
+     "line": 417,
+     "match": "pub fn node<N>(",
+     "label": "使うnodeの値を受け取る",
+     "explanation": "型Nとその値nodeを受け、NodeBuilderWithComponentsを包むWithLaunchContextを返すメソッドです。"
+    },
+    {
+     "line": 424,
+     "match": "N: Node<RethFullAdapter<DB, N>, ChainSpec = ChainSpec> + NodeTypesForProvider,",
+     "label": "node型に求める条件を読む",
+     "explanation": "NにはNodeの操作と、provider向けのノード型の条件を求めます。"
+    },
+    {
+     "line": 426,
+     "match": "self.with_types().with_components(node.components_builder()).with_add_ons(node.add_ons())",
+     "label": "nodeから部品builderと追加機能を受け取る",
+     "explanation": "node.components_builder()とnode.add_ons()を使って、型・部品・追加機能を備えたbuilderへ組み替えます。この式だけで各サービスが起動済みになるわけではありません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/node/builder/src/builder/mod.rs",
+    "start": 414,
+    "end": 427,
+    "hash": "fca33b28937d139a43efd38df358c8d7496808859e9bbdba5e5e68f849adc865"
+   }
+  },
+  "area:startup-node-wait": {
+   "title": "起動したノードの終了を待つ",
+   "intro": "起動結果にはFullNodeと終了用Futureが入ります。mainから呼ぶwait_for_node_exitの本体を読みます。",
+   "terms": [
+    "await",
+    "result",
+    "handle"
+   ],
+   "lines": [
+    {
+     "line": 9,
+     "match": "#[must_use",
+     "label": "終了用Futureを待つ必要を示す",
+     "explanation": "この属性のメッセージは、起動したhandleで終了用Futureをawaitする必要があると説明しています。"
+    },
+    {
+     "line": 12,
+     "match": "pub node:",
+     "label": "起動したノードの部品を保持する",
+     "explanation": "FullNodeには起動済みのノードの部品が入ります。終了待ちのFutureとは別のフィールドです。"
+    },
+    {
+     "line": 14,
+     "match": "pub node_exit_future:",
+     "label": "終了を知らせるFutureを保持する",
+     "explanation": "ノードの終了処理を待つためのNodeExitFutureを保持します。値を持つだけでは待ちません。"
+    },
+    {
+     "line": 23,
+     "match": "pub async fn wait_for_node_exit",
+     "label": "mainが呼ぶ待機処理の本体を読む",
+     "explanation": "handle自身を受け取り、終了待ちの結果をeyre::Result<()>として返す非同期メソッドです。"
+    },
+    {
+     "line": 24,
+     "match": "self.node_exit_future.await",
+     "label": "終了用Futureの結果を待って返す",
+     "explanation": "起動の成功後、ここで終了用Futureをawaitします。各取引の完了やチェーンの確定を待つ処理ではありません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/node/builder/src/handle.rs",
+    "start": 8,
+    "end": 26,
+    "hash": "5c2adced29ea651dafde068f1c9da6ec084c7d7fca3179613f1f3cc566b6da1e"
+   }
+  },
+  "area:startup-tree-pressure": {
+   "title": "保存中の滞留量からtree入力の抑制を決める",
+   "intro": "treeのrunが呼ぶshould_backpressureの本体です。保存中という条件と、メモリー保持分を引いたブロック数の条件を組み合わせます。",
+   "terms": [
+    "block",
+    "database",
+    "poll"
+   ],
+   "lines": [
+    {
+     "line": 499,
+     "match": "self.canonical_in_memory_state.canonical_chain().count() as u64",
+     "label": "採用中のブロックの保持数を数える",
+     "explanation": "数えるのはcanonical_in_memory_stateのブロック数です。トランザクションプールの取引件数ではありません。"
+    },
+    {
+     "line": 504,
+     "match": "self.persistence_gap().saturating_sub(self.config.memory_block_buffer_target())",
+     "label": "設定した保持分を差し引く",
+     "explanation": "memory_block_buffer_targetをsaturating_subで引き、保持分以下なら差を0にします。"
+    },
+    {
+     "line": 512,
+     "match": "self.persistence_state.in_progress() &&",
+     "label": "保存中と閾値到達の両方を求める",
+     "explanation": "in_progressがtrueで、かつ控除後の数がthreshold以上のときだけtrueです。一方の条件だけで必ず抑制するわけではありません。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 496,
+    "end": 515,
+    "hash": "e538ae5ba22df639ddfab6f3f9c65f6f89b2961a77139d12ddfdac99d04d2588"
+   }
+  },
+  "area:startup-tree-wait": {
+   "title": "treeの専用スレッドで保存・入力・候補作成完了を待つ",
+   "intro": "runが呼ぶ二つのブロッキング待機です。保存の滞留時に入力を受け取らない待ち方と、通常の複数イベント待ちを分けます。",
+   "terms": [
+    "thread",
+    "channel",
+    "engine",
+    "database"
+   ],
+   "lines": [
+    {
+     "line": 616,
+     "match": "if let Some((persistence_rx, start_time, _action)) = maybe_persistence {",
+     "label": "保存用の受信口があるかを分ける",
+     "explanation": "wait_for_persistence_eventは保存用rxがある場合、その返答だけをrecvで待ちます。この分岐ではtreeの入力チャネルを読みません。"
+    },
+    {
+     "line": 618,
+     "match": "Ok(result) => LoopEvent::PersistenceComplete { result, start_time },",
+     "label": "保存結果または切断を返す",
+     "explanation": "保存の返答があればPersistenceComplete、チャネルが切れていればDisconnectedをrunへ返します。rxがなければwait_for_eventへ移る分岐もあります。"
+    },
+    {
+     "line": 634,
+     "match": "if let Some((persistence_rx, start_time, action)) = maybe_persistence {",
+     "label": "通常待機では保存用受信口の有無を分ける",
+     "explanation": "保存中なら、保存完了・payload job完了・入力メッセージの三つを待ちます。"
+    },
+    {
+     "line": 637,
+     "match": "crossbeam_channel::select_biased! {",
+     "label": "複数の準備済み入力では保存完了を優先する",
+     "explanation": "select_biasedの並びは保存完了が先です。これは専用スレッドのブロッキング待機で、tokioのawait式ではありません。"
+    },
+    {
+     "line": 648,
+     "match": "recv(self.payload_build_finished) -> result => {",
+     "label": "候補作成jobの完了も受け取る",
+     "explanation": "この場合は保存結果をまだ受けていないのでpersistence rxを元へ戻し、PayloadBuildFinishedまたはDisconnectedを返します。"
+    },
+    {
+     "line": 656,
+     "match": "recv(self.incoming) -> msg => {",
+     "label": "treeへの要求も受け取る",
+     "explanation": "Engineの入力を受けた場合も、消費していない保存用rxを戻し、EngineMessageとしてrunへ渡します。"
+    },
+    {
+     "line": 667,
+     "match": "crossbeam_channel::select_biased! {",
+     "label": "保存中でなければ二つの入力を待つ",
+     "explanation": "この分岐はpayload jobの完了とtreeの入力を待ちます。どのrecvでも切断はDisconnectedとして区別します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 608,
+    "end": 678,
+    "hash": "d65e1f4472f10413b03df95ddc1067979521f7fa2f346084152b84b430d7da80"
+   }
+  },
+  "area:storage-account": {
+   "title": "アドレスから読むとき、値なしとエラーをどう分ける？",
+   "intro": "保存形式の設定を見て、アドレスそのものか、そのハッシュをキーに現在のアカウントを読みます。",
+   "terms": [
+    "database",
+    "lesson:ethereum:0",
+    "lesson:blockchain:0",
+    "option",
+    "result"
+   ],
+   "lines": [
+    {
+     "line": 74,
+     "match": "if self.0.cached_storage_settings()",
+     "label": "保存形式で分ける",
+     "explanation": "ハッシュ形式が有効なら、次のハッシュしたアドレスを使う分岐へ入ります。"
+    },
+    {
+     "line": 75,
+     "match": "let hashed_address",
+     "label": "アドレスをハッシュする",
+     "explanation": "keccak256(address)で求めた値を、HashedAccountsの検索キーにします。"
+    },
+    {
+     "line": 77,
+     "match": "get_by_encoded_key::<tables::HashedAccounts>",
+     "label": "ハッシュ形式の表から読む",
+     "explanation": "取得結果のOptionはそのまま保ち、map_errでエラーの種類を合わせます。"
+    },
+    {
+     "line": 80,
+     "match": "self.tx().get_by_encoded_key::<tables::PlainAccountState>",
+     "label": "通常形式ではアドレスで読む",
+     "explanation": "else側は元のaddressをキーにPlainAccountStateから読みます。"
+    }
+   ],
+   "note": "読取専用の入口で、残高を増減したり送信を実行する処理ではありません。Noneは値なしで、DBの読取失敗とは別です。",
+   "source": {
+    "path": "crates/storage/provider/src/providers/state/latest.rs",
+    "start": 69,
+    "end": 84,
+    "hash": "6ef8fd3d3c9f1d215d3ad00ad86b0bf602aa20098b5031c67818b6642c8f5327"
+   }
+  },
+  "startup:context": {
+   "title": "設定・provider・genesisを準備する",
+   "intro": "設定とデータへのアクセスを準備し、チェーンの出発点をそろえて、部品を作る処理へ進みます。",
+   "terms": [
+    "database",
+    "genesis",
+    "node"
+   ],
+   "lines": [
+    {
+     "line": 69,
+     "match": "async fn launch_node<N, DB, T, CB, AO>(",
+     "label": "ノード起動の本体を開始する",
+     "explanation": "launch_nodeは非同期の関数です。入力として部品のbuilderと設定を持つtargetを受け取り、NodeHandleのResultを返します。"
+    },
+    {
+     "line": 71,
+     "match": "target: NodeBuilderWithComponents<T, CB, AO>,",
+     "label": "起動に使うbuilder一式を受け取る",
+     "explanation": "targetはNodeBuilderWithComponentsで、DB・構築担当・追加機能・設定が中に入っています。"
+    },
+    {
+     "line": 72,
+     "match": ") -> eyre::Result<NodeHandle<NodeAdapter<T, CB::Components>, AO>>",
+     "label": "起動成功時の返り値の型を読む",
+     "explanation": "成功時はNodeHandleを返し、失敗時はeyreのエラーです。ノードの終了を待つFutureは成功したhandleの中に保持されます。"
+    },
+    {
+     "line": 86,
+     "match": "let NodeBuilderWithComponents {",
+     "label": "targetから必要な材料を取り出す",
+     "explanation": "DB、部品を組み立てるcomponents_builder、add_onsやhooksを個別の値として取り出します。"
+    },
+    {
+     "line": 91,
+     "match": "config,",
+     "label": "受け取った設定を準備へつなぐ",
+     "explanation": "configもtargetから取り出し、後でwith_loaded_toml_config等へ渡します。NodeHandleを返す場所は同じ関数の後半です。"
+    },
+    {
+     "line": 109,
+     "match": ".attach(database.clone())",
+     "label": "データベースを結びつける",
+     "explanation": "後の処理が保存されたデータを使えるようにします。"
+    },
+    {
+     "line": 126,
+     "match": ".with_genesis()",
+     "label": "チェーンの出発点をそろえる",
+     "explanation": "選んだチェーンのgenesisを準備します。"
+    },
+    {
+     "line": 140,
+     "match": ".with_components",
+     "label": "部品を作る処理へ進む",
+     "explanation": "設定やデータの準備が済んだら、ノードの各部品を組み立てます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/node/builder/src/launch/engine.rs",
+    "start": 69,
+    "end": 140,
+    "hash": "436272bfdcb8086fbe1524d1825544d6d0af3c4c9e23fa2a88352f38b68338c7"
+   }
+  },
+  "startup:database": {
+   "title": "引数を設定に変えてDBを開く",
+   "intro": "コマンドの指定を設定へまとめ、データを保存する場所を開いて、ノードの組み立てへ渡します。",
+   "terms": [
+    "database",
+    "node"
+   ],
+   "lines": [
+    {
+     "line": 189,
+     "match": "NodeConfig",
+     "label": "設定をまとめる",
+     "explanation": "保存先や通信などの指定を、NodeConfigという設定のまとまりにします。"
+    },
+    {
+     "line": 214,
+     "match": "init_db",
+     "label": "保存先を開く",
+     "explanation": "決めた場所でデータベースを初期化・オープンします。失敗は?で返ります。"
+    },
+    {
+     "line": 221,
+     "match": "NodeBuilder::new",
+     "label": "組み立ての材料をそろえる",
+     "explanation": "設定にデータベースや実行環境を結びつけます。"
+    },
+    {
+     "line": 225,
+     "match": "launcher.entrypoint",
+     "label": "起動の担当へ渡す",
+     "explanation": "そろえた材料を起動処理へ渡し、その結果を待ちます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/cli/commands/src/node.rs",
+    "start": 157,
+    "end": 226,
+    "hash": "9384d866ad37362fa8511251d545288a5a761f74f7b50da1078c2129b422c107"
+   }
+  },
+  "startup:dispatch": {
+   "title": "nodeサブコマンドを選ぶ",
+   "intro": "いくつかあるコマンドからnodeを選び、ノードを動かす処理へ渡します。",
+   "terms": [
+    "cli",
+    "rpc",
+    "node"
+   ],
+   "lines": [
+    {
+     "line": 179,
+     "match": "match cli.command",
+     "label": "どのコマンドか分ける",
+     "explanation": "入力されたコマンドの種類ごとに、担当する処理を選びます。"
+    },
+    {
+     "line": 183,
+     "match": "validate_selection",
+     "label": "公開するRPCを確かめる",
+     "explanation": "HTTPで公開する操作の選び方を検証します。WebSocket側の指定も続いて確認します。"
+    },
+    {
+     "line": 190,
+     "match": "command.execute",
+     "label": "起動を担当する処理へ渡す",
+     "explanation": "コマンドを実行する処理へ、起動の方法を渡します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/ethereum/cli/src/app.rs",
+    "start": 159,
+    "end": 192,
+    "hash": "11990060943f28db389a5ea613c82038a2522a0aeee93f8dba203f691d6c47ce"
+   }
+  },
+  "startup:entry": {
+   "title": "CLIから起動用の処理を渡す",
+   "intro": "文字のコマンドを読み、ノードの起動を頼む処理を渡します。起動したあとは、ノードの終了を待ちます。",
+   "terms": [
+    "cli",
+    "node",
+    "handle"
+   ],
+   "lines": [
+    {
+     "line": 20,
+     "match": "fn main() {",
+     "label": "プロセスの入口の型を読む",
+     "explanation": "mainの引数リストは空で、Resultを返す宣言ではありません。プロセスの引数は後のCli::parseで読み、runのResultをmain内で扱います。"
+    },
+    {
+     "line": 21,
+     "match": "#[cfg(feature = \"jit\")]",
+     "label": "JIT機能でのみ有効な準備を分ける",
+     "explanation": "このブロックはjit機能付きの構成で有効です。通常のnode起動へ進む主線と、補助プロセスとして終わる分岐を区別します。"
+    },
+    {
+     "line": 24,
+     "match": "Ok(std::ops::ControlFlow::Break(())) => return,",
+     "label": "補助処理で終える場合はここでmainから戻る",
+     "explanation": "Breakならmainからreturnし、Continueなら後のCLI処理へ進みます。JIT補助のエラーはこのブロック内で表示してexit(1)します。"
+    },
+    {
+     "line": 40,
+     "match": "Cli::<EthereumChainSpecParser>::parse()",
+     "label": "コマンドを読む",
+     "explanation": "文字で渡された指示をCli::parse()で読みます。run(...)には、ノードを起動する処理そのものを渡します。"
+    },
+    {
+     "line": 42,
+     "match": "let handle",
+     "label": "ノードを起動して待つ",
+     "explanation": "EthereumNodeを選び、起動の完了を.awaitで待ちます。得られた値をhandleという名前で持ちます。"
+    },
+    {
+     "line": 44,
+     "match": "wait_for_node_exit",
+     "label": "ノードの終了を待つ",
+     "explanation": "起動完了とは別に、動いているノードが終了するのを待ちます。"
+    },
+    {
+     "line": 46,
+     "match": "eprintln!(\"Error: {err:?}\");",
+     "label": "runが返したエラーを表示する",
+     "explanation": "if let Errに入った場合だけエラーを表示します。runがOkならこのブロックを実行せずmainの末尾へ進みます。"
+    },
+    {
+     "line": 47,
+     "match": "std::process::exit(1);",
+     "label": "エラー時は終了コード1で終える",
+     "explanation": "runのエラーを表示したあと、プロセスをexit(1)で終了します。mainからResultを返しているわけではありません。"
+    }
+   ],
+   "note": "主な読解箇所はL40・42・44です。L33–38は障害調査に関する準備です。",
+   "source": {
+    "path": "bin/reth/src/main.rs",
+    "start": 20,
+    "end": 49,
+    "hash": "c4ed52ceb9229e33f57a561ff510d33210f6241ae7ea132e75ce6b870bc03039"
+   }
+  },
+  "startup:network": {
+   "title": "ネットワークの入出力をpollで進める",
+   "intro": "ノード間の通信や内部からの要求を進めます。すぐに進められなければ、ほかの処理へ実行を譲ります。",
+   "terms": [
+    "node",
+    "poll",
+    "thread",
+    "for-implementation"
+   ],
+   "lines": [
+    {
+     "line": 1134,
+     "match": "Future for NetworkManager",
+     "label": "通信の処理をFutureとして実装する",
+     "explanation": "impl ... for ... は型への操作の実装です。NetworkManagerをFutureとして進めるため、後ろでpollを定義しています。このforは繰り返しではありません。"
+    },
+    {
+     "line": 1137,
+     "match": "fn poll",
+     "label": "進められるかを確かめる入口",
+     "explanation": "実行環境がこのFutureを進めるときに呼ぶ処理です。"
+    },
+    {
+     "line": 1172,
+     "match": "let maybe_more_handle_messages =",
+     "label": "内部要求の処理件数に上限を設ける",
+     "explanation": "内部要求を、1回のpollで扱う件数の上限付きで処理します。返るtrueは上限に達したという印です。まだ要求が残る可能性があるためで、残件が必ずあるという確定ではありません。"
+    },
+    {
+     "line": 1176,
+     "match": "from_handle_rx.poll_next_unpin",
+     "label": "内部からの要求を取り出す",
+     "explanation": "ノード内部の別の部品から届いた要求を処理します。"
+    },
+    {
+     "line": 1183,
+     "match": "let maybe_more_swarm_events =",
+     "label": "通信側の処理件数にも上限を設ける",
+     "explanation": "ネットワーク側の出来事も上限付きで処理し、上限に達したかを受け取ります。上限到達時は処理できる分が残る可能性があります。"
+    },
+    {
+     "line": 1187,
+     "match": "this.swarm.poll_next_unpin",
+     "label": "通信からの出来事を取り出す",
+     "explanation": "ネットワーク側で起きた出来事を処理します。"
+    },
+    {
+     "line": 1194,
+     "match": "if maybe_more_handle_messages || maybe_more_swarm_events",
+     "label": "今回の処理を区切る条件",
+     "explanation": "どちらかの処理が件数の上限に達した場合は、このpollで処理を続けず、次のpollを求める分岐へ入ります。"
+    },
+    {
+     "line": 1196,
+     "match": "cx.waker().wake_by_ref()",
+     "label": "もう一度進めてもらうよう知らせる",
+     "explanation": "このFutureを再びpollしてもらうよう実行器へ知らせます。ネットワークの相手へデータを送る操作ではありません。"
+    },
+    {
+     "line": 1197,
+     "match": "return Poll::Pending",
+     "label": "再pollを求めたあと今回は戻る",
+     "explanation": "今回はPendingで処理を区切ります。直前に再pollを求めているので、常に新しい外部入力だけを待つ場合とは異なります。"
+    },
+    {
+     "line": 1202,
+     "match": "Poll::Pending",
+     "label": "今回のpollで最終結果を返さない",
+     "explanation": "上の再poll予約の分岐に入らなかった場合も、最終結果ではなくPendingを返します。この行ではwake_by_refを呼んでいません。上の分岐と戻る前の処理が違います。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/net/network/src/manager.rs",
+    "start": 1134,
+    "end": 1203,
+    "hash": "b125fa83aa6585d42fcde364a7c001aa47ba86621c72b14261274814b3768664"
+   }
+  },
+  "startup:orchestrator": {
+   "title": "Engineのイベントと終了要求を待つ",
+   "intro": "入力や停止の指示を待ち、届いた出来事に合う担当へ処理を渡し続けます。",
+   "terms": [
+    "engine",
+    "thread",
+    "channel"
+   ],
+   "lines": [
+    {
+     "line": 332,
+     "match": "loop {",
+     "label": "繰り返し処理する",
+     "explanation": "入力を一度扱ったあとも、次の入力や停止指示を待てるよう繰り返します。"
+    },
+    {
+     "line": 333,
+     "match": "tokio::select!",
+     "label": "複数の入力を待つ",
+     "explanation": "いくつかある待ち先のうち、準備できたものに応じた処理を進めます。"
+    },
+    {
+     "line": 413,
+     "match": "spawn_critical_with_graceful_shutdown_signal",
+     "label": "管理される処理として始める",
+     "explanation": "終了要求を受けられる非同期タスクとして、ここまで用意した処理を始めます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/node/builder/src/launch/engine.rs",
+    "start": 317,
+    "end": 413,
+    "hash": "0cf8f72815fa6529f79a88ef9eb36406a3222894f5b1882601e85000e6489692"
+   }
+  },
+  "startup:services": {
+   "title": "Engine API・pipeline・treeをつなぐ",
+   "intro": "合意側から届く要求と、過去のデータをそろえる処理などをつなぎます。",
+   "terms": [
+    "engine",
+    "database",
+    "node"
+   ],
+   "lines": [
+    {
+     "line": 163,
+     "match": "build_networked_pipeline",
+     "label": "過去のデータをそろえる仕組みを作る",
+     "explanation": "ネットワークから得るデータを、段階的に扱うpipelineを用意します。"
+    },
+    {
+     "line": 195,
+     "match": "ConsensusEngineHandle::new",
+     "label": "Engine APIと内部処理をつなぐ窓口を作る",
+     "explanation": "合意側からの要求を、Reth内部の要求チャネルへ流すためのhandleを用意します。外部の合意アルゴリズム本体ではありません。"
+    },
+    {
+     "line": 252,
+     "match": "incoming_requests:",
+     "label": "受信した要求を実行側へ接続する",
+     "explanation": "Engine API側から届く要求の流れを、RethのEngineOrchestratorへ渡します。"
+    },
+    {
+     "line": 263,
+     "match": "evm_config:",
+     "label": "実行の設定も接続する",
+     "explanation": "部品として作ったEVMの設定を渡します。実行側はこの設定などを使い、ブロック内の取引を扱います。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/node/builder/src/launch/engine.rs",
+    "start": 145,
+    "end": 266,
+    "hash": "526c2a28152b1255cb3c7765f6f2cb2999aa36e994d9f25bb0fe666d4264225d"
+   }
+  },
+  "startup:supervisor": {
+   "title": "起動処理と終了条件を監視する",
+   "intro": "ノードを動かす処理を進めながら、終了の指示や重大な失敗を監視します。",
+   "terms": [
+    "cli",
+    "thread"
+   ],
+   "lines": [
+    {
+     "line": 81,
+     "match": "cli_context",
+     "label": "実行の準備をする",
+     "explanation": "非同期の処理を管理するための情報を用意します。"
+    },
+    {
+     "line": 86,
+     "match": "run_until_ctrl_c",
+     "label": "終了条件を見ながら進める",
+     "explanation": "コマンドを動かし、終了指示や処理の完了を待ちます。外側では重大な失敗も監視します。"
+    },
+    {
+     "line": 96,
+     "match": "graceful_shutdown_with_timeout",
+     "label": "正常な終了側で後片づけする",
+     "explanation": "通常の終了条件なら、動いている処理を終えるよう試みます。"
+    },
+    {
+     "line": 99,
+     "match": "runtime_shutdown",
+     "label": "実行環境を閉じる",
+     "explanation": "最後に非同期の実行環境を閉じ、コマンドの結果を返します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/cli/runner/src/lib.rs",
+    "start": 63,
+    "end": 102,
+    "hash": "fd8f6cb68f2d5d33c869f37e71f21b1dbd88409975937bde54b10c490523c4d7"
+   }
+  },
+  "startup:tree": {
+   "title": "専用スレッドでEngine要求を処理する",
+   "intro": "合意側からの要求や保存の完了を処理します。保存が追いつかないときは、新たな入力より保存を待ちます。",
+   "terms": [
+    "engine",
+    "database",
+    "thread"
+   ],
+   "lines": [
+    {
+     "line": 521,
+     "match": "loop {",
+     "label": "入力を処理し続ける",
+     "explanation": "この専用スレッド上で、次の出来事を待って処理する流れを繰り返します。"
+    },
+    {
+     "line": 564,
+     "match": "wait_for_persistence_event",
+     "label": "保存側を待つ場合",
+     "explanation": "保存の遅れが条件を満たす場合には、保存側の出来事を待ちます。"
+    },
+    {
+     "line": 569,
+     "match": "wait_for_event",
+     "label": "通常の入力を待つ場合",
+     "explanation": "通常は、Engineの要求など次の出来事を待ちます。"
+    },
+    {
+     "line": 572,
+     "match": "match event",
+     "label": "出来事の種類で分ける",
+     "explanation": "届いた出来事の形をmatchで調べ、Engineの要求、保存完了などに応じた処理を選びます。"
+    },
+    {
+     "line": 575,
+     "match": "match self.on_engine_message(msg)",
+     "label": "Engineの要求を処理する",
+     "explanation": "Engineからの要求を担当処理へ渡します。終了の指示や致命的なエラーなら、このループを終えます。"
+    },
+    {
+     "line": 584,
+     "match": "LoopEvent::PersistenceComplete {",
+     "label": "保存完了を処理する",
+     "explanation": "保存が完了した出来事なら、保存側の結果と処理開始時刻を担当処理へ渡します。"
+    },
+    {
+     "line": 591,
+     "match": "LoopEvent::Disconnected =>",
+     "label": "経路の切断で終える",
+     "explanation": "入力経路が切断された場合はログを残し、この処理を終えます。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 517,
+    "end": 606,
+    "hash": "470b758be1389d3bd7fc7c0177a685ca4eeb2cb9f2339abed411673aba0dab94"
+   }
+  },
+  "tx:batch": {
+   "title": "バッチをプールへ引き渡す",
+   "intro": "届いた要求をまとめてプールへ渡し、それぞれの要求に結果を返します。",
+   "terms": [
+    "pool",
+    "channel",
+    "for-loop"
+   ],
+   "lines": [
+    {
+     "line": 71,
+     "match": "pool.add_transaction",
+     "label": "1件の追加結果を待つ",
+     "explanation": "1件を処理するときの呼び出しです。プールでの追加結果を待ちます。"
+    },
+    {
+     "line": 72,
+     "match": "response_tx.send",
+     "label": "要求した側へ返す",
+     "explanation": "その要求の返答口へ、得られた追加結果を送ります。"
+    },
+    {
+     "line": 76,
+     "match": "async fn process_batch(pool: &Pool, batch: Vec<BatchTxRequest<Pool::Transaction>>) {",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "プールと、取引・出所・返答口を含む要求のまとまりを受け取ります。この非同期処理自体の完了値は()です。追加結果は、下の処理で要求ごとのresponse_txへ送ります。"
+    },
+    {
+     "line": 91,
+     "match": "pool.add_transactions",
+     "label": "同じ出所の要求をまとめる",
+     "explanation": "複数件の追加をまとめて依頼します。続くループでそれぞれに結果を返します。"
+    },
+    {
+     "line": 101,
+     "match": "add_transactions_with_origins",
+     "label": "出所が異なる場合も扱う",
+     "explanation": "各トランザクションの出所を保ってまとめて依頼し、要求ごとの結果を返します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/batcher.rs",
+    "start": 69,
+    "end": 105,
+    "hash": "651fd1d5815a1733309eba00584f2a24807211cfcce73c75598fbe3738163262"
+   }
+  },
+  "tx:pool": {
+   "title": "検証してプールに追加",
+   "intro": "受け取ったトランザクションを検証し、内部プールへ渡して追加の成否を返します。",
+   "terms": [
+    "pool",
+    "lesson:blockchain:0"
+   ],
+   "lines": [
+    {
+     "line": 495,
+     "match": "async fn add_transaction(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "出所originと一件の取引を受け取り、検証と追加を待つ非同期処理です。完了値は、その取引の追加結果AddedTransactionOutcomeまたはPoolErrorです。"
+    },
+    {
+     "line": 500,
+     "match": "self.validate",
+     "label": "検証結果を待つ",
+     "explanation": "この要求のトランザクションを検証します。具体的な検証条件は、この抜粋だけでは分かりません。"
+    },
+    {
+     "line": 501,
+     "match": "self.pool.add_transactions",
+     "label": "内部プールへ渡す",
+     "explanation": "検証結果を内部プールへ渡します。検証の結果だけでなく、追加の成否も次に返します。"
+    },
+    {
+     "line": 502,
+     "match": "results.pop()",
+     "label": "追加結果を返す",
+     "explanation": "1件分の結果を取り出して返します。ブロック取り込みやレシートを待つ処理ではありません。"
+    },
+    {
+     "line": 505,
+     "match": "async fn add_transactions(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "同じ出所originを持つ複数取引を受け取る非同期処理です。完了すると、各取引の追加結果またはエラーを並べたVecを返します。"
+    },
+    {
+     "line": 518,
+     "match": "async fn add_transactions_with_origins(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "出所と取引を組にした複数件を受け取る非同期処理です。完了すると、それぞれの追加結果またはエラーを並べたVecを返します。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/lib.rs",
+    "start": 495,
+    "end": 528,
+    "hash": "87582b4a22dc8ac527f8380847cec7d6dcc133c0e12ff281034d3a6252df1443"
+   }
+  },
+  "tx:queue": {
+   "title": "追加要求をチャネルへ送る",
+   "intro": "このメソッドの呼び出し元が「この取引をプールに追加して」という依頼を内部キューへ渡し、検証・追加の返答を待ちます。返り値を使うかどうかは呼び出し元の分岐で異なり、このメソッド自体は追加結果かエラーを返します。ブロックへの取り込みを待つ処理ではありません。",
+   "terms": [
+    "pool",
+    "channel",
+    "lesson:blockchain:0"
+   ],
+   "lines": [
+    {
+     "line": 491,
+     "match": "pub async fn add_pool_transaction(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "出所originと未検証取引を受け取る非同期処理です。完了するとAddedTransactionOutcomeまたはEthApiErrorを返します。要求をキューへ送れた時点では、この結果はまだ得られません。"
+    },
+    {
+     "line": 496,
+     "match": "oneshot::channel()",
+     "label": "返答用の経路を作る",
+     "explanation": "送信用response_txと受信用response_rxを用意します。この経路で送れる返答は1回です。"
+    },
+    {
+     "line": 497,
+     "match": "BatchTxRequest::new",
+     "label": "返答口を要求に添える",
+     "explanation": "要求を処理する側が返せるよう、送信用の口を要求に添えます。"
+    },
+    {
+     "line": 500,
+     "match": ".send(request)",
+     "label": "要求を渡す",
+     "explanation": "内部キューへ要求を渡します。ここでの送信成功だけでは、プール追加の成功は分かりません。"
+    },
+    {
+     "line": 503,
+     "match": "response_rx.await??",
+     "label": "返答と追加結果を確認する",
+     "explanation": "返答を待ち、受信の失敗と、受け取った追加結果の失敗を順に扱います。この箇所には?が2個あります。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/rpc/rpc/src/eth/core.rs",
+    "start": 489,
+    "end": 504,
+    "hash": "fd159467b7670555e1ab3e3663276a187ca277d261c29e6b27f1f7dbb37cd512"
+   }
+  },
+  "tx:recover": {
+   "title": "デコードして送信者を復元",
+   "intro": "RPCの受付担当が、署名済みの取引データを読み取り、署名と取引データから送信者のアドレスを求めます。元のデータと読み取り結果を送信処理へ渡し、通常のローカル追加か、設定された転送先の処理の結果を待ちます。",
+   "terms": [
+    "bytes",
+    "recover",
+    "pool",
+    "cache"
+   ],
+   "lines": [
+    {
+     "line": 84,
+     "match": "fn send_raw_transaction(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "元のバイト列txを受け取ります。これはFutureを返す関数で、その非同期処理が完了すると後続の送信処理のハッシュまたはSelf::Errorが得られます。途中の復元済み取引だけを返す関数ではありません。"
+    },
+    {
+     "line": 86,
+     "match": "tx: Bytes",
+     "label": "送信用データを受け取る",
+     "explanation": "txは元のバイト列です。この関数全体は後続の送信処理まで待ち、ハッシュまたはエラーを返します。通常はローカル追加結果、転送設定がある場合は転送先RPCの結果に従います。"
+    },
+    {
+     "line": 89,
+     "match": "recover_raw_pool_transaction",
+     "label": "送信者を復元する",
+     "explanation": "元のデータを借りて読み、プールで扱うトランザクションを得ます。失敗したら?でこのasyncブロックから返ります。"
+    },
+    {
+     "line": 92,
+     "match": "WithEncoded::new",
+     "label": "元データと復元結果を渡す",
+     "explanation": "元のバイト列txと、復元したpool_transactionを組にします。"
+    },
+    {
+     "line": 94,
+     "match": ".await",
+     "label": "後続の結果を待つ",
+     "explanation": "次の送信処理が終わるのを待ち、その結果をこの関数の結果にします。後続の通常経路と転送経路では、成功として返す条件が異なります。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/rpc/rpc-eth-api/src/helpers/transaction.rs",
+    "start": 81,
+    "end": 109,
+    "hash": "d066febcf3cc92992a5addaa4c13654202cf6dd200054e0a4f9f37799aafe0ef"
+   }
+  },
+  "tx:recovery-hook": {
+   "title": "trait に書かれた、送信者を復元する共通の処理",
+   "intro": "送信用の形式を読み、署名から送信者を求めるtrait（型どうしが共有する操作の約束）に書かれた共通の処理で、型が自分で書き換えない限りこれが使われます。",
+   "terms": [
+    "bytes",
+    "recover",
+    "result",
+    "trait",
+    "cache"
+   ],
+   "lines": [
+    {
+     "line": 1403,
+     "match": "pooled.try_into_recovered().map(Self::from_pooled)",
+     "label": "署名から送信者を得てプール型へ変換する",
+     "explanation": "既定のtry_recoverは、署名済み取引のtry_into_recoveredを呼び、成功時にfrom_pooledでプール用の型へ変換します。署名復元の暗号計算そのものはこの復元操作の責務です。"
+    },
+    {
+     "line": 1411,
+     "match": "match cache.recover(&pooled)",
+     "label": "キャッシュを使う復元操作の結果を分ける",
+     "explanation": "キャッシュを使う既定のhookではcache.recoverへ渡し、得られた送信者でプール型を作ります。失敗なら元のpooledをErrで返します。cacheのhit/missや挿入処理の内部をこの範囲で示しているわけではありません。"
+    },
+    {
+     "line": 1424,
+     "match": "match cache {",
+     "label": "任意のキャッシュ指定を分ける補助メソッド",
+     "explanation": "Someならキャッシュを使うhook、Noneなら通常のtry_recoverへ渡します。このoptメソッドと、RPCが別々に選んで呼ぶ下のraw hookを区別します。"
+    },
+    {
+     "line": 1436,
+     "match": "fn recover_raw_transaction(data: &[u8]) -> Result<Self, RawPoolTransactionError> {",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "借りた受信バイト列を受け取り、このプール取引型SelfまたはRawPoolTransactionErrorを返す既定の操作です。cacheを渡す別のhookと区別します。"
+    },
+    {
+     "line": 1437,
+     "match": "Self::try_recover(Self::decode_raw_transaction",
+     "label": "データを読み、送信者を求める",
+     "explanation": "decode_raw_transactionが読めたデータをtry_recoverへ渡します。ここで秘密鍵を取得するわけではありません。"
+    },
+    {
+     "line": 1438,
+     "match": ".map_err(|_| RawPoolTransactionError::InvalidTransactionSignature)",
+     "label": "署名の問題を専用のエラーにする",
+     "explanation": "送信者を求められない場合はInvalidTransactionSignatureとして返します。"
+    },
+    {
+     "line": 1447,
+     "match": "fn recover_raw_transaction_with_cache(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "借りた受信バイト列と復元用cacheを受け取り、このプール取引型SelfまたはRawPoolTransactionErrorを返す既定の操作です。この宣言はasyncではありません。"
+    },
+    {
+     "line": 1451,
+     "match": "Self::try_recover_with_cache",
+     "label": "キャッシュありの経路を使う",
+     "explanation": "設定された復元キャッシュを使う場合も、デコードと復元を行います。"
+    },
+    {
+     "line": 1460,
+     "match": "if data.is_empty()",
+     "label": "空のデータを拒否する",
+     "explanation": "受信データが空なら、読み取りへ進まずEmptyRawTransactionDataを返します。"
+    },
+    {
+     "line": 1464,
+     "match": "Self::Pooled::decode_2718_exact",
+     "label": "全体を送信用形式として読む",
+     "explanation": "余った末尾を許さずデータ全体を読みます。形式のエラーはFailedToDecodeSignedTransactionへ変換します。"
+    }
+   ],
+   "note": "PoolTransaction traitの既定実装です。実装型によってoverrideできます。キャッシュ設定の有無で選ぶhook、空データ/形式/署名の失敗をここで確認します。キャッシュ内部のhit/missや格納、署名復元の暗号計算の内部は別の実装です。",
+   "source": {
+    "path": "crates/transaction-pool/src/traits.rs",
+    "start": 1402,
+    "end": 1466,
+    "hash": "e950d241fcce9d58db11bae7fdc8a41dca100ee7ffc19467318481b3c232b19b"
+   }
+  },
+  "tx:rpc": {
+   "title": "RPC の入口を読む",
+   "intro": "署名済みデータを受け取り、送信の担当処理へ渡して、結果を返す入口です。",
+   "terms": [
+    "rpc",
+    "bytes",
+    "lesson:blockchain:0"
+   ],
+   "lines": [
+    {
+     "line": 921,
+     "match": "tx: Bytes",
+     "label": "入力を受け取る",
+     "explanation": "send_raw_transactionという関数が、txという名前でバイト列を受け取ります。&selfはこの処理の対象です。"
+    },
+    {
+     "line": 922,
+     "match": "?tx",
+     "label": "動作の記録を残す",
+     "explanation": "trace!は調査用のログを記録します。?txはログにtxを表示する指定で、失敗を返す演算子ではありません。この行自体はプール追加やブロック取り込みを行いません。"
+    },
+    {
+     "line": 923,
+     "match": "send_raw_transaction(self, tx)",
+     "label": "次の処理へ渡して待つ",
+     "explanation": "受け取ったtxを担当処理へ渡します。.awaitでその結果を待ちます。この一行だけでブロックへ取り込むわけではありません。"
+    },
+    {
+     "line": 923,
+     "match": ".await?",
+     "label": "成功・失敗を返す",
+     "explanation": "?は失敗ならエラーを早く返します。成功なら中身を取り出し、外側のOk(...)で成功の結果として返します。ここは?が1個です。"
+    }
+   ],
+   "note": "L920は人向けのコメントです。L924の } はこの関数の処理の終わりを示します。L922のログと、L923の結果の受け渡しを分けて読みます。",
+   "source": {
+    "path": "crates/rpc/rpc-eth-api/src/core.rs",
+    "start": 920,
+    "end": 924,
+    "hash": "bed3557bb9602e7337d6c7249cd3e0b53870c86f15ff7896dcf186b648322b9f"
+   }
+  },
+  "tx:submit": {
+   "title": "通常の送信経路を追う",
+   "intro": "通常はローカルのプール追加結果からハッシュを返します。転送先が設定されている場合は転送先RPCの結果を使い、転送後のローカル追加の成否は返答の条件にしません。",
+   "terms": [
+    "pool",
+    "lesson:blockchain:0",
+    "bytes"
+   ],
+   "lines": [
+    {
+     "line": 32,
+     "match": "async fn send_pool_transaction(",
+     "label": "受け取る値と、この処理の結果",
+     "explanation": "取引の出所originと、元のバイト列を添えたプール用取引を受け取る非同期処理です。完了時の結果はハッシュまたはSelf::Errorです。通常の追加と転送設定時の返答の出所は、この中の分岐で分かれます。"
+    },
+    {
+     "line": 37,
+     "match": "tx.split()",
+     "label": "データを分ける",
+     "explanation": "元のバイト列と、プールで扱うトランザクションを取り出します。"
+    },
+    {
+     "line": 89,
+     "match": "raw_tx_forwarder",
+     "label": "転送する設定を確認する",
+     "explanation": "転送先がある場合は、別のRPCから結果を受け取る経路へ進みます。その前には設定に応じたblob sidecarの変換があります。"
+    },
+    {
+     "line": 97,
+     "match": "client.request(\"eth_sendRawTransaction\"",
+     "label": "転送先RPCの結果を待つ",
+     "explanation": "元の取引を転送先へ送り、そのRPCのハッシュまたはエラーを受け取ります。転送に失敗した場合は、この処理もエラーを返します。"
+    },
+    {
+     "line": 102,
+     "match": "let _ = self.inner.add_pool_transaction",
+     "label": "転送後のローカル追加結果は返答条件にしない",
+     "explanation": "転送成功後、ローカルへの追加も試みて待ちます。ただし結果をlet _で捨てるため、ローカル追加が失敗しても、ここで転送先の成功を失敗へ変えません。"
+    },
+    {
+     "line": 104,
+     "match": "return Ok(hash)",
+     "label": "転送先が返したハッシュで終える",
+     "explanation": "転送先RPCから得たhashを返して関数を終えます。下の通常経路へ続くわけではなく、ローカルのプール追加成功を保証する返答でもありません。"
+    },
+    {
+     "line": 111,
+     "match": "add_pool_transaction",
+     "label": "通常経路で追加を待つ",
+     "explanation": "転送先がない通常経路で、プールへの追加を依頼して結果を待ちます。"
+    },
+    {
+     "line": 113,
+     "match": "Ok(hash)",
+     "label": "識別子を返す",
+     "explanation": "この通常経路では、ローカル追加の成功結果から取り出したhashを返します。ブロックへの取り込みや確定の通知ではありません。"
+    }
+   ],
+   "note": "通常経路はL108・111・113。上の変換・転送の分岐は、必要なときに原文で確かめます。",
+   "source": {
+    "path": "crates/rpc/rpc/src/eth/helpers/transaction.rs",
+    "start": 32,
+    "end": 114,
+    "hash": "866ae7cc641b85c2d06260abf471913d5741ef54e97838fe4f8f991c6ab7cd17"
+   }
+  }
+ }
+}

@@ -1,32 +1,42 @@
 import{test}from'node:test';import assert from'node:assert/strict';import fs from'node:fs';import vm from'node:vm';import path from'node:path';import{createRequire}from'node:module';import{fileURLToPath}from'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),require=createRequire(import.meta.url);
 const {validatePrimaryTrails}=require(root+'/scripts/reading-primary-trails.cjs');
-const config=()=>JSON.parse(fs.readFileSync(root+'/ui/lesson-primary-trails.json','utf8'));
-const load=dir=>{const c={window:{}};vm.runInNewContext(fs.readFileSync(root+'/'+dir+'/reading-help-data.js','utf8'),c);return c.window.READING_HELP_DATA;};
-const data=load('dist');
-const sources=()=>({commit:data.commit,lessonLinks:data.lessonLinks,contexts:data.contexts});
-const help=(()=>{const ctx={URLSearchParams,READING_HELP_DATA:data,LearningStudio:{preferences:()=>({chain:'new',code:'first'}),codeExperience:()=>'first'}};ctx.globalThis=ctx;vm.runInNewContext(fs.readFileSync(root+'/ui/reading-help.js','utf8'),ctx);return ctx.ReadingHelp;})();
-const row=(id,line)=>{const s=data.contexts[id].source;return s.code.split('\n')[line-s.start];};
+const {loadInputs,buildData}=require(root+'/scripts/build-path.cjs');
+const inputs=loadInputs();
+const fresh=()=>structuredClone(inputs);
+const built=buildData(inputs).data;
+const served=(()=>{const c={window:{}};vm.runInNewContext(fs.readFileSync(root+'/dist/path-data.js','utf8'),c);return c.window.PATH_DATA;})();
+const row=(id,line)=>{const s=built.contexts[id].source;return s.code.split('\n')[line-s.start];};
+const lessonLinks=()=>built.lessons.map(l=>({lesson:l.id,readings:[...new Set(l.order.trails.flatMap(t=>t.steps.map(s=>s.context)))].map(context=>({context}))}));
+const sources=()=>({commit:built.commit,lessonLinks:lessonLinks(),contexts:built.contexts});
+
+test('the served data is the current build from the pinned source',()=>{
+ assert.deepEqual(JSON.parse(JSON.stringify(served)),JSON.parse(JSON.stringify(built)),'dist/path-data.js is stale: run node scripts/build-path.cjs');
+ assert.equal(built.commit,JSON.parse(fs.readFileSync(root+'/reading-target.json','utf8')).commit);
+});
 
 test('every lesson has one primary order whose landmarks and typed links quote pinned rows',()=>{
- const checked=validatePrimaryTrails(config(),sources());
- assert.deepEqual(Array.from(checked,p=>p.lesson).sort(),Array.from(data.lessonLinks,l=>l.lesson).sort());
- assert.deepEqual(JSON.parse(JSON.stringify(data.primaryTrails)),JSON.parse(JSON.stringify(checked)));
- assert.deepEqual(JSON.parse(JSON.stringify(load('local-app/public').primaryTrails)),JSON.parse(JSON.stringify(checked)));
- for(const p of checked)for(const t of p.trails)t.steps.forEach((s,i)=>{
-  for(const m of s.landmarks)assert.ok(row(s.context,m.line).includes(m.match),p.lesson+'/'+t.id+':'+s.context+':'+m.line);
-  if(i&&s.via.kind!=='related')assert.ok(row(s.via.from??t.steps[i-1].context,s.via.line).includes(s.via.match));
- });
+ assert.deepEqual(built.lessons.map(l=>l.id),inputs.course.lessons.map(l=>l.id));
+ for(const l of built.lessons){
+  assert.ok(l.order.trails.length,l.id);
+  for(const t of l.order.trails)t.steps.forEach((s,i)=>{
+   assert.ok(s.landmarks.length,l.id+'/'+t.id+':'+s.context);
+   for(const m of s.landmarks)assert.ok(row(s.context,m.line).includes(m.match),l.id+'/'+t.id+':'+s.context+':'+m.line);
+   if(i&&s.via.kind!=='related')assert.ok(row(s.via.from??t.steps[i-1].context,s.via.line).includes(s.via.match));
+  });
+ }
+ // Each explained line quotes its own row.
+ for(const [id,c] of Object.entries(inputs.authored.contexts))for(const l of c.lines)assert.ok(row(id,l.line).includes(l.match),id+' L'+l.line);
 });
 
 test('primary order validation rejects drift, untyped links, fake call lines and foreign sources',()=>{
+ const config=()=>structuredClone(inputs.orders);
  const cases=[
   [c=>{c.commit='0'.repeat(40);},/pinned commit/],
   [c=>{c.lessons.pop();},/Every lesson/],
   [c=>{c.lessons[0].trails[0].steps[0].landmarks[0].line+=1;},/landmark differs/],
   [c=>{c.lessons[0].trails[0].steps[0].landmarks[0].role='because';},/landmark differs/],
   [c=>{const s=c.lessons.find(l=>l.lesson==='rpc').trails[0].steps[1];s.via.match='not in the caller row';},/link evidence/],
-  [c=>{const s=c.lessons.find(l=>l.lesson==='rpc').trails[0].steps[1];s.via.from='area:rpc-balance-read';},/link evidence/],
   [c=>{const s=c.lessons.find(l=>l.lesson==='rpc').trails[0].steps[1];delete s.via;},/typed link/],
   [c=>{const s=c.lessons.find(l=>l.lesson==='blockchain').trails[0].steps[1];s.via.line=290;s.via.match='validate';},/related reading cannot cite/],
   [c=>{c.lessons[0].trails[0].steps[0].via={kind:'related'};},/First primary step/],
@@ -35,22 +45,31 @@ test('primary order validation rejects drift, untyped links, fake call lines and
  for(const [mutate,error]of cases){const c=config();mutate(c);assert.throws(()=>validatePrimaryTrails(c,sources()),error);}
 });
 
-test('lesson pages show the primary order with every landmark targeting a source rendered on the same page',()=>{
- for(const p of data.primaryTrails){
-  const html=help.lessonBridge(p.lesson,true);
-  assert.equal(html.split('data-reading-primary="'+p.lesson+'"').length,2,p.lesson);
-  const hosts=new Set([...html.matchAll(/data-reading-help="([^"]+)"/g)].map(m=>m[1]));
-  const buttons=[...html.matchAll(/data-reading-landmark="([^"]+)" data-reading-target-line="(\d+)" data-landmark-role=/g)].map(m=>[m[1],Number(m[2])]);
-  const expected=p.trails.flatMap(t=>t.steps.flatMap(s=>s.landmarks.map(m=>[s.context,m.line])));
-  assert.deepEqual(buttons,JSON.parse(JSON.stringify(expected)),p.lesson);
-  for(const [id]of buttons)assert.ok(hosts.has(id),p.lesson+':'+id);
-  const vias=p.trails.flatMap(t=>t.steps.filter(s=>s.via));
-  assert.equal((html.match(/data-reading-via="/g)||[]).length,vias.length,p.lesson);
-  assert.equal((html.match(/data-reading-via="related"/g)||[]).length,vias.filter(v=>v.via.kind==='related').length,p.lesson);
- }
-});
-
-test('journey and generic source pages do not borrow a lesson primary order',()=>{
- for(const j of data.journeyLinks)assert.doesNotMatch(help.journeyBridge?help.journeyBridge(j.id,true):'',/data-reading-primary/,j.id);
- for(const id of Object.keys(data.contexts))assert.doesNotMatch(help.contextBridge(id,true),/data-reading-primary/,id);
+test('the build refuses excerpts, notes and terms that no longer match the pinned source',()=>{
+ const first=Object.keys(inputs.authored.contexts)[0];
+ const withLine=Object.keys(inputs.authored.contexts).find(id=>inputs.authored.contexts[id].lines.length);
+ const cases=[
+  [x=>{x.authored.commit='0'.repeat(40);},/Pinned commit differs/],
+  [x=>{x.authored.contexts[first].source.hash='0'.repeat(64);},/Pinned source differs/],
+  [x=>{x.authored.contexts[first].source.end+=1;},/Pinned source differs/],
+  [x=>{x.authored.contexts[withLine].lines[0].match='text that is not on this row';},/Explained line no longer matches/],
+  [x=>{const s=x.authored.contexts[withLine].source;x.authored.contexts[withLine].lines[0].line=s.end+1;},/Explained line no longer matches/],
+  [x=>{x.authored.contexts[first].terms.push('no-such-term');},/Unknown term/],
+  [x=>{x.authored.contexts[first].title=' ';},/Missing title/],
+  [x=>{x.authored.contexts[first].terms.push('lesson:send:99');},/Unknown term/],
+  [x=>{x.authored.terms.extra={name:'ハッシュ',meaning:'別の言い方の定義'};},/Term defined twice: ハッシュ/],
+  [x=>{x.authored.contexts['extra:unused']=structuredClone(x.authored.contexts[first]);},/not used by any lesson/],
+  [x=>{x.orders.lessons=x.orders.lessons.filter(l=>l.lesson!=='send');},/No primary order for send/],
+  [x=>{x.routes.commit='0'.repeat(40);},/Pinned commit differs/],
+  [x=>{x.routes.routes[0].rows[0].match='self.validate_everything(';},/Route row no longer matches/],
+  [x=>{x.routes.routes[0].rows[0].line+=1;},/Route row no longer matches/],
+  [x=>{x.routes.routes[0].rows[0].context='startup:entry';},/Route row outside the lesson reading order/],
+  [x=>{x.routes.routes[0].afterTrail='no-such-trail';},/Route placed after unknown trail/],
+  [x=>{x.routes.routes[0].rows[0].note=' ';},/Route row needs a role and a note/],
+ ];
+ for(const [mutate,error]of cases){const x=fresh();mutate(x);assert.throws(()=>buildData(x),error,String(error));}
+ // A one-character change in the pinned file is caught by the content hash.
+ const ctx=inputs.authored.contexts[first];
+ const drifted=p=>{const text=require('node:child_process').execFileSync('git',['-C',root+'/targets/reth','show',inputs.target.commit+':'+p],{encoding:'utf8',maxBuffer:64<<20});if(p!==ctx.source.path)return text;const lines=text.split('\n');lines[ctx.source.start-1]+=' ';return lines.join('\n');};
+ assert.throws(()=>buildData(fresh(),drifted),/Pinned source differs/);
 });

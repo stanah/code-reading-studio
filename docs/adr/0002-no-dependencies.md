@@ -3,7 +3,7 @@ status: accepted
 date: 2026-10-19
 ---
 
-# npm依存とビルド工程を持たない
+# npm依存を持たない
 
 ## 背景と課題
 
@@ -11,11 +11,11 @@ date: 2026-10-19
 
 ## 決定
 
-ローカル版は Node.js 22 の標準モジュールだけで書く。`local-app/package.json` に依存を書かない。
+サーバー、生成スクリプト、テストは Node.js 22 の標準モジュールだけで書く。`local-app/package.json` に依存を書かない。
 UIはフレームワークを使わない。
-生成スクリプトはNode.jsとPython 3の標準ライブラリだけを使い、生成物をGitに含める。
+生成物 `dist/` をGitに含める。
 
 ## 結果
 
-`dist/` と `local-app/public/` はビルドせずに配信できる。
-生成物と生成元のずれは、生成スクリプトを再実行して `git diff` で検出する。
+`dist/` はビルドせずに配信できる。
+`dist/` と生成元のずれは、`local-app/test/primary-reading-order.test.mjs` の「the served data is the current build from the pinned source」が検出する。

@@ -5,22 +5,20 @@
 ## コマンド
 
 ```sh
-git submodule update --init --recursive   # 検査の前提
+git submodule update --init --recursive   # 生成と検査の前提
+node scripts/build-path.cjs               # ui/ を変えたら dist/ を作り直す
 npm --prefix local-app test
-node tests/smoke.cjs && node tests/atlas.cjs && node tests/zoom.cjs
-node scripts/check-reading-data.mjs
-npm --prefix local-app run measure:strict  # 全体未達なら終了コード2
 ```
 
-生成の順序、評価ラウンドの手順は [docs/runbook.md](docs/runbook.md)。構成と信頼境界は [docs/architecture.md](docs/architecture.md)。用語は [docs/glossary.yaml](docs/glossary.yaml)、数値の制約は [docs/constraints.yaml](docs/constraints.yaml)、判断の経緯は [docs/adr/](docs/adr/)。
+評価ラウンドの手順は [docs/runbook.md](docs/runbook.md)。構成と信頼境界は [docs/architecture.md](docs/architecture.md)。用語は [docs/glossary.yaml](docs/glossary.yaml)、数値の制約は [docs/constraints.yaml](docs/constraints.yaml)、判断の経緯は [docs/adr/](docs/adr/)。
 
 ## 絶対制約
 
 - `targets/reth` の上流コードを変更しない。
-- `ui/` が生成元。`dist/`、`local-app/public/`、`docs/` のコピーを直接編集しない。
-- `ui/reading-consumer-sites.json` と `docs/global-reading-audit.json` はレビュー境界。差分を自分で承認して書き換えない。
-- `evaluations/` と `docs/evaluations/` の既存記録を編集しない。新しいラウンドは追加する。
-- 読解メモ、秘密鍵、個人情報、非公開の会話をコミットしない。
+- `ui/` が生成元。`dist/` を直接編集しない。
+- `docs/global-reading-audit.json` と `docs/redesign/criteria.json` はレビュー境界。差分を自分で承認して書き換えない。条件を変えるときは版を上げて理由を残す。
+- `evaluations/`、`docs/evaluations/`、`docs/redesign/` の評価記録を編集しない。新しい結果は追加する。
+- 秘密鍵、個人情報、非公開の会話をコミットしない。
 
 ## 解説を変更するとき
 
@@ -32,6 +30,12 @@ npm --prefix local-app run measure:strict  # 全体未達なら終了コード2
 - 日本語の補助コメントは該当する原文行に隣接させ、原文と区別する。
 - 同じ説明を本文・用語欄・独立した解説欄に重ねない。補助を隠しても切り替え操作、原文、選択行、URL、未保存のメモを保つ。
 - 範囲を追加しただけで完了としない。読者が呼び出し先を探し、元へ戻り、結果を説明できるかを実操作で確かめる（`.claude/skills/verify-studio/`）。
+
+## 表示を変更するとき
+
+- 既存のクラス名を別の部品に流用しません。新しい部品には、その部品の接頭辞（学習画面なら `cp-`）で新しい名前を付けます。
+- `npm --prefix local-app test` の文字コントラスト検査と、変更した部品が出る画面での `browser contrast`（`.claude/skills/verify-studio`）を通します。
+- 既知の未修正の低コントラストは `local-app/test/known-low-contrast.json` に記録します。記録は合格の扱いではありません。直したら記録からも消します。
 
 ## 改善ループ
 

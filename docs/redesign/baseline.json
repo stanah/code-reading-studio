@@ -1,0 +1,60 @@
+{
+ "runtime": {
+  "commit": "37383fa",
+  "uiSameAs": "d0130f1",
+  "localAppPublicSha256": "86b227cd46e3e8e15f444f0a4183eca05ded263f6c7bc7638a4f6a3d45e6575c",
+  "distSha256": "daa30e5e3d5203a4797fd0cdf4cf92b709d33ce151a366a509b7b35283bb248b"
+ },
+ "criteriaVersion": 3,
+ "mechanical": {
+  "M1": {
+   "result": "pass",
+   "detail": "ページ上部の押せる部品は10〜11個"
+  },
+  "M1b": {
+   "result": "fail",
+   "detail": {
+    "desktop /": 11,
+    "desktop /#lesson=blockchain": 98,
+    "desktop /#lesson=ethereum": 82,
+    "desktop /#lesson=rpc": 111,
+    "desktop /#lesson=reth": 248,
+    "desktop /#lesson=send": 258,
+    "desktop /#lesson=startup": 286,
+    "desktop /#lesson=reading": 240,
+    "phone /": 11,
+    "phone /#lesson=blockchain": 85,
+    "phone /#lesson=ethereum": 60,
+    "phone /#lesson=rpc": 73,
+    "phone /#lesson=reth": 171,
+    "phone /#lesson=send": 147,
+    "phone /#lesson=startup": 178,
+    "phone /#lesson=reading": 140
+   }
+  },
+  "M2": {
+   "result": "fail",
+   "method": "目視による数え上げ（機械の測定器は候補版と同時に作る）",
+   "detail": "送信レッスンに、段階バー、主な読み順の目印、読む流れと処理を選ぶ、処理名から直接探す、の4種類"
+  },
+  "M3": {
+   "result": "fail",
+   "method": "目視",
+   "detail": "同じ見た目のボタンが行への移動、欄の開閉、ページの移動を行う"
+  },
+  "M4": {
+   "result": "fail",
+   "detail": "docs/global-reading-audit.json の surfaceImplementations で、learning、area、flow-step、file-role、startup、rust-topic などが複数の表示元で同じ主張をしている"
+  },
+  "M5": {
+   "result": "fail-then-fixed",
+   "detail": "d0130f1 より前はボタンが1.03:1。d0130f1 で修正済み、静的版の既知7組は未修正"
+  }
+ },
+ "aiSimulated": {
+  "file": "baseline-ai-37383fa.json",
+  "tasks": "T1〜T5 すべて上限内で合格",
+  "confusionCount": 10
+ },
+ "human": "not-measured (participants 0)"
+}

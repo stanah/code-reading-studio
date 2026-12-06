@@ -1,20 +1,16 @@
-# 開発用語。学習者向けの用語は ui/reading-help-content.json にある。
-固定コミット: reading-target.json に書いた Reth のコミット。抜粋、行番号、ハッシュは全てこれに対して検査する。
-surface: 説明を表示する画面や生成ファイル。ローカル版、静的版、持ち運び用ガイドで別々に数える。
-表示元: 同じ主張を表示する説明データの出所。lesson、area、flow、role、guide の5種類。
-lesson: 「学ぶ」の7つの解説。ui/learning-content.js と ui/lesson-code-links.json。
-area: 11の責務領域。ui/area-readings.json。
-flow: 送信経路や起動など、処理の流れに沿った読解順。
-role: ファイルや部品の担当を説明する経路。ui/file-role-code-links.json と ui/component-code-links.json。
-guide: 起動ガイド。docs/reth-startup-guide.md から生成する。
+# 開発用語。学習者向けの用語は ui/learning-content.js と ui/path-contexts.json の terms にある。
+固定コミット: reading-target.json に書いた Reth のコミット。抜粋、行の字句、ハッシュは全てこれに対して検査する。
+レッスン: 7つの学習単位。ui/learning-content.js。
+場面: レッスンを分けた一画面分。「前へ」「次へ」で移る。
+抜粋: ui/path-contexts.json の context。固定コミットのファイルの行範囲と、その行の説明。
+読み順: ui/lesson-primary-trails.json。レッスンごとに一つ。目印の行と、行どうしのつながりの列。
+目印: 読み順の中の一行。役割は input、condition、call、channel、request、reply、wait、result、error。
+つながり: 目印どうしの関係。call、macro、request、reply、related。
+戻る道: ui/path-routes.json。結果が呼び出し元へ戻る行を逆向きに示す場面。
+surface: 説明を表示する画面や生成ファイル。
+表示元: 同じ主張を表示する説明データの出所。旧画面では lesson、area、flow、role、guide の5種類。
 説明単位: docs/global-reading-audit.json に登録した、検証対象の説明の最小単位。
-消費者インベントリ: ui/reading-consumer-sites.json。配信される全HTML/JSのハッシュと、読解補助を使う箇所の一覧。変わると独立レビューが必要。
-candidate: 評価に出す修正版。docs/evaluations/candidate-N/ に記録する。
-round: 一つの candidate に対する一回の評価。evaluations/*/round-N/。
-ペルソナ: AIによる模擬学習者。A は用語もコードも初めて、B は他言語の経験あり、C は用語は分かるがコードは初めて。
-4事実: 役割、入力、結果、失敗または境界。評価の回答に必要な事実。
+候補版: 評価に出す修正版。docs/redesign/candidate-<commit>.json に記録する。
 needs-review: 未読または曖昧な判定。fail にも修正根拠にも繰り上げない。
 fail: 確定した不合格。後の成功で置き換えない。
 not-measured: 未計測。成功として数えない。
-invalid-protocol: 操作順などの手順違反で採点外にした課題。
-全体レビュー: ファイル全文を確認した記録。ui/full-file-reviews.json。抜粋の解説とは別に数える。

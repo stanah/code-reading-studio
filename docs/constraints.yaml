@@ -1,32 +1,29 @@
-# 非機能の定量制約。達成条件の原本は docs/requirements.json。
+# 非機能の定量制約。評価条件の原本は docs/redesign/criteria.json。
 runtime:
   node: ">=22"            # local-app/package.json engines
   npm_dependencies: 0     # ADR 0002
-  python: "3, standard library only"
 target:
   repository: paradigmxyz/reth
   version: v2.7.0
   commit: 3d592ece6de8c4559987416a544fc215fd6d6921   # reading-target.json
-  tracked_files: 1872
-  rust_files: 1283
-  rust_crate_groups: 146
   modify_upstream: false
+content:
+  lessons: 7
+  source_excerpts: 82     # ui/path-contexts.json の contexts
 local_server:
   bind: 127.0.0.1
   default_port: 4317
-  max_file_body_bytes: 2097152    # 2 MiB。超えると本文を返さない
-  file_view_window_lines: 400
-  evidence_range_max_lines: 240
-  ai_request_timeout_ms: 60000
-static_site:
-  remote_fetch_timeout_ms: 20000
-  remote_fetch_max_bytes: 2000000
-evaluation:                       # docs/requirements.json の evaluation が原本
-  personas: 3
-  tasks_per_persona: 22
-  max_operations_per_task: 8
-  required_facts: [role, input, output, boundary]
-  consecutive_passing_rounds: 2   # 同じ修正版で連続
-  unresolved_blockers_allowed: 0
-measurement:
-  strict_incomplete_exit_code: 2
+  methods: [GET, HEAD]
+  served_types: [.html, .js, .css, .txt]
+  writes: none
+ui:
+  clickable_kinds: 2              # 場面を移るリンク・ボタン、下線の付いた用語
+  min_text_contrast_ratio: 3.0
+evaluation:                       # docs/redesign/criteria.json version 3
+  viewports: [[1280, 800], [390, 844]]
+  ai_simulation_viewport: [1440, 1000]
+  task_operation_limits: {T1: 2, T2: 10, T3: 20, T4: 6, T5: 4}
+  max_clickables_per_viewport: 20 # M1, M1b
+  navigation_mechanisms_per_page: 1   # M2
+  consecutive_passing_rounds: 2   # 同じ版で連続
+  human_participants: 0

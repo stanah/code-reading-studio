@@ -1,0 +1,106 @@
+{
+ "reviewer": "independent (AIのサブエージェント。候補を作った側の結論を渡さず、固定コミットの原文だけで判定させた)",
+ "commit": "3d592ece6de8c4559987416a544fc215fd6d6921",
+ "target": "4e5dfe8 で新しく書いた主張（戻り道の13行と並び、rpc-to-request の見出し、tx:recovery-hook の見出しと導入、用語 cache・trait・CLI、送信レッスンの bridge）",
+ "result": {
+  "claims": 21,
+  "pass": 20,
+  "needs-review": 1,
+  "fail": 0
+ },
+ "verdicts": [
+  {
+   "id": "route:row:lib.rs:500",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:row:lib.rs:501",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:row:pool/mod.rs:629",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:row:pool/mod.rs:631",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:row:pool/mod.rs:687",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:row:pool/mod.rs:741",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:row:lib.rs:502",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:row:batcher.rs:71",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:row:batcher.rs:72",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:row:rpc/eth/core.rs:503",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:row:rpc/eth/helpers/transaction.rs:111",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:row:rpc-eth-api/helpers/transaction.rs:94",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:row:rpc-eth-api/core.rs:923",
+   "verdict": "pass"
+  },
+  {
+   "id": "route:lead",
+   "verdict": "pass",
+   "weakPoint": "道が成り立つ条件のうち、追加依頼が1件ずつ処理されること（batcher.rs L77 batch.len() == 1）を書いていない。複数件をまとめる場合は batcher.rs L91–93/L101–103 と lib.rs add_transactions（L505–516）を通り、lib.rs L500–502 と batcher.rs L71–72 は道に入らない。"
+  },
+  {
+   "id": "route:order",
+   "verdict": "pass",
+   "evidence": "固定コミットで core.rs L923 → rpc-eth-api helpers/transaction.rs L84–96 → rpc helpers/transaction.rs L111 → core.rs L491–503 → batcher.rs L119・L124–125・L77–78・L71–72 → lib.rs L500–502 → pool/mod.rs L661–742・L578–638 をたどり、行の並びがこの鎖と一致。条件は route:lead と同じ。"
+  },
+  {
+   "id": "trail:rpc-to-request:title",
+   "verdict": "pass",
+   "note": "既定については何も主張していない。固定コミットでは復元結果の使い回しが既定で有効（engine.rs L282、L410–418）。"
+  },
+  {
+   "id": "context:tx:recovery-hook:title",
+   "verdict": "pass"
+  },
+  {
+   "id": "context:tx:recovery-hook:intro",
+   "verdict": "pass"
+  },
+  {
+   "id": "term:cache",
+   "verdict": "pass"
+  },
+  {
+   "id": "term:trait",
+   "verdict": "pass"
+  },
+  {
+   "id": "term:CLI",
+   "verdict": "pass"
+  },
+  {
+   "id": "lesson:send:bridge",
+   "verdict": "needs-review",
+   "evidence": "起動レッスンの読み順は node.rs L99、launch/engine.rs L140、L294 の呼び出し行までで、プールを作る components/builder.rs L389 や EthApi と tx-batcher を作る core.rs L312–314 は開かない。「どこで用意するか」は呼び出し行の水準でしか裏付けられない。"
+  }
+ ],
+ "followUp": "候補 4e5dfe8 の後の変更で対応（route の lead に条件を書き、batcher.rs L77 を行として足す。bridge を『どの呼び出しから用意し始めるか』に言い直す）。対応後の主張は、次の候補で改めて独立レビューする。"
+}

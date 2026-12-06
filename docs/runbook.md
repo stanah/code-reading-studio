@@ -6,69 +6,42 @@
 
 ```sh
 git submodule update --init --recursive
-node local-app/server.mjs targets/reth 3d592ece6de8c4559987416a544fc215fd6d6921
+node local-app/server.mjs
 ```
 
-`http://127.0.0.1:4317/` を開く。`PORT` と `READING_DATA_DIR` で変更できる。
-別のリポジトリを読むときは `targets/reth` をそのパスにする。コミットを省略すると起動時のHEADに固定する。
+`http://127.0.0.1:4317/` を開く。`PORT` で変更できる。
+`dist/` は静的なファイルだけなので、`python3 -m http.server -d dist` でも同じ画面を開ける。
 
-静的版は `dist/` を任意のHTTPサーバーで配信する（例 `python3 scripts/serve-static.py`）。
-
-## 検査
+## 生成と検査
 
 ```sh
+node scripts/build-path.cjs
 npm --prefix local-app test
-node tests/smoke.cjs
-node tests/atlas.cjs
-node tests/zoom.cjs
-node scripts/check-reading-data.mjs
 ```
 
-サブモジュールを取得していないと、`local-app test` の多くと `check-reading-data` が失敗する。
+`ui/` を変えたら生成し、`dist/` をコミットする。`dist/` を直接編集しない。
+生成していない `dist/` はテストの「the served data is the current build from the pinned source」が落とす。
+サブモジュールを取得していないと、生成とテストが失敗する。
 
-画面の動作は `.claude/skills/verify-studio/`、読解メモの保存は `.claude/skills/verify-notes-persistence/` で確かめる。
+画面の操作は `.claude/skills/verify-studio/`、サーバーの要求処理は `.claude/skills/verify-server-requests/` で確かめる。
 
-## 生成
+## 表示を変えたとき
 
-```sh
-python3 scripts/build-atlas.py targets/reth
-python3 scripts/build-drill.py
-node scripts/build-lenses.cjs
-node scripts/build-annotations.cjs
-node scripts/build-help.cjs
-python3 scripts/build-guide.py
-python3 scripts/build-design.py
-node scripts/check-reading-data.mjs
-```
+- `npm --prefix local-app test` の文字コントラスト検査を通す。変更した部品が出る画面では `browser contrast`（verify-studio）も通す。
+- 既知の未修正の低コントラストは `local-app/test/known-low-contrast.json` に記録する。記録は合格ではない。直したら記録から消す。
 
-`ui/` や `docs/reth-startup-guide.md` を変えたら、上を順に実行して生成物をコミットする。コピー先を直接編集しない。
-`build-help.cjs` は配信ファイルが `ui/reading-consumer-sites.json` と違うと止まる。差分は独立レビューを受けてから基準へ反映する。
+## 評価ラウンド
 
-## 達成状況の計測
+条件の原本は `docs/redesign/criteria.json`。手順の背景は `docs/redesign/plan.md`。
 
-```sh
-npm --prefix local-app run measure
-npm --prefix local-app run req:trace
-npm --prefix local-app run measure:strict
-```
-
-- `req:trace` は `docs/reading-status.{json,md}` と `docs/coverage-ledger.json` を書き直す。要件の本文、母数、しきい値は変えない。
-- `measure:strict` は全体が未達なら終了コード2を返す。
-- 評価記録を明示するときは `node scripts/measure-reading.mjs --evidence <round> --output <report>`。条件と資産のハッシュが合わなければ拒否される。
-
-## 評価ラウンドの実施
-
-条件の原本は `evaluations/expanded-reading-loop/criteria.json` と `docs/requirements.json` の `evaluation`。記録の形式は `scripts/measure-reading.mjs` が検査する。
-
-- 評価者は実UIだけを操作し、実装、設計、解答を事前に読まない。
-- 各課題はホームから数えて8操作以内。誤クリックも数える。
-- 4事実と予測は、主担当が固定ソースと照合して `source-adjudication.json` に記録する。
-- 生ログ、失敗、誤操作、無効な試行を残す。再試行を元の成功へ繰り上げない。
-- 新しいラウンドは新しいディレクトリへ追加する。既存の記録は編集しない。
-- `human-study.json` は実際に観察した人の記録だけから作る。AIペルソナの出力から作らない。
+- 課題 T1〜T5 と機械の条件 M1〜M4 を、現状と候補の両方に同じ開始状態（保存データのない新しいブラウザー、幅1280pxと390px）で適用する。
+- 操作の上限を超えた課題は `fail`。
+- AIによる模擬は verify-studio の既定表示幅（1440×1000）で行う。
+- 結果は `docs/redesign/` に新しいファイルとして追加する。既存の記録は編集しない。
+- 条件を変えるときは `version` を上げ、前の版のハッシュと理由を `criteriaHistory` に残す。
 
 ## 対象コミットを上げる
 
-1. `targets/reth` を新しいコミットへ進め、`reading-target.json` を更新する。
-2. ソース差分を読み、注釈、行範囲、説明、ハッシュを更新する。ハッシュだけを置き換えない。
+1. `targets/reth` を新しいコミットへ進め、`reading-target.json` と `ui/` の各JSONの `commit` を更新する。
+2. ソース差分を読み、抜粋、行の説明、読み順を更新する。ハッシュだけを置き換えない。
 3. 生成と検査を実行する。旧版の評価結果は新版の達成に数えない。

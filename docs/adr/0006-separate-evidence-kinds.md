@@ -12,18 +12,19 @@ date: 2026-10-25
 
 ## 決定
 
-次の5つを別々に判定し、どれも他の代わりにしない。
+次の4つを別々に記録し、どれも他の代わりにしない。
 
-1. 全ファイルの表示と台帳（FR-COV-001）。
-2. 原文に結び付いた抜粋の解説（FR-COV-002）と、ファイル全体のレビュー（FR-COV-003）。
-3. 原文との一致（FR-READ-002）。
-4. AIペルソナによる操作評価（FR-EVAL-001、002）。
-5. 実在の学習者による理解の検証（FR-EVAL-003）。
+1. 原文との整合（source-alignment）。
+2. 画面の動作（ui-behaviour）。
+3. AIによる模擬学習（ai-simulated-learning）。
+4. 人間による理解（human-comprehension）。
 
-条件の原本は `docs/requirements.json` に置き、`scripts/measure-reading.mjs` が判定する。
+評価条件は候補版の評価前に固定し、ハッシュとともに記録する。現在の条件は `docs/redesign/criteria.json`（version 3）。
 
 ## 結果
 
-全体が未達なら `measure:strict` は終了コード2を返す。回帰テストの失敗とは別に扱う。
-評価結果は、条件、UI資産、APIソース、対象設定のハッシュが一致するときだけ使う。古い版の合格を新しい版へ流用しない。
-`fail`、`not-measured`、`invalid-protocol` の記録は後から成功へ書き換えない。
+- 条件を変えるときは版を上げ、前の版のハッシュと変更理由を `criteriaHistory` に残す。
+- 最初の失敗、未操作、未レビューを保存し、後の成功で置き換えない。
+- 候補版は、同じ版で全条件を2回続けて満たすまで完了としない。
+- AIによる模擬の結果を、人間が理解した証拠にしない。人間の参加者は現時点で0人。
+- 旧アプリの条件と記録は `docs/evaluations/legacy/`、`docs/evaluations/`、`evaluations/` にある。
