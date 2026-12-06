@@ -4431,7 +4431,7 @@
   },
   "txpool:update-basefee": {
    "title": "base fee が上がったとき",
-   "intro": "新しい base fee を記録し、前の値より上がっていれば、払えなくなった取引を Pending から外して移します。",
+   "intro": "新しい base fee を記録し、前の値より上がっていれば、払えなくなった取引を Pending から外して移します。呼ぶのは set_block_info（L404）と apply_fee_updates（L671）です。",
    "terms": [
     "lesson:txpool:1",
     "lesson:txpool:2",
@@ -4443,6 +4443,12 @@
      "match": "match self.all_transactions.pending_fees.base_fee.cmp(&pending_basefee)",
      "label": "前の値と比べる",
      "explanation": "新しい値（L326 で記録）と、前の値 pending_basefee を比べます。"
+    },
+    {
+     "line": 332,
+     "match": "Ordering::Greater =>",
+     "label": "上がったとき",
+     "explanation": "apply_fee_updates（L671）から呼ばれるときは、base fee が前回すべてを見直したときから変わっていれば、先に update_txs（L1714）が同じ旗を外して移しているので、ここで外す取引は残りません。"
     },
     {
      "line": 341,
@@ -4666,14 +4672,14 @@
     {
      "line": 741,
      "match": "self.update_accounts(changed_senders)",
-     "label": "2. 口座の変化で付け直す",
-     "explanation": "中の update_txs（流れ2の3段目）が旗を付け直し、SubPool が変わった取引を移します（L686、L695、L700）。base fee が前に全体を見直したときから変わっていれば、プールのすべての取引を見直します（L1605、L1609）。"
+     "label": "2. 口座と base fee で付け直す",
+     "explanation": "中の update_txs（流れ2の3段目）が、nonce と残高、新しい base fee（L1714）で旗を付け直し、SubPool が変わった取引を移します（L686、L695、L700）。base fee が前回すべてを見直したときから変わっていれば、すべての取引が対象です（L1605、L1609）。"
     },
     {
      "line": 745,
      "match": "self.apply_fee_updates(prev_base_fee, prev_blob_fee, &mut outcome)",
-     "label": "3. base fee の変化で移す",
-     "explanation": "前の base fee（L737）と新しい値が違えば、update_basefee（流れ3の1段目）を呼びます（L661、L671）。"
+     "label": "3. 前の base fee と比べる",
+     "explanation": "違えば update_basefee（流れ3の1段目）を呼びます（L661、L671）。2. ですべての取引を見直した後なら、update_basefee が移す取引は残っていません。"
     }
    ],
    "note": "",

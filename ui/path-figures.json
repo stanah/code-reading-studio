@@ -188,9 +188,9 @@
     },
     {
      "id": "accounts",
-     "name": "2. 口座で付け直す",
-     "short": "2 口座",
-     "meaning": "nonce と残高、新しい base fee で旗を付け直して移す",
+     "name": "2. 口座と base fee で付け直す",
+     "short": "2 付け直す",
+     "meaning": "nonce と残高、新しい base fee で旗を付け直して移す。base fee が前回すべてを見直したときから変わっていれば、すべての取引が対象",
      "group": "TxPool::on_canonical_state_change",
      "at": {
       "context": "txpool:canonical-change",
@@ -200,9 +200,9 @@
     },
     {
      "id": "fees",
-     "name": "3. base fee で移す",
-     "short": "3 base fee",
-     "meaning": "前の base fee と比べて移す",
+     "name": "3. 前の base fee と比べる",
+     "short": "3 比べる",
+     "meaning": "違えば update_basefee を呼ぶ。2. ですべての取引を見直した後なら、update_basefee が移す取引は残っていない",
      "group": "TxPool::on_canonical_state_change",
      "at": {
       "context": "txpool:canonical-change",
