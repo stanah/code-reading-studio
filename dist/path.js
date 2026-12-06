@@ -381,9 +381,10 @@
    if(s.kind==='code'){const ctx=data.contexts[lesson.order.trails[s.trail].steps[s.step].context];current={path:ctx.source.path,start:ctx.source.start,end:ctx.source.end,heading:ctx.title};}
    const pane=root.querySelector('.cp-code-body'),first=pane?.querySelector('.cp-line.is-marked');
    if(pane&&first){const top=first.offsetTop-pane.offsetTop;if(top+first.offsetHeight>pane.clientHeight-24)pane.scrollTop=Math.max(0,top-24);}
-   drawFigures(lesson,list,n);
   }
   decorate();
+  // After decorate: its button in the code header changes the pane's height, and a figure link scrolls by that height.
+  if(!r.home)drawFigures(r.lesson,r.list,r.n);
   scrollTo(0,0);
   root.querySelector('.cp-focus')?.focus({preventScroll:true});
  }

@@ -1,6 +1,7 @@
 // Drives the lessons that have figures in Chromium at the two shared-screen sizes. Every scene fits above the
-// navigation bar; each link in a full figure lands on the code scene that marks its row, with that row in
-// view; a code scene's small figure highlights what the scene reads and holds no links.
+// navigation bar, and a code scene's explanation shows whole without scrolling its own column; each link in a full
+// figure lands on the code scene that marks its row, with that row in view; a code scene's small figure highlights
+// what the scene reads and holds no links. The local helpers are on, as in use: they add to the code header and hint.
 import{test,before,after}from'node:test';import assert from'node:assert/strict';import fs from'node:fs';import vm from'node:vm';import path from'node:path';import{createRequire}from'node:module';import{fileURLToPath}from'node:url';
 import{createServer}from'../server.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),require=createRequire(import.meta.url);
@@ -8,7 +9,7 @@ const data=(()=>{const c={window:{}};vm.runInNewContext(fs.readFileSync(root+'/d
 let chromium;try{({chromium}=require('playwright'));}catch{}
 const skip=chromium?false:'playwright is not installed';
 let server,browser,base;
-before(async()=>{if(skip)return;({server}=await createServer({port:0}));base=`http://127.0.0.1:${server.address().port}/`;browser=await chromium.launch();});
+before(async()=>{if(skip)return;({server}=await createServer({port:0,claude:{command:process.execPath,args:[path.join(root,'local-app/test/fake-claude.mjs')]}}));base=`http://127.0.0.1:${server.address().port}/`;browser=await chromium.launch();});
 after(async()=>{await browser?.close();server?.close();});
 
 const sceneCount=l=>1+l.paragraphs.length+l.order.trails.reduce((n,t)=>n+t.steps.length,0)+(l.routes||[]).length+(l.check?.length?2:1);
@@ -18,7 +19,8 @@ const go=async(page,lesson,n)=>{await page.evaluate(h=>{location.hash=h;},`#/${l
 const fit=()=>{
  const nav=document.querySelector('.cp-nav').getBoundingClientRect().top;let bottom=0;
  for(const e of document.querySelectorAll('.cp-scene *')){if(e.closest('.cp-code-body')||getComputedStyle(e).position==='absolute')continue;const b=e.getBoundingClientRect();if(b.height)bottom=Math.max(bottom,b.bottom);}
- return {nav:Math.round(nav),bottom:Math.round(bottom),wide:document.documentElement.scrollWidth>innerWidth};
+ const ex=document.querySelector('.cp-scene-code .cp-explain');
+ return {nav:Math.round(nav),bottom:Math.round(bottom),wide:document.documentElement.scrollWidth>innerWidth,explainScrolls:!!ex&&ex.scrollHeight>ex.clientHeight};
 };
 
 test('the figure data covers a lesson',()=>{assert.ok(withFigures.length);});
@@ -35,6 +37,7 @@ for(const viewport of [{width:1920,height:1080},{width:1280,height:720}]){
     const where=`${lesson.id} scene ${n}`,f=await page.evaluate(fit);
     assert.ok(f.bottom<=f.nav,`${where}: content ends at ${f.bottom}, under the navigation bar at ${f.nav}`);
     assert.ok(!f.wide,`${where}: horizontal scroll`);
+    assert.ok(!f.explainScrolls,`${where}: the explanation scrolls inside its column`);
     const mini=await page.evaluate(()=>{const m=document.querySelector('.cp-fig-mini');return m&&{on:m.querySelectorAll('.cp-fig-on').length,links:m.querySelectorAll('a,button').length};});
     const step=await page.evaluate(()=>document.querySelector('.cp-code')?.getAttribute('aria-label')||null);
     if(step){
