@@ -124,7 +124,7 @@ function checkFigures(figs,lessons,orders,contexts){
 // 「次の場面の L…」 or 「前の場面の L…」 name a row of that scene's excerpt in every lesson that shows the text;
 // 「このファイルの L…」 and 「name.rs L…」 send the reader to the whole file. A number joined to the previous one by –, ・
 // or 、 shares its place. The page turns each scene name into a link to that scene (ui/path/path.js refHtml), so a
-// name, with or without a number, must name a scene. A lesson's own text (its points and the check's answer) is not
+// name, with or without a number, must name a scene. A lesson's own text (its lead, points and the check's answer) is not
 // in any file or scene: a number there must follow 「流れNのM段目の」.
 const LINE_REF=/(流れ(\d+)の(\d+)段目の|次の場面の|前の場面の|このファイルの|([\w.-]+\.rs)\s*)?\s*L(\d+)((?:\s*[–・、]\s*L\d+)*)/g;
 const SCENE_NAME=/流れ(\d+)の(\d+)段目|次の場面|前の場面/g;
@@ -151,7 +151,7 @@ function checkLineRefs(orders,contexts,lessons){
    for(const [part,text] of texts)for(const e of lineRefErrors(text,at+' '+part,c,scene))errors.add(e);
   }));
   const l=lessons.find(x=>x.id===o.lesson),scene=sceneIn(null);
-  const texts=[...(l?.paragraphs||[]).map((p,i)=>['point '+(i+1),p[1]]),['answer',l?.check?.[1]]];
+  const texts=[['lead',l?.lead],...(l?.paragraphs||[]).map((p,i)=>['point '+(i+1),p[1]]),['answer',l?.check?.[1]]];
   for(const [part,text] of texts)for(const e of lineRefErrors(text,o.lesson+' '+part,null,scene))errors.add(e);
  }
  if(errors.size)throw Error('Line numbers not on screen:\n'+[...errors].join('\n'));
