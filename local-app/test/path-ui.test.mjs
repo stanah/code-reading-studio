@@ -13,6 +13,7 @@ process.env.CRS_FAKE_LOG=fakeLog;
 const {server,caps}=await createServer({port:0,claude:{command:process.execPath,args:[path.join(root,'local-app/test/fake-claude.mjs')]}});
 const base=`http://127.0.0.1:${server.address().port}/`;
 const helpers=skip||(caps.source?false:`the local helpers are off here: ${caps.reason}`);
+const asking=helpers||(caps.ask?false:`asking is off here: ${caps.reason}`);
 let browser;
 before(async()=>{if(!skip)browser=await chromium.launch();});
 after(async()=>{await browser?.close();server.close();});
@@ -41,6 +42,25 @@ const openPage=async(t,viewport={width:1280,height:720})=>{
 };
 const noPageScroll=()=>document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth;
 const sceneHeading=()=>document.querySelector('.cp-scene .cp-focus').textContent;
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const selected=(page,pane)=>page.$$eval(pane+' .is-selected',ls=>ls.map(l=>Number(l.dataset.cpLine)));
+// What the stand-in claude command received, one entry per run.
+const asked=()=>fs.existsSync(fakeLog)?fs.readFileSync(fakeLog,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l)):[];
+// Selects lines a..b of a code pane by dragging the mouse across their text, as a reader does.
+async function dragLines(page,pane,a,b){
+ await page.locator(`${pane} [data-cp-line="${a}"]`).evaluate(l=>l.scrollIntoView({block:'start'}));
+ const box=n=>page.locator(`${pane} [data-cp-line="${n}"] code`).boundingBox(),from=await box(a),to=await box(b);
+ await page.mouse.move(from.x+1,from.y+from.height/2);await page.mouse.down();
+ await page.mouse.move(to.x+Math.min(40,to.width-2),to.y+to.height/2,{steps:5});await page.mouse.up();
+ await page.waitForFunction(([p,a,b])=>{const l=[...document.querySelectorAll(p+' .is-selected')];return l[0]?.dataset.cpLine==a&&l.at(-1).dataset.cpLine==b;},[pane,a,b],{timeout:5000}).catch(()=>{});
+}
+// Where the drawer sits: beside the code, never over the code, the picked lines or the navigation bar.
+const askLayout=()=>{
+ const r=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+ const scope=document.querySelector('.cp-viewer')||document,d=r(document.querySelector('.cp-ask')),code=r(scope.querySelector('.cp-file,.cp-code'));
+ return {overCode:hit(d,code),overNav:hit(d,r(document.querySelector('.cp-nav'))),overPicked:[...scope.querySelectorAll('.is-selected')].some(l=>hit(d,r(l))),inWindow:d.top>=0&&d.left>=0&&d.bottom<=innerHeight&&d.right<=innerWidth,pageScroll:document.documentElement.scrollHeight>innerHeight||document.documentElement.scrollWidth>innerWidth};
+};
+const ASK_LAYOUT={overCode:false,overNav:false,overPicked:false,inWindow:true,pageScroll:false};
 
 for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
  test(`every scene at ${viewport.width}px: only nav, term, source and ask controls, marked lines match the order, notes sit under their line, text is readable`,{skip},async t=>{
@@ -159,8 +179,11 @@ test('without the local server (static hosting, a non-JSON or failed answer, ano
   await page.waitForSelector('.cp-code-body .cp-line');
   await Promise.race([settled,failed]);
   await page.evaluate(()=>new Promise(r=>setTimeout(r,200)));
+  const a=await page.$eval('.cp-code-body .cp-line.is-marked',l=>Number(l.dataset.cpLine));
+  await dragLines(page,'.cp-code-body',a,a+1);
+  assert.ok(await page.evaluate(()=>!getSelection().isCollapsed),name+': text selection still works');
   assert.deepEqual((await page.evaluate(interactive)).filter(x=>!['nav','term'].includes(x.kind)),[],name+': only nav and term');
-  assert.equal(await page.locator('.cp-open-file, .cp-viewer').count(),0,name+': no file viewer');
+  assert.equal(await page.locator('.cp-open-file, .cp-viewer, .cp-ask-row, .cp-ask').count(),0,name+': neither helper');
   // The static failure is the 404 above and nothing else.
   assert.deepEqual(page.errors.filter(e=>!/404|Failed to load resource|ERR_FAILED/.test(e)),[],name);
  }
@@ -173,6 +196,8 @@ test('the whole pinned file opens over a code scene with the excerpt highlighted
  const opener=page.getByRole('button',{name:'ファイル全体を開く'});
  await opener.waitFor();
  const heading=await page.evaluate(sceneHeading);
+ const a=await page.$eval('.cp-code-body .cp-line.is-marked',l=>Number(l.dataset.cpLine)),b=Math.min(a+1,end);
+ if(caps.ask)await dragLines(page,'.cp-code-body',a,b);
  const scroll=await page.locator('.cp-code-body').evaluate(p=>{p.scrollTop=Math.min(30,p.scrollHeight-p.clientHeight);return p.scrollTop;});
  await opener.click();
  await page.waitForSelector('.cp-file-line');
@@ -183,12 +208,24 @@ test('the whole pinned file opens over a code scene with the excerpt highlighted
  assert.ok(await page.evaluate(noPageScroll),'no page scroll');
  assert.deepEqual((await page.evaluate(interactive)).filter(x=>!KINDS.includes(x.kind)),[]);
  assert.deepEqual(await page.evaluate(renderedTextContrast,MINIMUM_RATIO),[],'viewer contrast');
+ if(caps.ask){
+  // The scene's picked lines show in the file; lines picked there are the file's own and are dropped on return.
+  assert.deepEqual(await selected(page,'.cp-file'),range(a,b),'scene selection shown in the file');
+  await dragLines(page,'.cp-file',start-6,start-5);
+  assert.deepEqual(await selected(page,'.cp-file'),[start-6,start-5],'lines outside the excerpt can be picked');
+ }
  await page.keyboard.press('Escape');
  await page.waitForSelector('.cp-viewer',{state:'detached'});
  assert.equal(await page.evaluate(()=>location.hash),sample.hash);
  assert.equal(await page.evaluate(sceneHeading),heading,'same scene');
  assert.equal(await page.locator('.cp-code-body').evaluate(p=>p.scrollTop),scroll,'same code scroll');
  assert.equal(await page.evaluate(()=>document.activeElement.textContent),'ファイル全体を開く','focus returns to the opener');
+ if(caps.ask){
+  assert.deepEqual(await selected(page,'.cp-code-body'),range(a,b),'same selected lines');
+  await page.getByRole('button',{name:'この部分の意味を聞く'}).click();
+  assert.equal(await page.locator('.cp-ask-target').textContent(),`${file} L${a}–L${b}`,'asking after the return asks about the scene\'s lines');
+  await page.getByRole('button',{name:'閉じる'}).click();
+ }
  // The button closes it too.
  await opener.click();await page.getByRole('button',{name:'← 場面に戻る'}).click();
  await page.waitForSelector('.cp-viewer',{state:'detached'});
@@ -206,6 +243,119 @@ for(const viewport of [{width:1280,height:720},{width:1920,height:1080}]){
     return {fits:document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth,codeAboveNav:code.bottom<=nav.top,openVisible:open.top>=code.top&&open.bottom<=nav.top};});
    assert.deepEqual(m,{fits:true,codeAboveNav:true,openVisible:true},hash);
   }
+  if(caps.ask){
+   // With lines picked and an answer in the drawer, beside the excerpt and beside the whole file.
+   await page.evaluate(h=>{location.hash=h;},sample.hash);
+   await page.waitForFunction(h=>location.hash===h&&document.querySelector('.cp-open-file'),sample.hash);
+   const a=await page.$eval('.cp-code-body .cp-line.is-marked',l=>Number(l.dataset.cpLine)),b=Math.min(a+2,sample.ctx.source.end);
+   await dragLines(page,'.cp-code-body',a,b);
+   await page.getByRole('button',{name:'この部分の意味を聞く'}).click();
+   await page.getByRole('button',{name:'送信'}).click();
+   await page.locator('.cp-ask-answer').waitFor();
+   assert.deepEqual(await page.evaluate(askLayout),ASK_LAYOUT,'drawer beside the excerpt');
+   assert.deepEqual(await page.evaluate(renderedTextContrast,MINIMUM_RATIO),[],'drawer contrast');
+   await page.getByRole('button',{name:'ファイル全体を開く'}).click();
+   await page.waitForSelector('.cp-file-line');
+   assert.deepEqual(await page.evaluate(askLayout),ASK_LAYOUT,'drawer beside the whole file');
+   assert.deepEqual(await page.evaluate(renderedTextContrast,MINIMUM_RATIO),[],'file and drawer contrast');
+  }
   assert.deepEqual(page.errors,[]);
  });
 }
+
+test('lines picked with the mouse can be asked about with an empty question, and the answer is shown as text under 「AI の回答（未検証）」',{skip:asking},async t=>{
+ const page=await openPage(t);
+ const {path:file,end}=sample.ctx.source;
+ await page.goto(base+sample.hash);await page.waitForSelector('.cp-open-file');
+ const heading=await page.evaluate(sceneHeading);
+ const a=await page.$eval('.cp-code-body .cp-line.is-marked',l=>Number(l.dataset.cpLine)),b=Math.min(a+2,end);
+ await dragLines(page,'.cp-code-body',a,b);
+ assert.deepEqual(await selected(page,'.cp-code-body'),range(a,b),'the dragged lines are picked');
+ // The control sits between the picked lines (with their notes) and the next line of code.
+ assert.ok(await page.evaluate(b=>{const last=document.querySelector(`.cp-code-body [data-cp-line="${b}"]`).getBoundingClientRect(),next=document.querySelector(`.cp-code-body [data-cp-line="${b+1}"]`)?.getBoundingClientRect(),c=document.querySelector('.cp-ask-open').getBoundingClientRect();return c.top>=last.bottom&&(!next||c.bottom<=next.top);},b),'ask control right under the picked lines');
+ const before=asked().length;
+ await page.getByRole('button',{name:'この部分の意味を聞く'}).click();
+ const drawer=page.getByRole('complementary',{name:'Claude に聞く'});
+ assert.equal(await drawer.locator('.cp-ask-target').textContent(),`${file} L${a}–L${b}`,'the drawer shows the range');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'cp-ask-question','ready to type an optional question');
+ assert.equal(await page.getByRole('textbox',{name:'質問（空のままでも送れます）'}).inputValue(),'');
+ await drawer.getByRole('button',{name:'送信'}).click();
+ await drawer.getByText('AI の回答（未検証）').waitFor();
+ assert.ok((await drawer.locator('.cp-ask-answer-text').textContent()).startsWith(`テストの回答：${file} L${a}–L${b}\n`),'the answer for those lines');
+ // Claude was asked once, about those lines read from the pinned file, with the scene's heading.
+ const runs=asked().slice(before);
+ assert.equal(runs.length,1);
+ const lines=pinnedLines(file);
+ assert.ok(runs[0].prompt.includes(`画面の場面：${heading}\n`),'scene heading sent');
+ assert.ok(runs[0].prompt.includes(range(a,b).map(n=>`L${n}  ${lines[n-1]}`).join('\n')),'the pinned lines');
+ assert.deepEqual(await page.evaluate(askLayout),ASK_LAYOUT);
+ assert.deepEqual(await page.evaluate(renderedTextContrast,MINIMUM_RATIO),[],'drawer contrast');
+ // A question that looks like markup is shown as text and creates no element.
+ const markup='<img src=x onerror=alert(1)>';
+ await page.getByRole('textbox',{name:'質問（空のままでも送れます）'}).fill(markup);
+ await drawer.getByRole('button',{name:'送信'}).click();
+ await page.waitForFunction(m=>document.querySelector('.cp-ask-answer-text').textContent.endsWith(m),markup);
+ assert.equal(await page.locator('.cp-ask img, main img').count(),0,'no element made from the answer');
+ assert.deepEqual(page.errors,[],'no script ran');
+});
+
+test('a failed answer shows its error and can be asked again; a slow answer is sent once while the page stays usable',{skip:asking},async t=>{
+ const page=await openPage(t);
+ await page.goto(base+sample.hash);await page.waitForSelector('.cp-open-file');
+ const a=await page.$eval('.cp-code-body .cp-line.is-marked',l=>Number(l.dataset.cpLine));
+ await dragLines(page,'.cp-code-body',a,a);
+ await page.getByRole('button',{name:'この部分の意味を聞く'}).click();
+ const drawer=page.getByRole('complementary',{name:'Claude に聞く'}),question=page.getByRole('textbox',{name:'質問（空のままでも送れます）'});
+ await question.fill('FAKE_FAIL');
+ await drawer.getByRole('button',{name:'送信'}).click();
+ await drawer.getByRole('alert').filter({hasText:'error_during_execution'}).waitFor();
+ assert.equal(await drawer.getByText('AI の回答（未検証）').isVisible(),false,'no answer on failure');
+ assert.deepEqual(await page.evaluate(renderedTextContrast,MINIMUM_RATIO),[],'error contrast');
+ await question.fill('');
+ await drawer.getByRole('button',{name:'送信'}).click();
+ await drawer.getByText('AI の回答（未検証）').waitFor();
+ assert.equal(await drawer.getByRole('alert').isVisible(),false,'the error is gone after a good answer');
+ // A slow answer: sending twice from the keyboard reaches Claude once, and the file can be opened meanwhile.
+ const before=asked().length;
+ await question.fill('FAKE_SLOW');
+ await question.press('Control+Enter');await question.press('Control+Enter');
+ await drawer.getByRole('status').filter({hasText:'Claude が答えています'}).waitFor();
+ assert.equal(await drawer.getByRole('button',{name:'送信'}).isDisabled(),true,'send is off while waiting');
+ await page.getByRole('button',{name:'ファイル全体を開く'}).click();
+ await page.waitForSelector('.cp-file-line');
+ assert.equal(await page.locator('.cp-viewer .cp-ask').count(),1,'the waiting drawer sits beside the file');
+ await drawer.getByText('AI の回答（未検証）').waitFor();
+ assert.equal(asked().slice(before).length,1,'sent once');
+ await page.keyboard.press('Escape');
+ await page.waitForSelector('.cp-viewer',{state:'detached'});
+ assert.ok((await drawer.locator('.cp-ask-answer-text').textContent()).endsWith('FAKE_SLOW'),'the answer stays after returning');
+ assert.deepEqual(page.errors.filter(e=>!/502/.test(e)),[]);
+});
+
+test('the keyboard picks lines and asks: ↓ picks the top line in view, Shift+↓ extends, Enter opens the drawer, Esc closes it and then lets go',{skip:asking},async t=>{
+ const page=await openPage(t);
+ const {path:file}=sample.ctx.source;
+ await page.goto(base+sample.hash);await page.waitForSelector('.cp-open-file');
+ for(let i=0;i<30&&!await page.evaluate(()=>document.activeElement.classList.contains('cp-code-body'));i++)await page.keyboard.press('Tab');
+ assert.ok(await page.evaluate(()=>document.activeElement.classList.contains('cp-code-body')),'Tab reaches the code');
+ const top=await page.evaluate(()=>{const p=document.querySelector('.cp-code-body'),t=p.getBoundingClientRect().top;return Number([...p.querySelectorAll('[data-cp-line]')].find(l=>l.getBoundingClientRect().top>=t).dataset.cpLine);});
+ await page.keyboard.press('ArrowDown');
+ assert.deepEqual(await selected(page,'.cp-code-body'),[top]);
+ await page.keyboard.press('Shift+ArrowDown');
+ assert.deepEqual(await selected(page,'.cp-code-body'),[top,top+1]);
+ await page.keyboard.press('Enter');
+ const drawer=page.getByRole('complementary',{name:'Claude に聞く'});
+ assert.equal(await drawer.locator('.cp-ask-target').textContent(),`${file} L${top}–L${top+1}`);
+ await page.keyboard.type('この2行は何をしますか');
+ await page.keyboard.press('Control+Enter');
+ await drawer.getByText('AI の回答（未検証）').waitFor();
+ assert.ok((await drawer.locator('.cp-ask-answer-text').textContent()).endsWith('この2行は何をしますか'));
+ await page.keyboard.press('Escape');
+ assert.equal(await drawer.isVisible(),false,'Esc closes the drawer');
+ assert.equal(await page.locator('.cp-explain').isVisible(),true,'the explanation is back');
+ assert.ok(await page.evaluate(()=>document.activeElement.classList.contains('cp-code-body')),'focus back on the code');
+ assert.deepEqual(await selected(page,'.cp-code-body'),[top,top+1],'lines still picked');
+ await page.keyboard.press('Escape');
+ assert.deepEqual(await selected(page,'.cp-code-body'),[],'a second Esc lets go of the lines');
+ assert.deepEqual(page.errors,[]);
+});
