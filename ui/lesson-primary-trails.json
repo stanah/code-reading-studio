@@ -1458,6 +1458,27 @@
                   "line": 1716,
                   "match": "Self::record_subpool_update(updates, tx)",
                   "role": "call"
+                }
+              ],
+              "map": {
+                "figure": "subpool",
+                "focus": [
+                  "e-gap-block",
+                  "e-balance-up",
+                  "e-balance-down"
+                ]
+              }
+            },
+            {
+              "context": "txpool:update-txs-next",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 1727,
+                  "match": "while let Some((peek, tx)) = iter.peek_mut()",
+                  "role": "condition"
                 },
                 {
                   "line": 1733,
@@ -1473,9 +1494,7 @@
               "map": {
                 "figure": "subpool",
                 "focus": [
-                  "e-gap-block",
-                  "e-balance-up",
-                  "e-balance-down"
+                  "e-gap-block"
                 ]
               }
             }

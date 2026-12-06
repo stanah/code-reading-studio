@@ -4413,20 +4413,37 @@
      "match": "Self::record_subpool_update(updates, tx)",
      "label": "移動を記録する",
      "explanation": "SubPool が変われば記録します。移動は TxPool::update_accounts が行います（L695、L700）。"
-    },
-    {
-     "line": 1733,
-     "match": "if tx.transaction.nonce() == next_nonce_in_line",
-     "label": "後ろの取引も続いているか",
-     "explanation": "nonce が続いていれば、抜けなしの旗を立てます（L1735）。"
     }
    ],
    "note": "",
    "source": {
     "path": "crates/transaction-pool/src/pool/txpool.rs",
     "start": 1685,
+    "end": 1716,
+    "hash": "c3f7e999a5e0a6e4d257fbbbad511167a5634435ee9c1a5f6c15c87cec2244af"
+   }
+  },
+  "txpool:update-txs-next": {
+   "title": "ブロックの後に、後ろの取引の nonce を確かめる",
+   "intro": "送り主の最初の取引（前の場面）に続く取引を、nonce の順に見ます。",
+   "terms": [
+    "lesson:txpool:0",
+    "option"
+   ],
+   "lines": [
+    {
+     "line": 1733,
+     "match": "if tx.transaction.nonce() == next_nonce_in_line",
+     "label": "後ろの取引も続いているか",
+     "explanation": "直前の取引の nonce + 1（L1724、L1743）と同じなら、抜けなしの旗を立てます（L1735）。違えば、この送り主の残りは付け直しません（L1738–L1739）。"
+    }
+   ],
+   "note": "",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/txpool.rs",
+    "start": 1726,
     "end": 1740,
-    "hash": "723b2ef220dfa59908abf7b2f24153c6c58ed926cbb21d9285d34e1fbeb669d4"
+    "hash": "f23d5dca686ecff3c23c7035a460e7c8cb7d9668016ca13e5077c4e25f64bd81"
    }
   },
   "txpool:update-basefee": {
