@@ -1,0 +1,89 @@
+{
+  "runtime": "wt-review at 985e30d (dataSha256 690bc2d0…), local server with helpers",
+  "viewport": "1280x720",
+  "run": "ai-985e30d-a",
+  "note": "AIによる模擬。人間の理解の証拠ではない。",
+  "evidenceDir": "/tmp/claude-0/s/530114318493/scratchpad/wt-r4/outputs/verify-studio/r4a/evidence/txpool",
+  "startState": "各問いとも browser goto \"/\" の後、ホーム一覧の strong テキストが完全一致「プールの中で取引はどう動く？」の項目をクリック（#/txpool/1、場面1/28）。操作は場面1から数えた。サーバーログ: コードを開く=使える、Claude に聞く=使える。",
+  "tasks": [
+    {
+      "id": "P1",
+      "operations": 2,
+      "limit": 15,
+      "sequence": ["次へ → 場面2（SubPool の図）", "図の枠「Pending 条件の旗がすべてそろっている state.rs L194」→ 場面7"],
+      "selfReported": "answered",
+      "answer": "取引がどの SubPool に入るかは、取引ごとの旗の組 TxState で決まります。state.rs の From<TxState> for SubPool（L192–L205）を上から読むと、旗が全部そろっていれば Pending（L194–L195）、そろっていない blob 取引は Blob（L196–L198）、それ以外で上位4つの旗（前の nonce の取引がすべて Pending、nonce の抜けなし、残高で払える、ガスの上限に収まる）のどれかが欠けていれば Queued（L199–L200）、手数料の旗だけが欠けていれば BaseFee（L202）です。",
+      "evidenceOnScreen": "場面7 crates/transaction-pool/src/pool/state.rs L192–L205 が1画面に表示（L205 は下端でわずかに欠ける）。根拠行 L192–L204 は自力で到達。",
+      "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r4/outputs/verify-studio/r4a/evidence/txpool/p1-op2.png",
+      "usedAsk": false,
+      "notes": "6つの旗の中身は場面2の本文で読んだ。場面7の注釈は旗の位置を『前の場面（場面6）の L41／L43』で参照するが、場面6は開いていないので旗の定義行そのものは見ていない。図の Queued の枠は理由を『nonce の抜け、残高不足、前の取引が Pending でない』の3つしか書かず、本文の『上位4つ』に含まれるガスの上限が図に無い。"
+    },
+    {
+      "id": "P2",
+      "operations": 7,
+      "limit": 15,
+      "sequence": ["次へ → 場面2", "図の矢印「抜けていた nonce の取引が届いた txpool.rs L2252」→ 場面10", "次へ → 場面11", "次へ → 場面12", "前へ → 場面11", "（L1685–L1687 を選択：数えず）「この部分の意味を聞く」を開く", "質問を入力して送信"],
+      "selfReported": "answered",
+      "answer": "nonce が抜けている取引は『抜けなし』の旗が立たないので Queued で待ちます。抜けが埋まるきっかけは2つあります。(1) 抜けていた nonce の取引が届いたとき：同じ送り主の取引を口座の nonce から順にたどり、番号が続いている限り抜けなしの旗を立て（txpool.rs L2252）、旗から SubPool を決め直して移します（L2277、L2286）。(2) ブロックが来たとき：ブロックで送り主の nonce が進み、プールの取引がちょうど次の番号になると前の取引（ancestor）が無いことになり、抜けなしの旗と前の取引の旗を立てます（L1687–L1688）。その後ろの取引も、番号が1ずつ続く限り抜けなしの旗を立てます（L1733–L1735）。他の旗（残高など）もそろえば Pending へ移ります。",
+      "evidenceOnScreen": "場面10 txpool.rs L2241–2304（L2252 が選択行として表示）、場面11 txpool.rs L1674–1719（L1687–L1688 表示）、場面12 txpool.rs L1723–1774（L1733–L1735 表示）。3つとも自力で到達。答えた時点の画面は場面11（L1685–L1689 と AI 回答）。",
+      "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r4/outputs/verify-studio/r4a/evidence/txpool/p2-answer.png",
+      "screenshotsAlso": ["p2-op2.png", "p2-op3.png", "p2-op4.png"],
+      "usedAsk": true,
+      "askNote": "『ancestor がない（is_none）とは nonce で言うと何か、抜けが埋まるのはなぜか』を送った。回答（AI の回答（未検証））の『nonce == state_nonce のとき。ブロックで state_nonce が進んだので前の nonce は使用済みになる』に頼って (2) を説明した。回答を読まずに場面の本文だけでは、ブロックで抜けが『埋まる』理由（ブロックに前の取引が入り口座の nonce が進む）が分からなかった。操作数は、パネルを開くクリックも1回と数えた（数えなければ6）。",
+      "notes": "場面11の注釈 L1687『前の取引（ancestor）がなければ、送り主の次の取引です』は、ancestor が何から計算されるか（L1685 の id.nonce と info.state_nonce）を本文で言わない。L2252 から入ると、抜けで止まる条件 L2247 は画面の上に出ていてスクロールが要る。"
+    },
+    {
+      "id": "P3",
+      "operations": 7,
+      "limit": 15,
+      "sequence": ["次へ → 場面2", "図の矢印「base fee が上がり、上限に届かない txpool.rs L1801」→ 場面14", "次へ → 場面15", "次へ → 場面16", "前へ → 場面15", "前へ → 場面14", "前へ → 場面13"],
+      "selfReported": "answered",
+      "answer": "base fee が上がって、取引の手数料の上限（max_fee_per_gas）が次のブロックの base fee に届かなくなると、手数料の旗が外れ、その取引は Pending から BaseFee へ移ります（blob 取引を除く）。通常のブロックでは、口座を付け直す段で update_tx_fees が上限と base fee を比べ、Less なら旗を外します（txpool.rs L1800–L1801）。base fee が前と違うときは、変わった送り主だけでなくプールのすべての取引が付け直しの対象です（L1605–L1609）。ブロックの全取引を付け直さず base fee だけを変える道（set_block_info、起動時やブロックが離れすぎたとき）では、update_basefee の Greater の分岐が Pending から外す取引を受け取り、旗を外して（L340）SubPool を決め直して入れます（L341、L344）。",
+      "evidenceOnScreen": "操作2で場面14 txpool.rs L1794–1803（L1800–L1801 表示）、操作4で場面16 txpool.rs L332–348（L332–L341 表示）。どちらも自力で到達。答えた時点の画面は場面13 L1598–1623。",
+      "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r4/outputs/verify-studio/r4a/evidence/txpool/p3-op4.png",
+      "screenshotsAlso": ["p3-op2.png", "p3-op7.png"],
+      "usedAsk": false,
+      "notes": "操作4までで根拠の行はそろったが、『通常のブロックで全 Pending 取引の手数料が見直されるのか（変わった口座だけか）』が分からず、場面13へ戻って L1605 で確かめた（操作5–7）。2つの道（update_tx_fees と update_basefee）の使い分けは、場面15の L400 注釈と場面26の L741・L745 注釈を合わせて初めて分かる。場面2の図の矢印が指すのは L1801 で、L332–L341 の道へは図から直接は行けない。"
+    },
+    {
+      "id": "P4",
+      "operations": 15,
+      "limit": 15,
+      "sequence": ["次へ → 場面2", "図の矢印「base fee が上がり… L1801」→ 場面14", "次へ → 場面15", "本文リンク「流れ4の4段目（場面21）の L474」→ 場面21", "前へ → 場面20", "前へ → 場面19", "前へ → 場面18", "次へ → 場面19", "次へ → 場面20", "次へ → 場面21", "次へ → 場面22", "次へ → 場面23", "次へ → 場面24", "次へ → 場面25", "次へ → 場面26"],
+      "selfReported": "answered",
+      "answer": "『ブロックが来た』は、ノードが採用しているブロックの並び（採用中の履歴）の先端が新しいブロックへ進んだ、ということです。Engine Tree がメモリー上の履歴を進め、購読している部品へ通知を送ります（engine/tree/src/tree/mod.rs L2907、送るだけで返事は待たない）。プールの見直し役（maintain_transaction_pool、起動時にタスクとして立ち上がる）がこの Commit 通知を受け取り、次のブロックの base fee を計算し、ブロックで変わった口座とブロックに入った取引を集めて、pool.on_canonical_state_change を呼びます（maintain.rs L508）。Pool → PoolInner と渡り、書き換える権利を取って TxPool を呼びます。TxPool では順に、1. ブロックに入った取引をプールから消す（txpool.rs L724–L726）、新しい base fee を先に記録、2. 変わった口座の取引の旗を付け直して移す（L741）、3. 前の base fee と比べて、違えば update_basefee などで移す（L745）、の順です。",
+      "evidenceOnScreen": "場面18 engine/tree/src/tree/mod.rs L2898–2907（L2907 表示、操作7）、場面22 maintain.rs L499–508（L508、操作11）、場面25 txpool.rs L712–736（L724–L726、操作14）、場面26 txpool.rs L737–746（L741・L745、操作15）。すべて自力で到達。上限ちょうどの15回目で最後の根拠に届いた。",
+      "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r4/outputs/verify-studio/r4a/evidence/txpool/p4-op15.png",
+      "screenshotsAlso": ["p4-op7.png", "p4-op11.png", "p4-op14.png"],
+      "usedAsk": false,
+      "notes": "流れ4（場面18–26）の始まりへ飛ぶリンクが場面1・2に無い。場面2の大きな図は流れ1の図で、流れ4の図（履歴→見直し役→Pool→1消す/2付け直す/3比べる）はコード場面の小さな図としてしか出ず、押しても飛べない。場面15の本文リンクで場面21に入り、3回戻ってから9回進んだ。場面1から次へだけなら場面18まで17回かかる。『ブロックが来た』のブロックがどこから来るのか（誰が新しいブロックを採用させるのか）は、場面18が『採用中の履歴（採用したブロックの並び）』と書くだけで、この問いの前半には画面だけでは部分的にしか答えられない。用語『ブロック』は開いていない（操作の余裕が無かった）。"
+    }
+  ],
+  "repeat1920": {
+    "viewport": "1920x1080",
+    "task": "P3",
+    "operations": 4,
+    "sequence": ["次へ → 場面2", "矢印 L1801 → 場面14", "次へ → 場面15", "次へ → 場面16"],
+    "evidenceOnScreen": "場面14 L1800–L1801、場面16 L332–L341 が1画面に表示。場面16で L342–L348 は下にスクロールが要る。",
+    "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r4/outputs/verify-studio/r4a/evidence/txpool/hd-p3-op4.png",
+    "notes": "1280×720 と同じ経路、同じ結果。図・要点・読む行がページのスクロールなしに見える。"
+  },
+  "issues": [
+    "P4: 流れ4（ブロックが来てからプールが見直すまで）の起点・場面18へ、最初の場面と場面2の図から直接行く手段が無い。小さな流れ4の図は押せない。結果として P4 は15回ちょうど（遠回りを含む）。",
+    "場面2の図の Queued の枠は理由を3つ（nonce の抜け、残高不足、前の取引が Pending でない）だけ書き、本文の『上位4つ』にあるガスの上限が抜けている。",
+    "場面11 L1687 の注釈が ancestor を nonce で言い換えない。ブロックで抜けが埋まる理由を、AI の回答（未検証）に頼って理解した。",
+    "場面7の注釈は旗の定義を『前の場面（場面6）の L41／L43』と参照するだけで、P1 の経路（図から場面7へ直行）では旗の定義行を見ない。本文（場面2）の言葉では足りた。",
+    "1280×720 のコード場面で『この部分の意味を聞く』ボタンが出ると、原文ヘッダーのファイルパスが『txpool.rs L…』と切れ、抜粋の範囲が読めなくなる（p2-select.png）。",
+    "『この部分の意味を聞く』のパネルは左の本文と入れ替わる。閉じると本文・選択行（L1685–L1687）・URL は戻るが、AI の回答は消え、再表示には再送信が要る。",
+    "長い行は右端で『…』と切れる（例：場面7 L197、場面16 L339）。根拠の行そのものは切れていない。",
+    "場面1の用語（nonce、base fee など）は本文で使われる時点では説明が無く、押さないと定義が出ない。今回は用語を一度も開かずに答えた。",
+    "場面18の『採用中の履歴』は括弧書きで説明されるが、新しいブロックを誰が採用させるかは画面からは分からない。"
+  ],
+  "contrast": {
+    "1280x720": {"scenes": [1, 2, 7, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26], "lowContrast": [], "alsoMeasured": "場面11で『この部分の意味を聞く』パネルを開いた状態と、空の質問を送って AI の回答が出た状態：lowContrast []"},
+    "1920x1080": {"scenes": [2, 14, 15, 16], "lowContrast": []},
+    "minimum": 3,
+    "method": "browser contrast。場面の測定は直接 URL（#/txpool/N）で開いた。課題の操作数には含めない。"
+  },
+  "otherChecks": "空のまま送信も動いた（送った質問：（入力なし）と表示）。すべての browser コマンドで pageErrors なし。worktree に変更なし（git status 空）。"
+}
