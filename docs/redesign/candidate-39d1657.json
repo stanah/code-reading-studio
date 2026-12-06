@@ -1,0 +1,157 @@
+{
+ "candidate": "39d1657",
+ "criteriaVersion": 3,
+ "criteriaHash": "8d58223726d6e02d2349e71dda93bded5f7c2bd978cbf8c8cf6946c1bc90be30",
+ "runtime": {
+  "commit": "39d1657",
+  "dist": {
+   "index.html": "6f9e5783e8683e9c4bf187720ab275db6045c32f65b042d302891a2f7ae1e24e",
+   "path.js": "e579bf7e3a5cd2a14dd0f17acb16021eefea5665be9f8fc04cad05014a9ca855",
+   "path.css": "229b91a86c4f1eb0133bebce3d0c87a4b3ac0fcd71070403559f10dea8a06e75",
+   "path-data.js": "ee5be3fc7efe84b5af45505557f67a74f5536edc2ca6ab7ea17aa59fccbeeda8"
+  },
+  "note": "localとstaticは同じ dist/ を配る。測定の終わりに path-data.js の hash が同じであることを確かめた。"
+ },
+ "sourceAlignment": {
+  "result": "pass (mechanical)",
+  "method": "build-path.cjs の照合と npm test 13件合格。",
+  "semanticReview": "直した4件の主張がすべて pass（review-39d1657.json）。ほかの本文は未レビュー。"
+ },
+ "mechanical": {
+  "M1": {
+   "result": "pass",
+   "limit": 20,
+   "detail": "最大9（全148場面とホーム、2つの表示幅、local/static、2回）",
+   "runs": {
+    "local-run1": {
+     "desktop": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    },
+    "static-run1": {
+     "desktop": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    },
+    "local-run2": {
+     "desktop": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    },
+    "static-run2": {
+     "desktop": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    }
+   }
+  },
+  "M1b": {
+   "result": "pass",
+   "limit": 20,
+   "detail": "最大9"
+  },
+  "layoutPhone": {
+   "result": "pass",
+   "detail": "横にはみ出すページ0件（4回とも）。"
+  },
+  "M2": {
+   "result": "pass",
+   "detail": "場面の移動は「前へ／次へ」の一種類。"
+  },
+  "M3": {
+   "result": "pass (mechanical)",
+   "detail": "path-ui.test.mjs で全場面の押せる要素が nav か term。AI模擬のT4は下のとおり1回不合格。"
+  },
+  "M4": {
+   "result": "pass",
+   "detail": "用語の重複定義0件。"
+  },
+  "M5": {
+   "result": "pass",
+   "detail": "静的検査0件、全場面の rendered contrast 0件。"
+  }
+ },
+ "aiSimulated": {
+  "protocol": "4e5dfe8 と同じ指示文（実行IDだけ ai-c4-a / ai-c4-b）。1440x1000。",
+  "runs": {
+   "ai-c4-a": "ai-39d1657-run-a.json",
+   "ai-c4-b": "ai-39d1657-run-b.json"
+  },
+  "grades": {
+   "ai-c4-a": {
+    "T1": "pass (1/2)",
+    "T2": "pass (6/10)",
+    "T3": "pass (11/20) lib.rs L500、batcher.rs L77、core.rs L503 の2つ目の?、L111、L923、ハッシュでなくエラー。",
+    "T4": "fail 2/3 (3/6) 場面16の「次へ」を、要点で触れた転送先RPCの経路と予測したが、実際は流れ3（検証の中身）だった。",
+    "T5": "pass (2/4)"
+   },
+   "ai-c4-b": {
+    "T1": "pass (1/2)",
+    "T2": "pass (6/10)",
+    "T3": "pass (12/20) 同上。",
+    "T4": "pass 3/3 (6/6) 1操作目は role の指定違いで要素が見つからず、画面は変わらなかったが1操作として数えた。",
+    "T5": "pass (2/4)"
+   }
+  },
+  "protocolDeviations": [
+   "2回とも T5 を T2 の直後に行い、T3 は保存された「続きから読む」（場面6）から始めた。これまでの候補と同じ。"
+  ],
+  "confusionCount": {
+   "ai-c4-a": 9,
+   "ai-c4-b": 9
+  },
+  "remainingConfusions": [
+   "場面の一覧や、コードの場面へ直接移る手段がない",
+   "流れ1の要約に、まだ出ていないファイルの L102・L106 が出る",
+   "場面8・9 の長い抜粋（traits.rs、blob sidecar の L39–86）に案内がない",
+   "場面10 の ?? の説明だけでは2つ目の?の意味が分からない",
+   "ウォレットに届くエラーの具体的な形を示していない",
+   "戻り道の各行から、もとの場面へ移れない",
+   "戻り道の場面が検証の中身（流れ3）より前にある",
+   "場面14 L741 の「公開プール」「batcher」が前の言葉と対応しない",
+   "「← 前へ」が場面1だけ button で、ほかは link"
+  ]
+ },
+ "human": "not-measured (participants 0)",
+ "verdict": "fail: AI模擬の run-a で T4 が不合格（予測の一致が3件中2件）。機械検査は4回とも合格、run-b は T1–T5 合格。2回続けての合格を満たさない。",
+ "diagnosis": {
+  "cause": "「次へ」を押す前に、次の場面が何かを画面から知る手段がない。戻り道の場面のあとに何が来るかは、レッスンの順番を知らないと予測できない。",
+  "nextCandidate": "画面下のバーに、次の場面の見出しを「次の場面：…」として出す。押せる要素は増やさない。"
+ }
+}
