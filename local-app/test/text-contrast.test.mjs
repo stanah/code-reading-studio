@@ -15,23 +15,23 @@ test('colour model matches the WCAG reference values',()=>{
 
 test('no served page gives a class text and background colours below 3:1, other than recorded pre-existing ones',()=>{
  assert.equal(known.minimumRatio,contrast.MINIMUM_RATIO);
+ assert.deepEqual(contrast.servedPages(root),['dist/index.html']);
  const result=contrast.checkStaticContrast(root,{known:known.static});
- assert.ok(result.pages>=10,'every served page is checked');
+ assert.ok(contrast.staticClassPairs(root,'dist/index.html').length>=5,'the page stylesheet is read');
  assert.equal(result.failures.length,0,'new low-contrast text:\n'+show(result.failures));
  assert.equal(result.stale.length,0,'recorded problems that no longer occur must be removed from the record:\n'+show(result.stale.map(x=>({...x,pages:x.pages||[]}))));
 });
 
 test('a later rule that reuses a class name for another component is caught before a browser is involved',()=>{
- // Regression: the primary reading order once reused `.learn-primary`, the white-on-green button class,
- // and its later rule replaced the button background with an off-white panel colour.
- const result=contrast.checkStaticContrast(root,{known:known.static,pages:['dist/index.html','local-app/public/index.html'],extraCss:'.learn-primary{margin:14px 0;background:#fbfcf9}'});
- assert.deepEqual(result.failures.map(x=>[x.selector,x.ratio]),[['.learn-primary',1.03]]);
- assert.deepEqual(result.failures[0].pages,['dist/index.html','local-app/public/index.html']);
+ // Regression: the old reading order reused the white-on-green button class `.learn-primary` for a panel
+ // and its later rule replaced the button background with an off-white colour. Same mutation on the new button.
+ const result=contrast.checkStaticContrast(root,{known:known.static,extraCss:'.cp-btn-main{margin:14px 0;background:#fbfcf9}'});
+ assert.deepEqual(result.failures.map(x=>[x.selector,x.ratio]),[['.cp-btn-main',1.03]]);
+ assert.deepEqual(result.failures[0].pages,['dist/index.html']);
 });
 
-test('the learning buttons keep readable text on every page that loads them',()=>{
- for(const page of contrast.servedPages(root)){
-  for(const pair of contrast.staticClassPairs(root,page).filter(p=>/^\.learn-(primary|secondary)(:|$)/.test(p.selector)))
-   assert.ok(pair.ratio>=4.5,`${page} ${pair.selector} ${pair.color} on ${pair.background} = ${pair.ratio}:1`);
- }
+test('the navigation buttons keep readable text',()=>{
+ const pairs=contrast.staticClassPairs(root,'dist/index.html').filter(p=>/^\.cp-btn(-main)?(:|$)/.test(p.selector)&&!/:disabled/.test(p.selector));
+ assert.ok(pairs.length>=2);
+ for(const pair of pairs)assert.ok(pair.ratio>=4.5,`${pair.selector} ${pair.color} on ${pair.background} = ${pair.ratio}:1`);
 });

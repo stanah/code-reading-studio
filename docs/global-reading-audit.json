@@ -1,8 +1,8 @@
 {
   "version": 1,
   "criteria": {
-    "version": 2,
-    "frozenAt": "2026-10-25",
+    "version": 3,
+    "frozenAt": "2026-12-06",
     "originalPurpose": "ブロックチェーンとコードの知識を前提にせず、実装を根拠にReth・Ethereum・RPCの基本と動作を理解する",
     "minimumUnits": 108,
     "unitIds": [
@@ -118,7 +118,8 @@
     "surfaceRules": {
       "deduplication": "同じ説明をlocal/staticや複数ルートで表示しても単位数を増やさない。ただし表示実装が異なるsurfaceは機能確認を分ける",
       "newUnits": "候補版に新しい説明単位が増えたら母数へ追加。既存単位の削除・目的の狭小化で合格にしない",
-      "sourceFiles": "全Rust1283ファイルの説明網羅は別の未達条件。原文を開けることは解説済みを意味しない"
+      "sourceFiles": "全Rust1283ファイルの説明網羅は別の未達条件。原文を開けることは解説済みを意味しない",
+      "surfaces": "2026-12-06以降の表示実装は ui/path の一つだけで、local（local-app/server.mjs）とstatic（dist/）は同じファイルを配る。"
     },
     "gates": [
       {
@@ -160,9 +161,520 @@
     },
     "functionalStop": "同一runtime/source/config版で全適用gateを2回連続で満たす。重大な未解決またはnot-measuredがあれば全体完了にしない",
     "learningEvidence": "AIペルソナは模擬操作評価。人間の理解検証は別枠で0人。テスト・固定ソース整合・UI操作の成功を学習達成に置き換えない",
-    "inventoryRule": "Published producer and runtime merge union: annotations.roles6 + startup-guide.roles13; all route/render variants and modal/tab/source-view replicas are attached to the owning unit. Supplemental dictionaries and line comments are measured separately, not silently treated as reviewed."
+    "inventoryRule": "Published producer and runtime merge union: annotations.roles6 + startup-guide.roles13; all route/render variants and modal/tab/source-view replicas are attached to the owning unit. Supplemental dictionaries and line comments are measured separately, not silently treated as reviewed.",
+    "redesign": {
+      "decidedBy": "user",
+      "decisions": [
+        "学ぶ一本道",
+        "統合して削る",
+        "メモ保存は不要"
+      ],
+      "plan": "docs/redesign/plan.md",
+      "evaluationCriteria": "docs/redesign/criteria.json",
+      "rule": "削除した単位は合格として数えず、母数108から外さない。移す予定の単位は移して原文と照合し直すまで not-moved、移した単位は独立レビューまで needs-review とする。",
+      "unitDispositions": {
+        "learning:blockchain": {
+          "status": "needs-review",
+          "where": "lesson:blockchain",
+          "note": "本文と読み順は新しい場面へ作り直した。新しい表示での主張と原文の対応の独立レビューは未実施"
+        },
+        "learning:ethereum": {
+          "status": "needs-review",
+          "where": "lesson:ethereum",
+          "note": "本文と読み順は新しい場面へ作り直した。新しい表示での主張と原文の対応の独立レビューは未実施"
+        },
+        "learning:rpc": {
+          "status": "needs-review",
+          "where": "lesson:rpc",
+          "note": "本文と読み順は新しい場面へ作り直した。新しい表示での主張と原文の対応の独立レビューは未実施"
+        },
+        "learning:reth": {
+          "status": "needs-review",
+          "where": "lesson:reth",
+          "note": "本文と読み順は新しい場面へ作り直した。新しい表示での主張と原文の対応の独立レビューは未実施"
+        },
+        "learning:send": {
+          "status": "needs-review",
+          "where": "lesson:send",
+          "note": "本文と読み順は新しい場面へ作り直した。新しい表示での主張と原文の対応の独立レビューは未実施"
+        },
+        "learning:startup": {
+          "status": "needs-review",
+          "where": "lesson:startup",
+          "note": "本文と読み順は新しい場面へ作り直した。新しい表示での主張と原文の対応の独立レビューは未実施"
+        },
+        "learning:reading": {
+          "status": "needs-review",
+          "where": "lesson:reading",
+          "note": "本文と読み順は新しい場面へ作り直した。新しい表示での主張と原文の対応の独立レビューは未実施"
+        },
+        "area:node": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:reth",
+          "note": "領域の要点をレッスン4へ移す予定。移していない"
+        },
+        "followup:node": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "area:rpc": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:reth",
+          "note": "領域の要点をレッスン4へ移す予定。移していない"
+        },
+        "followup:rpc": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "area:pool": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:reth",
+          "note": "領域の要点をレッスン4へ移す予定。移していない"
+        },
+        "followup:pool": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "area-extra:pool": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:reth",
+          "note": "領域の要点をレッスン4へ移す予定。移していない"
+        },
+        "area:network": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:reth",
+          "note": "領域の要点をレッスン4へ移す予定。移していない"
+        },
+        "followup:network": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "area:sync": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:reth",
+          "note": "領域の要点をレッスン4へ移す予定。移していない"
+        },
+        "followup:sync": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "area:engine": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:reth",
+          "note": "領域の要点をレッスン4へ移す予定。移していない"
+        },
+        "followup:engine": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "area:execution": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:reth",
+          "note": "領域の要点をレッスン4へ移す予定。移していない"
+        },
+        "followup:execution": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "area:payload": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:reth",
+          "note": "領域の要点をレッスン4へ移す予定。移していない"
+        },
+        "followup:payload": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "area:storage": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:reth",
+          "note": "領域の要点をレッスン4へ移す予定。移していない"
+        },
+        "followup:storage": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "area:extension": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:reth",
+          "note": "領域の要点をレッスン4へ移す予定。移していない"
+        },
+        "followup:extension": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "area:foundation": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:reth",
+          "note": "領域の要点をレッスン4へ移す予定。移していない"
+        },
+        "followup:foundation": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "startup-step:entry": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "同じ原文範囲 startup:entry はレッスン6の読み順にある。以前の画面の説明文は移していない"
+        },
+        "startup-step:dispatch": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "同じ原文範囲 startup:dispatch はレッスン6の読み順にある。以前の画面の説明文は移していない"
+        },
+        "startup-step:supervisor": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "同じ原文範囲 startup:supervisor はレッスン6の読み順にある。以前の画面の説明文は移していない"
+        },
+        "startup-step:database": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "同じ原文範囲 startup:database はレッスン6の読み順にある。以前の画面の説明文は移していない"
+        },
+        "startup-step:context": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "同じ原文範囲 startup:context はレッスン6の読み順にある。以前の画面の説明文は移していない"
+        },
+        "startup-step:components": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "以前の画面の説明文も原文範囲も移していない"
+        },
+        "startup-step:services": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "同じ原文範囲 startup:services はレッスン6の読み順にある。以前の画面の説明文は移していない"
+        },
+        "startup-step:orchestrator": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "同じ原文範囲 startup:orchestrator はレッスン6の読み順にある。以前の画面の説明文は移していない"
+        },
+        "startup-step:tree": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "同じ原文範囲 startup:tree はレッスン6の読み順にある。以前の画面の説明文は移していない"
+        },
+        "startup-step:network": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "同じ原文範囲 startup:network はレッスン6の読み順にある。以前の画面の説明文は移していない"
+        },
+        "startup-step:backfill": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "以前の画面の説明文も原文範囲も移していない"
+        },
+        "startup-loop:1": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "移していない"
+        },
+        "startup-loop:2": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "移していない"
+        },
+        "startup-loop:3": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "移していない"
+        },
+        "startup-loop:4": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "移していない"
+        },
+        "startup-loop:5": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "移していない"
+        },
+        "flow-step:rpc": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-step:recover": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-step:submit": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-step:queue": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-step:batch": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-step:pool": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-detail:rpc-contract": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-detail:recovery-hook": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-detail:forward": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-detail:batch-runner": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-detail:pool-test": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "rust-topic:borrow": {
+          "status": "not-moved",
+          "plannedDestination": "terms",
+          "note": "用語の補足へ移す予定。移していない"
+        },
+        "rust-topic:future": {
+          "status": "not-moved",
+          "plannedDestination": "terms",
+          "note": "用語の補足へ移す予定。移していない"
+        },
+        "rust-topic:result": {
+          "status": "not-moved",
+          "plannedDestination": "terms",
+          "note": "用語の補足へ移す予定。移していない"
+        },
+        "rust-topic:trait": {
+          "status": "not-moved",
+          "plannedDestination": "terms",
+          "note": "用語の補足へ移す予定。移していない"
+        },
+        "rust-topic:channel": {
+          "status": "not-moved",
+          "plannedDestination": "terms",
+          "note": "用語の補足へ移す予定。移していない"
+        },
+        "atlas-topic:transaction": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "atlas-topic:block": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "atlas-topic:sync": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "atlas-topic:boot": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "component:node": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "component:rpc": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "component:pool": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "component:network": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "component:sync": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "component:engine": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "component:execution": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "component:payload": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "component:storage": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "component:extension": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "component:foundation": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/rpc/rpc-eth-api/src/helpers/transaction.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/rpc/rpc-eth-api/src/core.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/transaction-pool/src/batcher.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/transaction-pool/src/lib.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/rpc/rpc/src/eth/helpers/transaction.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/rpc/rpc/src/eth/core.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "startup-overview:main": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "移していない"
+        },
+        "startup-stage:cli": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "移していない"
+        },
+        "startup-stage:prepare": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "移していない"
+        },
+        "startup-stage:run": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:startup",
+          "note": "移していない"
+        },
+        "flow-overview:main": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-group:receive": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-group:dispatch": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "flow-group:validate": {
+          "status": "not-moved",
+          "plannedDestination": "lesson:send",
+          "note": "レッスン5にない主張だけを移す予定。どの主張が重複かの照合は未実施"
+        },
+        "structure-overview:main": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:bin/reth/src/main.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/ethereum/cli/src/app.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/cli/runner/src/lib.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/cli/commands/src/node.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/node/builder/src/launch/engine.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/node/builder/src/components/builder.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/engine/tree/src/tree/mod.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/net/network/src/manager.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/engine/tree/src/backfill.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/engine/tree/src/launch.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/engine/tree/src/chain.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/engine/tree/src/engine.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "file-role:crates/node/builder/src/handle.rs": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "learning-home:main": {
+          "status": "needs-review",
+          "where": "home",
+          "note": "新しいホームへ作り直した。独立レビューは未実施"
+        },
+        "atlas-overview:main": {
+          "status": "deleted-by-user-decision",
+          "note": "画面ごと削除した。合格としては数えない"
+        },
+        "product-help:local-installation": {
+          "status": "needs-review",
+          "where": "home+README",
+          "note": "ホームの一文とREADMEへ置き換えた"
+        }
+      },
+      "dispositionCounts": {
+        "needs-review": 9,
+        "not-moved": 52,
+        "deleted-by-user-decision": 47
+      }
+    }
   },
-  "criteriaHash": "fca66caf72d018f340620812df742a3fd722789172e7a231136479fcc84dd5d1",
+  "criteriaHash": "4a3073830110457d17e6fac6f2f34a2b4637d7fd8908322dfdd45b553f4ea5c0",
   "inventory": {
     "authoredUnits": 108,
     "counts": {
@@ -2267,6 +2779,122 @@
         "structure-overview:main"
       ],
       "reason": "fixed candidate1/candidate2 criteria preserved before runtime-merge inventory correction"
+    },
+    {
+      "version": 2,
+      "criteriaHash": "fca66caf72d018f340620812df742a3fd722789172e7a231136479fcc84dd5d1",
+      "minimumUnits": 108,
+      "unitIds": [
+        "learning:blockchain",
+        "learning:ethereum",
+        "learning:rpc",
+        "learning:reth",
+        "learning:send",
+        "learning:startup",
+        "learning:reading",
+        "area:node",
+        "followup:node",
+        "area:rpc",
+        "followup:rpc",
+        "area:pool",
+        "followup:pool",
+        "area-extra:pool",
+        "area:network",
+        "followup:network",
+        "area:sync",
+        "followup:sync",
+        "area:engine",
+        "followup:engine",
+        "area:execution",
+        "followup:execution",
+        "area:payload",
+        "followup:payload",
+        "area:storage",
+        "followup:storage",
+        "area:extension",
+        "followup:extension",
+        "area:foundation",
+        "followup:foundation",
+        "startup-step:entry",
+        "startup-step:dispatch",
+        "startup-step:supervisor",
+        "startup-step:database",
+        "startup-step:context",
+        "startup-step:components",
+        "startup-step:services",
+        "startup-step:orchestrator",
+        "startup-step:tree",
+        "startup-step:network",
+        "startup-step:backfill",
+        "startup-loop:1",
+        "startup-loop:2",
+        "startup-loop:3",
+        "startup-loop:4",
+        "startup-loop:5",
+        "flow-step:rpc",
+        "flow-step:recover",
+        "flow-step:submit",
+        "flow-step:queue",
+        "flow-step:batch",
+        "flow-step:pool",
+        "flow-detail:rpc-contract",
+        "flow-detail:recovery-hook",
+        "flow-detail:forward",
+        "flow-detail:batch-runner",
+        "flow-detail:pool-test",
+        "rust-topic:borrow",
+        "rust-topic:future",
+        "rust-topic:result",
+        "rust-topic:trait",
+        "rust-topic:channel",
+        "atlas-topic:transaction",
+        "atlas-topic:block",
+        "atlas-topic:sync",
+        "atlas-topic:boot",
+        "component:node",
+        "component:rpc",
+        "component:pool",
+        "component:network",
+        "component:sync",
+        "component:engine",
+        "component:execution",
+        "component:payload",
+        "component:storage",
+        "component:extension",
+        "component:foundation",
+        "file-role:crates/rpc/rpc-eth-api/src/helpers/transaction.rs",
+        "file-role:crates/rpc/rpc-eth-api/src/core.rs",
+        "file-role:crates/transaction-pool/src/batcher.rs",
+        "file-role:crates/transaction-pool/src/lib.rs",
+        "file-role:crates/rpc/rpc/src/eth/helpers/transaction.rs",
+        "file-role:crates/rpc/rpc/src/eth/core.rs",
+        "startup-overview:main",
+        "startup-stage:cli",
+        "startup-stage:prepare",
+        "startup-stage:run",
+        "flow-overview:main",
+        "flow-group:receive",
+        "flow-group:dispatch",
+        "flow-group:validate",
+        "structure-overview:main",
+        "file-role:bin/reth/src/main.rs",
+        "file-role:crates/ethereum/cli/src/app.rs",
+        "file-role:crates/cli/runner/src/lib.rs",
+        "file-role:crates/cli/commands/src/node.rs",
+        "file-role:crates/node/builder/src/launch/engine.rs",
+        "file-role:crates/node/builder/src/components/builder.rs",
+        "file-role:crates/engine/tree/src/tree/mod.rs",
+        "file-role:crates/net/network/src/manager.rs",
+        "file-role:crates/engine/tree/src/backfill.rs",
+        "file-role:crates/engine/tree/src/launch.rs",
+        "file-role:crates/engine/tree/src/chain.rs",
+        "file-role:crates/engine/tree/src/engine.rs",
+        "file-role:crates/node/builder/src/handle.rs",
+        "learning-home:main",
+        "atlas-overview:main",
+        "product-help:local-installation"
+      ],
+      "reason": "2026-12-06 利用者の判断（学ぶ一本道・統合して削る・メモ保存は不要）で画面を作り直したため版を上げた"
     }
   ],
   "comparisonLimits": {

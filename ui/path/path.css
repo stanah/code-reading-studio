@@ -40,6 +40,8 @@ h2{font-size:22px;line-height:1.45;margin:4px 0 12px}
 .cp-lesson-text{display:flex;flex-direction:column}
 .cp-lesson-text span{color:var(--cp-muted);font-size:14px}
 
+.cp-credit{margin:28px 0 0;color:var(--cp-muted);font-size:13px;max-width:780px}
+
 .cp-diagram{margin:18px 0;padding:16px;border:1px solid var(--cp-line);border-radius:10px;background:var(--cp-surface)}
 .cp-diagram figcaption{font-weight:600;font-size:14px;margin-bottom:8px}
 .cp-diagram ol{margin:0;padding-left:22px}

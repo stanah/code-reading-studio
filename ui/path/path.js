@@ -42,10 +42,12 @@
   return {lesson,list,n};
  }
 
- function termButtons(ids){
-  const known=[...new Set(ids)].filter(id=>data.terms[id]);
+ // Terms are either shared ids (data.terms) or a lesson's own name/meaning pairs ("lesson:<id>:<n>").
+ const termOf=key=>{const m=/^lesson:([a-z]+):(\d+)$/.exec(key);return m?lessonById(m[1])?.terms[Number(m[2])]:data.terms[key];};
+ function termButtons(keys){
+  const known=[...new Set(keys)].filter(termOf);
   if(!known.length)return '';
-  return `<div class="cp-terms"><span class="cp-terms-label">用語</span>${known.map(id=>`<button type="button" class="cp-term" data-cp-kind="term" data-cp-term="${esc(id)}" aria-expanded="false">${esc(data.terms[id].name)}</button>`).join('')}<div class="cp-term-def" hidden></div></div>`;
+  return `<div class="cp-terms"><span class="cp-terms-label">用語</span>${known.map(k=>`<button type="button" class="cp-term" data-cp-kind="term" data-cp-term="${esc(k)}" aria-expanded="false">${esc(termOf(k).name)}</button>`).join('')}<div class="cp-term-def" hidden></div></div>`;
  }
 
  function diagramHtml(kind){
@@ -78,15 +80,15 @@
 
  function sceneHtml(lesson,list,n){
   const s=list[n-1],L=lesson;
-  if(s.kind==='intro')return `<p class="cp-kicker">${esc(L.group)}</p><h1 class="cp-focus" tabindex="-1">${esc(L.title)}</h1><p class="cp-question">${esc(L.question)}</p><p class="cp-goal">${esc(L.goal)}</p><p>${esc(L.lead)}</p>${diagramHtml(L.diagram)}${termButtons(L.terms)}`;
+  if(s.kind==='intro')return `<p class="cp-kicker">${esc(L.group)}</p><h1 class="cp-focus" tabindex="-1">${esc(L.title)}</h1><p class="cp-question">${esc(L.question)}</p><p class="cp-goal">${esc(L.goal)}</p><p>${esc(L.lead)}</p>${diagramHtml(L.diagram)}${termButtons(L.terms.map((t,i)=>`lesson:${L.id}:${i}`))}`;
   if(s.kind==='point'){const [h,t]=L.paragraphs[s.index];return `<p class="cp-kicker">${esc(L.title)} · 要点 ${s.index+1} / ${L.paragraphs.length}</p><h2 class="cp-focus" tabindex="-1">${esc(h)}</h2><p class="cp-point">${esc(t)}</p>`;}
   if(s.kind==='code'){
    const trail=L.order.trails[s.trail],step=trail.steps[s.step],ctx=data.contexts[step.context];
-   return `<p class="cp-kicker">コードで確かめる · 流れ ${s.trail+1} / ${L.order.trails.length} · ${s.step+1} / ${trail.steps.length}</p><p class="cp-trail">${esc(trail.title)}</p><div class="cp-split"><div class="cp-explain"><h2 class="cp-focus" tabindex="-1">${esc(ctx.title)}</h2><p class="cp-via">${viaText(L,trail,step,s.step)}</p>${ctx.intro?`<p>${esc(ctx.intro)}</p>`:''}<p class="cp-hint">色の付いた行と、その下の日本語の説明を順に読みます。</p>${termButtons(ctx.terms)}</div>${codeHtml(step,ctx)}</div>`;
+   return `<p class="cp-kicker">コードで確かめる · 流れ ${s.trail+1} / ${L.order.trails.length} · ${s.step+1} / ${trail.steps.length}</p><p class="cp-trail">${esc(trail.title)}</p><div class="cp-split"><div class="cp-explain"><h2 class="cp-focus" tabindex="-1">${esc(ctx.title)}</h2><p class="cp-via">${viaText(L,trail,step,s.step)}</p>${ctx.intro?`<p>${esc(ctx.intro)}</p>`:''}<p class="cp-hint">色の付いた行と、その下の日本語の説明を順に読みます。行の右端の札は、その行の役割（受け取る、条件、呼び出す、結果、失敗など）です。</p>${termButtons(ctx.terms)}</div>${codeHtml(step,ctx)}</div>`;
   }
   if(s.kind==='check')return `<p class="cp-kicker">${esc(L.title)} · 自分の言葉で確かめる</p><h2 class="cp-focus" tabindex="-1">${esc(L.check[0])}</h2><p class="cp-hint">答えを考えてから「次へ」で確かめます。</p>`;
   const i=data.lessons.indexOf(L),next=data.lessons[i+1];
-  return `<p class="cp-kicker">${esc(L.title)} · まとめ</p><h2 class="cp-focus" tabindex="-1">${L.check?.length?'答えの例':'このレッスンのまとめ'}</h2>${L.check?.length?`<p class="cp-point">${esc(L.check[1])}</p>`:''}<p>${esc(L.bridge)}</p>${next?`<p class="cp-hint">次のレッスン：${esc(next.title)}</p>`:'<p class="cp-hint">これで全てのレッスンを読み終えました。</p>'}`;
+  return `<p class="cp-kicker">${esc(L.title)} · まとめ</p><h2 class="cp-focus" tabindex="-1">${L.check?.length?'答えの例':'このレッスンのまとめ'}</h2>${L.check?.length?`<p class="cp-point">${esc(L.check[1])}</p>`:''}<p>${esc(L.bridge)}</p>${L.sources.length?`<p class="cp-sources">参考資料（外部サイト）：${L.sources.map(x=>`<a data-cp-kind="nav" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join('、')}</p>`:''}${next?`<p class="cp-hint">次のレッスン：${esc(next.title)}</p>`:'<p class="cp-hint">これで全てのレッスンを読み終えました。</p>'}`;
  }
 
  function navHtml(lesson,list,n){
@@ -99,7 +101,7 @@
  function homeHtml(){
   const last=recall(),cont=last&&lessonById(last.lesson);
   const start=cont?`<a class="cp-btn cp-btn-main" data-cp-kind="nav" href="${href(last.lesson,last.scene)}">続きから読む：${esc(cont.title)} →</a>`:`<a class="cp-btn cp-btn-main" data-cp-kind="nav" href="${href(data.lessons[0].id,1)}">最初から読む →</a>`;
-  return `<h1 class="cp-focus" tabindex="-1">ブロックチェーンの基礎から、Rethのコードへ</h1><p class="cp-lead">「署名済みの取引を送ったあと、何が起きるか」を、Rethの実際のコードで説明できるようになることを目指します。ブロックチェーンもRustも知らなくて構いません。上から順に読みます。</p>${start}<ol class="cp-lessons">${data.lessons.map((l,i)=>`<li><a data-cp-kind="nav" href="${href(l.id,1)}"><span class="cp-lesson-num">${i+1}</span><span class="cp-lesson-text"><strong>${esc(l.title)}</strong><span>${esc(l.question)}</span></span></a></li>`).join('')}</ol>`;
+  return `<h1 class="cp-focus" tabindex="-1">ブロックチェーンの基礎から、Rethのコードへ</h1><p class="cp-lead">「署名済みの取引を送ったあと、何が起きるか」を、Rethの実際のコードで説明できるようになることを目指します。ブロックチェーンもRustも知らなくて構いません。上から順に読みます。</p>${start}<ol class="cp-lessons">${data.lessons.map((l,i)=>`<li><a data-cp-kind="nav" href="${href(l.id,1)}"><span class="cp-lesson-num">${i+1}</span><span class="cp-lesson-text"><strong>${esc(l.title)}</strong><span>${esc(l.question)}</span></span></a></li>`).join('')}</ol><p class="cp-credit">コードの抜粋は <a data-cp-kind="nav" href="https://github.com/${esc(data.repository)}/tree/${esc(data.commit)}" target="_blank" rel="noopener">Reth</a>（コミット <code>${esc(data.commit.slice(0,12))}</code>）から引用しています。Rethのライセンス：<a data-cp-kind="nav" href="reth-LICENSE-MIT.txt" target="_blank" rel="noopener">MIT License</a></p>`;
  }
 
  function render(){
@@ -125,7 +127,7 @@
   const box=t.closest('.cp-terms'),def=box.querySelector('.cp-term-def'),open=t.getAttribute('aria-expanded')==='true';
   for(const b of box.querySelectorAll('[data-cp-kind="term"]'))b.setAttribute('aria-expanded','false');
   if(open){def.hidden=true;return;}
-  const term=data.terms[t.dataset.cpTerm];
+  const term=termOf(t.dataset.cpTerm);
   def.innerHTML=`<strong>${esc(term.name)}</strong>：${esc(term.meaning)}${term.example?`<br><span>${esc(term.example)}</span>`:''}`;
   def.hidden=false;t.setAttribute('aria-expanded','true');
  });

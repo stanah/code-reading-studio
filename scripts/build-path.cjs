@@ -1,35 +1,68 @@
-// Builds the data for the single-path reader (ui/path): the lessons as an ordered list of scenes,
-// with only the source excerpts their primary reading orders use. Everything here is copied from
-// already-validated outputs: lesson text from ui/learning-content.js, and pinned excerpts, line
-// notes, terms and primary orders from the reading-help data that build-help.cjs verifies against
-// the pinned Reth commit. Nothing is re-authored here.
-// usage: node scripts/build-path.cjs [outDir...]   (default: dist local-app/public)
-const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
-const root=path.resolve(__dirname,'..');
-const load=(file,name)=>{const c={window:{}};c.globalThis=c;vm.runInNewContext(fs.readFileSync(path.join(root,file),'utf8'),c);return c.window[name];};
-const course=load('ui/learning-content.js','READING_COURSE');
-const help=load('dist/reading-help-data.js','READING_HELP_DATA');
-if(!course?.lessons?.length)throw Error('READING_COURSE missing');
-if(!help?.primaryTrails||!help.contexts)throw Error('READING_HELP_DATA missing: run build-help.cjs first');
+// Builds the single-path reader into dist/: the page (ui/path), and path-data.js with the lessons
+// as ordered scenes and only the source excerpts their primary reading orders use.
+// Every excerpt is re-read from the pinned Reth commit on each build: the content hash, each
+// explained line's quoted text, and each primary-order landmark and link must still match.
+// usage: node scripts/build-path.cjs [outDir]   (default: dist)
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),cp=require('node:child_process');
+const {validatePrimaryTrails}=require('./reading-primary-trails.cjs');
+const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 
-const contexts={},terms={};
-const lessons=course.lessons.map(l=>{
- const order=help.primaryTrails.find(p=>p.lesson===l.id);
- if(!order)throw Error('No primary order for lesson '+l.id);
- const trails=order.trails.map(t=>({id:t.id,title:t.title,steps:t.steps.map(s=>{
-  const c=help.contexts[s.context];if(!c)throw Error('Unknown context '+s.context);
-  if(!contexts[s.context]){
-   const {path:file,start,end,code,hash}=c.source;
-   contexts[s.context]={title:c.title,intro:c.intro||'',terms:c.terms||[],lines:(c.lines||[]).map(({line,label,explanation})=>({line,label,explanation})),source:{path:file,start,end,code,hash}};
-   for(const id of c.terms||[])if(help.terms[id])terms[id]=help.terms[id];
-  }
-  return {context:s.context,via:s.via||null,landmarks:s.landmarks.map(({line,match,role})=>({line,match,role}))};
- })}));
- for(const id of l.terms||[])if(help.terms[id])terms[id]=help.terms[id];
- return {id:l.id,title:l.title,group:l.group,question:l.question,goal:l.goal,lead:l.lead,paragraphs:l.paragraphs,diagram:l.diagram,check:l.check,bridge:l.bridge,terms:l.terms||[],order:{question:order.question,trails}};
-});
-const data={commit:help.commit,version:help.version,title:course.title,lessons,contexts,terms};
-const body='window.PATH_DATA = '+JSON.stringify(data)+';\n';
-const outs=process.argv.slice(2);
-for(const dir of outs.length?outs:['dist','local-app/public']){const out=path.isAbsolute(dir)?dir:path.join(root,dir);fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'path-data.js'),body);}
-console.log(JSON.stringify({lessons:lessons.length,scenesFromSource:lessons.reduce((n,l)=>n+l.order.trails.reduce((m,t)=>m+t.steps.length,0),0),contexts:Object.keys(contexts).length,terms:Object.keys(terms).length,sha256:crypto.createHash('sha256').update(body).digest('hex')}));
+function loadInputs(){
+ const course=(()=>{const c={window:{}};c.globalThis=c;vm.runInNewContext(read('ui/learning-content.js'),c);return c.window.READING_COURSE;})();
+ return {target:JSON.parse(read('reading-target.json')),course,authored:JSON.parse(read('ui/path-contexts.json')),orders:JSON.parse(read('ui/lesson-primary-trails.json'))};
+}
+const gitSource=commit=>p=>cp.execFileSync('git',['-C',path.join(root,'targets/reth'),'show',commit+':'+p],{encoding:'utf8',maxBuffer:64<<20});
+
+// Returns the data the page reads, or throws when any excerpt, explained line, term or primary-order link
+// no longer matches the pinned source. readSource(path) returns a file's text at the pinned commit.
+function buildData({target,course,authored,orders},readSource=gitSource(target.commit)){
+ if(authored.commit!==target.commit||orders.commit!==target.commit)throw Error('Pinned commit differs from reading-target.json');
+ const files=new Map();
+ const sourceFile=p=>{if(!files.has(p))files.set(p,readSource(p).split('\n'));return files.get(p);};
+ const contexts={};
+ for(const [id,c] of Object.entries(authored.contexts)){
+  const s=c.source,all=sourceFile(s.path),code=all.slice(s.start-1,s.end).join('\n');
+  if(sha(code)!==s.hash)throw Error('Pinned source differs: '+id);
+  for(const l of c.lines)if(l.line<s.start||l.line>s.end||!all[l.line-1].includes(l.match))throw Error('Explained line no longer matches: '+id+' L'+l.line);
+  for(const t of c.terms)if(!authored.terms[t])throw Error('Unknown term '+t+' in '+id);
+  if(!c.title?.trim())throw Error('Missing title: '+id);
+  contexts[id]={title:c.title,intro:c.intro,terms:c.terms,lines:c.lines.map(({line,label,explanation})=>({line,label,explanation})),note:c.note,source:{path:s.path,start:s.start,end:s.end,hash:s.hash,code}};
+ }
+
+ // Each lesson's own readings are the contexts its primary order uses; validation then checks the
+ // landmarks and typed links against the pinned rows.
+ const lessonLinks=course.lessons.map(l=>{const o=orders.lessons.find(p=>p.lesson===l.id);if(!o)throw Error('No primary order for '+l.id);return {lesson:l.id,readings:[...new Set(o.trails.flatMap(t=>t.steps.map(s=>s.context)))].map(context=>({context}))};});
+ const checked=validatePrimaryTrails(orders,{commit:target.commit,lessonLinks,contexts});
+ const used=new Set(checked.flatMap(p=>p.trails.flatMap(t=>t.steps.map(s=>s.context))));
+ const unused=Object.keys(contexts).filter(id=>!used.has(id));
+ if(unused.length)throw Error('Excerpts not used by any lesson: '+unused.join(', '));
+
+ const lessons=course.lessons.map(l=>{
+  const order=checked.find(p=>p.lesson===l.id);
+  return {id:l.id,title:l.title,group:l.group,question:l.question,goal:l.goal,lead:l.lead,paragraphs:l.paragraphs,diagram:l.diagram,check:l.check,bridge:l.bridge,
+   terms:(l.terms||[]).map(([name,meaning])=>({name,meaning})),sources:(l.sources||[]).map(([title,url])=>({title,url})),
+   order:{question:order.question,trails:order.trails.map(t=>({id:t.id,title:t.title,steps:t.steps.map(s=>({context:s.context,via:s.via||null,landmarks:s.landmarks.map(({line,match,role})=>({line,match,role}))}))}))}};
+ });
+ return {data:{commit:target.commit,version:target.version,repository:target.repository,lessons,contexts,terms:authored.terms},sourceFiles:files.size};
+}
+
+function writeBuild(out,data){
+ fs.mkdirSync(out,{recursive:true});
+ const dataJs='window.PATH_DATA = '+JSON.stringify(data)+';\n';
+ fs.writeFileSync(path.join(out,'path-data.js'),dataJs);
+ // Asset URLs carry a content version so a browser never mixes an old script with new data.
+ const assets={'path-data.js':dataJs,'path.js':read('ui/path/path.js'),'path.css':read('ui/path/path.css')};
+ for(const name of ['path.js','path.css'])fs.writeFileSync(path.join(out,name),assets[name]);
+ let html=read('ui/path/index.html');
+ for(const [name,body] of Object.entries(assets))html=html.replace(`"${name}"`,`"${name}?v=${sha(body).slice(0,12)}"`);
+ fs.writeFileSync(path.join(out,'index.html'),html);
+ return sha(dataJs);
+}
+
+module.exports={loadInputs,buildData,writeBuild};
+if(require.main===module){
+ const {data,sourceFiles}=buildData(loadInputs());
+ const dataSha256=writeBuild(path.resolve(root,process.argv[2]||'dist'),data);
+ console.log(JSON.stringify({lessons:data.lessons.length,codeScenes:data.lessons.reduce((n,l)=>n+l.order.trails.reduce((m,t)=>m+t.steps.length,0),0),contexts:Object.keys(data.contexts).length,sourceFiles,terms:Object.keys(data.terms).length,dataSha256}));
+}

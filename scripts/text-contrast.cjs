@@ -91,10 +91,9 @@ function staticClassPairs(root,page,{extraCss=''}={}){
  return pairs;
 }
 
-// Every served page: the static build and the local app.
+// Every served page. The static build and the local server both serve dist/.
 function servedPages(root){
- const list=dir=>fs.readdirSync(path.join(root,dir)).filter(f=>f.endsWith('.html')).sort().map(f=>dir+'/'+f);
- return [...list('dist'),...list('local-app/public')];
+ return fs.readdirSync(path.join(root,'dist')).filter(f=>f.endsWith('.html')).sort().map(f=>'dist/'+f);
 }
 const knownKey=x=>[x.selector,x.context||'',x.color,x.background].join('|');
 
