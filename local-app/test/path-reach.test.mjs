@@ -1,7 +1,8 @@
 // What a group sharing one screen needs to reach while reading a lesson, checked in Chromium at the shared-screen sizes:
 // the lesson list opens a lesson at its start, a scene named in the text is a link to that scene and its row, a row the
-// lesson sends the reader to is readable to its end, the ask control shows whole under picked lines, and a term opened
-// low in the explanation leaves the scene's heading in sight.
+// lesson sends the reader to is readable to its end, picking rows to ask about leaves every row where it was, and a term
+// opened low in the explanation leaves the scene's heading in sight. The browser shows scrollbars, which take room as on
+// the presenter's screen.
 import{test,before,after}from'node:test';import assert from'node:assert/strict';import fs from'node:fs';import vm from'node:vm';import path from'node:path';import{createRequire}from'node:module';import{fileURLToPath}from'node:url';
 import{createServer}from'../server.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),require=createRequire(import.meta.url);
@@ -11,7 +12,7 @@ const skip=chromium?false:'playwright is not installed';
 const {server,caps}=await createServer({port:0,claude:{command:process.execPath,args:[path.join(root,'local-app/test/fake-claude.mjs')]}});
 const base=`http://127.0.0.1:${server.address().port}/`,asking=skip||(caps.ask?false:`asking is off here: ${caps.reason}`);
 let browser;
-before(async()=>{if(!skip)browser=await chromium.launch();});
+before(async()=>{if(!skip)browser=await chromium.launch({ignoreDefaultArgs:['--hide-scrollbars']});});
 after(async()=>{await browser?.close();server.close();});
 
 const SIZES=[{width:1280,height:720},{width:1920,height:1080}];
@@ -63,6 +64,9 @@ for(const viewport of SIZES){
   const row=(await page.evaluate(rowsCut)).find(r=>r.line===1796);
   assert.ok(row&&!row.past&&row.rows>=2,`L1796 ${JSON.stringify(row)}`);
   assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.cp-line[data-cp-line="1796"] .cp-ln'),'::after').content.startsWith('"↪')),true,'L1796 marks its second row with ↪');
+  // The marks are drawn for the eye only: assistive technology reads the row's number and code, not a run of ↪.
+  const read=await page.locator('.cp-code').ariaSnapshot();
+  assert.ok(read.includes('1796')&&!read.includes('↪'),`the code pane reads out ↪: ${read.slice(0,200)}`);
   assert.deepEqual(page.errors,[]);
  });
 }
@@ -104,18 +108,29 @@ async function dragRow(page,line){
  const box=await page.locator(`.cp-code-body [data-cp-line="${line}"] code`).boundingBox();
  await page.mouse.move(box.x+1,box.y+Math.min(box.height/2,8));await page.mouse.down();
  await page.mouse.move(box.x+Math.min(80,box.width-2),box.y+Math.min(box.height/2,8),{steps:4});await page.mouse.up();
- await page.waitForSelector('.cp-ask-row',{timeout:3000});
+ await page.waitForFunction(l=>document.querySelector(`.cp-code-body [data-cp-line="${l}"]`)?.classList.contains('is-selected'),line,{timeout:3000});
 }
+// Where every row and note of the code pane is on screen, and which rows show whole.
+const rowsInPane=()=>{const p=document.querySelector('.cp-scene-code .cp-code-body'),r=p.getBoundingClientRect(),top=r.top+p.clientTop,bottom=top+p.clientHeight;
+ const all=[...p.querySelectorAll('.cp-line,.cp-note')];
+ return {at:all.map(e=>Math.round(e.getBoundingClientRect().top)),whole:all.filter(e=>{const b=e.getBoundingClientRect();return b.top>=top-0.5&&b.bottom<=bottom+0.5;}).length};};
 for(const viewport of SIZES){
- test(`at ${viewport.width}×${viewport.height} picking the lowest row in view shows the ask control whole in the code pane`,{skip:asking},async t=>{
+ test(`at ${viewport.width}×${viewport.height} picking a row leaves every row of the code pane where it was, and the ask control shows whole`,{skip:asking},async t=>{
   const page=await newPage(t,viewport);await page.goto(base);await page.waitForSelector('.cp-lessons');
   for(const {n} of codeScenes(txpool)){
    await go(page,'txpool',n);await page.waitForSelector('[data-cp-kind="source"]');
-   const line=await page.evaluate(()=>{const p=document.querySelector('.cp-code-body'),r=p.getBoundingClientRect(),bottom=r.top+p.clientTop+p.clientHeight;
-    return Number([...p.querySelectorAll('.cp-line')].filter(l=>{const b=l.getBoundingClientRect();return b.top>=r.top&&b.bottom<=bottom&&l.querySelector('.cp-src')?.textContent.trim();}).at(-1).dataset.cpLine);});
-   await dragRow(page,line);
-   const shown=await page.evaluate(()=>{const p=document.querySelector('.cp-code-body'),r=p.getBoundingClientRect(),top=r.top+p.clientTop,bottom=top+p.clientHeight,b=document.querySelector('.cp-ask-open').getBoundingClientRect();return b.top>=top-0.5&&b.bottom<=bottom+0.5;});
-   assert.ok(shown,`txpool/${n}: the ask control under L${line} is cut by the pane`);
+   const before=await page.evaluate(rowsInPane);
+   // A row in the middle of the pane, then the lowest row in view.
+   const picks=await page.evaluate(()=>{const p=document.querySelector('.cp-code-body'),r=p.getBoundingClientRect(),bottom=r.top+p.clientTop+p.clientHeight;
+    const rows=[...p.querySelectorAll('.cp-line')].filter(l=>{const b=l.getBoundingClientRect();return b.top>=r.top&&b.bottom<=bottom&&l.querySelector('.cp-src')?.textContent.trim();}).map(l=>Number(l.dataset.cpLine));
+    return [rows[Math.floor(rows.length/2)],rows.at(-1)];});
+   for(const line of picks){
+    await dragRow(page,line);
+    const ask=page.getByRole('button',{name:'この部分の意味を聞く'});
+    assert.ok(await ask.isVisible(),`txpool/${n}: no ask control after picking L${line}`);
+    assert.ok(await ask.evaluate(b=>{const r=b.getBoundingClientRect();return r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth;}),`txpool/${n}: the ask control is not whole in the window`);
+    assert.deepEqual(await page.evaluate(rowsInPane),before,`txpool/${n}: picking L${line} moved the rows of the code pane`);
+   }
    await page.keyboard.press('Escape');
   }
   assert.deepEqual(page.errors,[]);

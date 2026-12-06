@@ -1,6 +1,7 @@
 // Drives the served page in Chromium through every scene of every lesson, at desktop and phone width, and the
 // local helpers (open the whole file, ask about selected lines) at the shared-screen sizes 1280×720 and 1920×1080.
-// The server runs with the stand-in claude command (fake-claude.mjs), so the helpers are on and answers are fixed.
+// The server runs with the stand-in claude command (fake-claude.mjs), so the helpers are on and answers are fixed. The
+// browser shows scrollbars, which take room as on the presenter's screen.
 import{test,before,after}from'node:test';import assert from'node:assert/strict';import fs from'node:fs';import os from'node:os';import http from'node:http';import vm from'node:vm';import path from'node:path';import{execFileSync}from'node:child_process';import{createRequire}from'node:module';import{fileURLToPath}from'node:url';
 import{createServer}from'../server.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),require=createRequire(import.meta.url);
@@ -15,7 +16,7 @@ const base=`http://127.0.0.1:${server.address().port}/`;
 const helpers=skip||(caps.source?false:`the local helpers are off here: ${caps.reason}`);
 const asking=helpers||(caps.ask?false:`asking is off here: ${caps.reason}`);
 let browser;
-before(async()=>{if(!skip)browser=await chromium.launch();});
+before(async()=>{if(!skip)browser=await chromium.launch({ignoreDefaultArgs:['--hide-scrollbars']});});
 after(async()=>{await browser?.close();server.close();});
 
 const sceneCount=l=>1+l.paragraphs.length+l.order.trails.reduce((n,t)=>n+t.steps.length,0)+(l.routes||[]).length+(l.check?.length?2:1);
@@ -271,8 +272,14 @@ test('the whole pinned file opens over a code scene with the excerpt highlighted
  if(caps.ask){
   // The scene's picked lines show in the file; lines picked there are the file's own and are dropped on return.
   assert.deepEqual(await selected(page,'.cp-file'),range(a,b),'scene selection shown in the file');
+  // Picking leaves every row of the file where it was.
+  await page.locator(`.cp-file [data-cp-line="${start-6}"]`).evaluate(l=>l.scrollIntoView({block:'start'}));
+  const rowsAt=()=>page.$$eval('.cp-file-line',ls=>ls.map(l=>Math.round(l.getBoundingClientRect().top)));
+  const at=await rowsAt();
   await dragLines(page,'.cp-file',start-6,start-5);
   assert.deepEqual(await selected(page,'.cp-file'),[start-6,start-5],'lines outside the excerpt can be picked');
+  assert.deepEqual(await rowsAt(),at,'picking moved the rows of the file');
+  assert.ok(await page.getByRole('button',{name:'この部分の意味を聞く'}).isVisible(),'the ask control is in sight beside the file');
  }
  await page.keyboard.press('Escape');
  await page.waitForSelector('.cp-viewer',{state:'detached'});
@@ -323,7 +330,7 @@ for(const viewport of [{width:1280,height:720},{width:1920,height:1080}]){
  });
 }
 
-test('lines picked with the mouse can be asked about with an empty question, and the answer is shown as text under 「AI の回答（未検証）」',{skip:asking},async t=>{
+test('lines picked with the mouse can be asked about with an empty question, and the answer is shown as text under 「AI の回答（未検証）」 with the question that was sent',{skip:asking},async t=>{
  const page=await openPage(t);
  const {path:file,end}=sample.ctx.source;
  await page.goto(base+sample.hash);await page.waitForSelector('.cp-open-file');
@@ -331,17 +338,20 @@ test('lines picked with the mouse can be asked about with an empty question, and
  const a=await page.$eval('.cp-code-body .cp-line.is-marked',l=>Number(l.dataset.cpLine)),b=Math.min(a+2,end);
  await dragLines(page,'.cp-code-body',a,b);
  assert.deepEqual(await selected(page,'.cp-code-body'),range(a,b),'the dragged lines are picked');
- // The control sits between the picked lines (with their notes) and the next line of code.
- assert.ok(await page.evaluate(b=>{const last=document.querySelector(`.cp-code-body [data-cp-line="${b}"]`).getBoundingClientRect(),next=document.querySelector(`.cp-code-body [data-cp-line="${b+1}"]`)?.getBoundingClientRect(),c=document.querySelector('.cp-ask-open').getBoundingClientRect();return c.top>=last.bottom&&(!next||c.bottom<=next.top);},b),'ask control right under the picked lines');
  const before=asked().length;
  await page.getByRole('button',{name:'この部分の意味を聞く'}).click();
  const drawer=page.getByRole('complementary',{name:'Claude に聞く'});
  assert.equal(await drawer.locator('.cp-ask-target').textContent(),`${file} L${a}–L${b}`,'the drawer shows the range');
+ assert.ok(await drawer.getByText(heading,{exact:true}).isVisible(),'the drawer names the scene it covers');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'cp-ask-question','ready to type an optional question');
  assert.equal(await page.getByRole('textbox',{name:'質問（空のままでも送れます）'}).inputValue(),'');
  await drawer.getByRole('button',{name:'送信'}).click();
  await drawer.getByText('AI の回答（未検証）').waitFor();
  assert.ok((await drawer.locator('.cp-ask-answer-text').textContent()).startsWith(`テストの回答：${file} L${a}–L${b}\n`),'the answer for those lines');
+ // Beside the answer, the question that was sent: here none was typed.
+ const sent=()=>page.evaluate(()=>{const q=[...document.querySelectorAll('.cp-ask-answer *')].find(e=>e.children.length===0&&e.textContent.startsWith('送った質問：')),t=document.querySelector('.cp-ask-answer-text');
+  return q&&{text:q.textContent,beside:q.getBoundingClientRect().bottom<=t.getBoundingClientRect().top+0.5&&t.getBoundingClientRect().top-q.getBoundingClientRect().bottom<=24};});
+ assert.deepEqual(await sent(),{text:'送った質問：（入力なし）',beside:true});
  // Claude was asked once, about those lines read from the pinned file, with the scene's heading.
  const runs=asked().slice(before);
  assert.equal(runs.length,1);
@@ -356,6 +366,7 @@ test('lines picked with the mouse can be asked about with an empty question, and
  await drawer.getByRole('button',{name:'送信'}).click();
  await page.waitForFunction(m=>document.querySelector('.cp-ask-answer-text').textContent.endsWith(m),markup);
  assert.equal(await page.locator('.cp-ask img, main img').count(),0,'no element made from the answer');
+ assert.deepEqual(await sent(),{text:'送った質問：'+markup,beside:true},'the question sent is shown as text beside its answer');
  // A long answer arrives scrolled to its start, so the reader does not hunt for it below the form. The drawer's head (its
  // title, 閉じる and the lines asked about) stays above the answer, so the way back to the explanation stays in sight.
  await page.getByRole('textbox',{name:'質問（空のままでも送れます）'}).fill('長い質問。'.repeat(150));
@@ -422,6 +433,7 @@ test('the keyboard picks lines and asks: ↓ picks the top line in view, Shift+�
  await page.keyboard.press('Control+Enter');
  await drawer.getByText('AI の回答（未検証）').waitFor();
  assert.ok((await drawer.locator('.cp-ask-answer-text').textContent()).endsWith('この2行は何をしますか'));
+ assert.ok(await drawer.getByText('送った質問：この2行は何をしますか',{exact:true}).isVisible(),'the question sent beside the answer');
  await page.keyboard.press('Escape');
  assert.equal(await drawer.isVisible(),false,'Esc closes the drawer');
  assert.equal(await page.locator('.cp-explain').isVisible(),true,'the explanation is back');

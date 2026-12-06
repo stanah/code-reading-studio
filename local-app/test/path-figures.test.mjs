@@ -3,7 +3,8 @@
 // figure lands on the code scene that marks its row, with that row and its notes whole in the code pane; a code scene's
 // small figure highlights what the scene reads and holds no links. The questions of docs/redesign/txpool-lesson.md are
 // answered from the lesson's first scene within its operation limit, each evidence row whole on arrival. The local
-// helpers are on, as in use: they add to the code header and hint.
+// helpers are on, as in use: they add to the code header and hint. The browser shows scrollbars, which take room as on
+// the presenter's screen.
 import{test,before,after}from'node:test';import assert from'node:assert/strict';import fs from'node:fs';import vm from'node:vm';import path from'node:path';import{createRequire}from'node:module';import{fileURLToPath}from'node:url';
 import{createServer}from'../server.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),require=createRequire(import.meta.url);
@@ -11,10 +12,12 @@ const data=(()=>{const c={window:{}};vm.runInNewContext(fs.readFileSync(root+'/d
 let chromium;try{({chromium}=require('playwright'));}catch{}
 const skip=chromium?false:'playwright is not installed';
 let server,browser,base;
-before(async()=>{if(skip)return;({server}=await createServer({port:0,claude:{command:process.execPath,args:[path.join(root,'local-app/test/fake-claude.mjs')]}}));base=`http://127.0.0.1:${server.address().port}/`;browser=await chromium.launch();});
+before(async()=>{if(skip)return;({server}=await createServer({port:0,claude:{command:process.execPath,args:[path.join(root,'local-app/test/fake-claude.mjs')]}}));base=`http://127.0.0.1:${server.address().port}/`;browser=await chromium.launch({ignoreDefaultArgs:['--hide-scrollbars']});});
 after(async()=>{await browser?.close();server?.close();});
 
 const sceneCount=l=>1+l.paragraphs.length+l.order.trails.reduce((n,t)=>n+t.steps.length,0)+(l.routes||[]).length+(l.check?.length?2:1);
+// Each code scene's number in a lesson, with the file its excerpt comes from.
+const sceneFiles=l=>{let n=1+l.paragraphs.length;const out=new Map();for(const t of l.order.trails){for(const s of t.steps)out.set(++n,data.contexts[s.context].source.path);n+=(l.routes||[]).filter(r=>r.afterTrail===t.id).length;}return out;};
 const withFigures=data.lessons.filter(l=>l.paragraphs.some(p=>p[2])||l.order.trails.some(t=>t.steps.some(s=>s.map)));
 const go=async(page,lesson,n)=>{await page.evaluate(h=>{location.hash=h;},`#/${lesson}/${n}`);await page.waitForFunction(n=>document.querySelector('.cp-progress')?.textContent.startsWith(`場面 ${n} /`),n);};
 // The lowest point of the scene's own content (rows inside the scrolling code pane excluded) against the fixed bar.
@@ -61,6 +64,13 @@ for(const viewport of [{width:1920,height:1080},{width:1280,height:720}]){
     if(!links.length)continue;
     const ref=lesson.paragraphs[n-2]?.[2],fig=data.figures[ref.replace(/^figure:/,'')];
     assert.equal(links.length,[...fig[fig.kind],...fig.edges].filter(x=>x.at).length,`${where}: one link per part with a source row`);
+    // A part names the file of its row; two different files never go by the same name in one figure.
+    const files=sceneFiles(lesson),named=new Map();
+    for(const x of await page.$$eval('.cp-fig:not(.cp-fig-mini) a[data-cp-fig-line]',as=>as.map(a=>({href:a.getAttribute('href'),name:a.querySelector('.cp-fig-at')?.textContent.replace(/\s*L\d+$/,'')})))){
+     const file=files.get(Number(x.href.split('/').pop()));
+     assert.ok(x.name&&file.endsWith(x.name),`${where}: ${x.href} is labelled ${x.name}, its row is in ${file}`);
+     assert.equal(named.get(x.name)??file,file,`${where}: 「${x.name}」 names both ${named.get(x.name)} and ${file}`);named.set(x.name,file);
+    }
     for(const [i,l] of links.entries()){
      assert.equal(l.kind,'nav');
      await page.locator('.cp-fig:not(.cp-fig-mini) a[data-cp-fig-line]').nth(i).click();
