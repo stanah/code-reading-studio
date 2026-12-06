@@ -22,7 +22,11 @@ test('every lesson has one primary order whose landmarks and typed links quote p
   for(const t of l.order.trails)t.steps.forEach((s,i)=>{
    assert.ok(s.landmarks.length,l.id+'/'+t.id+':'+s.context);
    for(const m of s.landmarks)assert.ok(row(s.context,m.line).includes(m.match),l.id+'/'+t.id+':'+s.context+':'+m.line);
-   if(i&&s.via.kind!=='related')assert.ok(row(s.via.from??t.steps[i-1].context,s.via.line).includes(s.via.match));
+   if(i&&!['related','continue'].includes(s.via.kind))assert.ok(row(s.via.from??t.steps[i-1].context,s.via.line).includes(s.via.match));
+   // A later part of one function is read as its continuation, never as a call or a loose relation.
+   if(i){const a=built.contexts[t.steps[i-1].context].source,b=built.contexts[s.context].source,same=a.path===b.path&&a.fn&&b.fn&&a.fn.line===b.fn.line;
+    if(s.via.kind==='continue')assert.ok(same&&b.start>a.end&&s.via.fn===b.fn.name,l.id+'/'+t.id+':'+s.context);
+    if(s.via.kind==='related')assert.ok(!same,l.id+'/'+t.id+':'+s.context+' continues '+a.fn?.name);}
   });
  }
  // Each explained line quotes its own row.
@@ -30,7 +34,7 @@ test('every lesson has one primary order whose landmarks and typed links quote p
 });
 
 test('primary order validation rejects drift, untyped links, fake call lines and foreign sources',()=>{
- const config=()=>structuredClone(inputs.orders);
+ const config=()=>structuredClone(inputs.orders),running=c=>c.lessons.find(l=>l.lesson==='startup').trails.find(t=>t.id==='running');
  const cases=[
   [c=>{c.commit='0'.repeat(40);},/pinned commit/],
   [c=>{c.lessons.pop();},/Every lesson/],
@@ -43,6 +47,14 @@ test('primary order validation rejects drift, untyped links, fake call lines and
   [c=>{const s=c.lessons.find(l=>l.lesson==='txpool').trails.find(t=>t.id==='block').steps[1];s.via.line+=1;},/link evidence/],
   [c=>{const s=c.lessons.find(l=>l.lesson==='blockchain').trails[0].steps[1];s.via.line=290;s.via.match='validate';},/related reading cannot cite/],
   [c=>{c.lessons[0].trails[0].steps[0].via={kind:'related'};},/First primary step/],
+  // startup/running reads launch_node in four later parts; reth/payload-validation reads execute_transactions, then
+  // validate_block_with_state again.
+  [c=>{running(c).steps[1].via={kind:'related'};},/continues the same function/],
+  [c=>{running(c).steps[1].via.fn='launch';},/later part of the function/],
+  [c=>{running(c).steps[1].via.why='同じ関数です';},/Only a related reading takes a reason/],
+  [c=>{const s=c.lessons.find(l=>l.lesson==='reth').trails.find(t=>t.id==='payload-validation').steps.find(s=>s.context==='area:journey-block-after-execute');s.via={kind:'continue',fn:'validate_block_with_state'};},/later part of the function/],
+  [c=>{const s=running(c).steps;[s[1],s[2]]=[s[2],s[1]];s[1].via={kind:'continue',fn:'launch_node'};s[2].via={kind:'continue',fn:'launch_node'};},/later part of the function/],
+  [c=>{c.lessons.find(l=>l.lesson==='blockchain').trails[0].steps[1].via.why=' ';},/Only a related reading takes a reason/],
   [c=>{c.lessons.find(l=>l.lesson==='rpc').trails[0].steps[0].context='startup:entry';},/existing lesson source/],
  ];
  for(const [mutate,error]of cases){const c=config();mutate(c);assert.throws(()=>validatePrimaryTrails(c,sources()),error);}

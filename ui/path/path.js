@@ -81,7 +81,9 @@
  function viaText(lesson,trail,step,si){
   const v=step.via;if(!v)return si===0?'この流れの出発点です。':'';
   const fromId=v.from||trail.steps[si-1].context,from=data.contexts[fromId];
-  if(v.kind==='related')return `「${esc(from.title)}」に関連する処理です（呼び出しではありません）。`;
+  // The same function going on is not a call: the reader keeps reading the function the previous scene was in.
+  if(v.kind==='continue')return `「${esc(from.title)}」と同じ関数 <code>${esc(v.fn)}</code> の、後の部分です（呼び出しではありません）。`;
+  if(v.kind==='related')return `「${esc(from.title)}」に関連する処理です（呼び出しではありません）。${v.why?esc(v.why):''}`;
   return `「${esc(from.title)}」の L${v.line} <code>${esc(v.match)}</code> ${esc(VIA[v.kind]||'から続きます')}。`;
  }
 

@@ -4,7 +4,7 @@
 // explained line's quoted text, and each primary-order landmark and link must still match.
 // usage: node scripts/build-path.cjs [outDir]   (default: dist)
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),cp=require('node:child_process');
-const {validatePrimaryTrails,landmarkRoles}=require('./reading-primary-trails.cjs');
+const {validatePrimaryTrails,enclosingFn,landmarkRoles}=require('./reading-primary-trails.cjs');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 
@@ -33,7 +33,7 @@ function buildData({target,course,authored,orders,routes,figures},readSource=git
   for(const l of c.lines)if(l.line<s.start||l.line>s.end||!all[l.line-1].includes(l.match))throw Error('Explained line no longer matches: '+id+' L'+l.line);
   for(const t of c.terms)if(!termExists(t))throw Error('Unknown term '+t+' in '+id);
   if(!c.title?.trim())throw Error('Missing title: '+id);
-  contexts[id]={title:c.title,intro:c.intro,terms:c.terms,lines:c.lines.map(({line,label,explanation})=>({line,label,explanation})),note:c.note,source:{path:s.path,start:s.start,end:s.end,hash:s.hash,code}};
+  contexts[id]={title:c.title,intro:c.intro,terms:c.terms,lines:c.lines.map(({line,label,explanation})=>({line,label,explanation})),note:c.note,source:{path:s.path,start:s.start,end:s.end,hash:s.hash,code,fn:enclosingFn(all,s.start,s.end)}};
  }
 
  // Each lesson's own readings are the contexts its primary order uses; validation then checks the

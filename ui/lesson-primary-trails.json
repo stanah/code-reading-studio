@@ -1352,7 +1352,8 @@
             {
               "context": "txpool:insert-loop",
               "via": {
-                "kind": "related"
+                "kind": "continue",
+                "fn": "insert_tx"
               },
               "landmarks": [
                 {
@@ -1472,7 +1473,8 @@
             {
               "context": "txpool:update-txs-next",
               "via": {
-                "kind": "related"
+                "kind": "continue",
+                "fn": "update_txs"
               },
               "landmarks": [
                 {
@@ -2691,7 +2693,8 @@
             {
               "context": "startup:services",
               "via": {
-                "kind": "related"
+                "kind": "continue",
+                "fn": "launch_node"
               },
               "landmarks": [
                 {
@@ -2724,7 +2727,8 @@
             {
               "context": "area:rpc-launch",
               "via": {
-                "kind": "related"
+                "kind": "continue",
+                "fn": "launch_node"
               },
               "landmarks": [
                 {
@@ -2747,7 +2751,8 @@
             {
               "context": "startup:orchestrator",
               "via": {
-                "kind": "related"
+                "kind": "continue",
+                "fn": "launch_node"
               },
               "landmarks": [
                 {
@@ -2815,7 +2820,8 @@
             {
               "context": "area:node-handle",
               "via": {
-                "kind": "related"
+                "kind": "continue",
+                "fn": "launch_node"
               },
               "landmarks": [
                 {
@@ -3678,7 +3684,8 @@
             {
               "context": "area:journey-block-execute-choice",
               "via": {
-                "kind": "related"
+                "kind": "continue",
+                "fn": "validate_block_with_state"
               },
               "landmarks": [
                 {

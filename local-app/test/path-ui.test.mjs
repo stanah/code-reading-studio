@@ -167,6 +167,30 @@ test('a link from a broadcast notification reads as a notification, not as a req
  assert.deepEqual(page.errors,[]);
 });
 
+// A scene that reads a later part of the function the previous scene was in names that function and says it is not
+// a call; a related reading shows its reason. Neither names a calling row.
+test('a later part of the same function reads as its continuation, and a related reading gives its reason',{skip},async t=>{
+ const links=[];
+ for(const l of data.lessons){
+  let n=1+l.paragraphs.length;
+  for(const tr of l.order.trails){
+   tr.steps.forEach((s,i)=>{n++;if(i&&['continue','related'].includes(s.via.kind))links.push({hash:`#/${l.id}/${n}`,via:s.via,from:data.contexts[tr.steps[i-1].context].title});});
+   n+=(l.routes||[]).filter(r=>r.afterTrail===tr.id).length;
+  }
+ }
+ assert.ok(links.some(x=>x.via.kind==='continue'),'the lessons read a continuation');
+ const page=await openPage(t);
+ await page.goto(base);await page.waitForSelector('.cp-lessons');
+ for(const x of links){
+  await page.evaluate(h=>{location.hash=h;},x.hash);await page.waitForSelector('.cp-via');
+  const via=await page.locator('.cp-via').textContent();
+  assert.ok(via.includes(`「${x.from}」`)&&via.includes('呼び出しではありません')&&!/L\d+ /.test(via.split('）')[0]),`${x.hash}: ${via}`);
+  if(x.via.kind==='continue')assert.ok(via.includes(`同じ関数 ${x.via.fn} の、後の部分です`),`${x.hash}: ${via}`);
+  else assert.ok(!via.includes('同じ関数')&&(!x.via.why||via.endsWith(x.via.why)),`${x.hash}: ${via}`);
+ }
+ assert.deepEqual(page.errors,[]);
+});
+
 test('次へ and 前へ move one scene, the last scene leads to the next lesson, and the home page offers to continue',{skip},async()=>{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  await page.goto(base+'#/'+data.lessons[0].id+'/1');
