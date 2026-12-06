@@ -19,7 +19,7 @@ ui/path/ ───────────────┘        │ git show <c
 
 | 場所 | 役割 |
 | --- | --- |
-| `ui/learning-content.js` | 7レッスンの本文と用語 |
+| `ui/learning-content.js` | 8レッスンの本文と用語 |
 | `ui/path-contexts.json` | 原文の抜粋82範囲、各行の説明、共通の用語 |
 | `ui/lesson-primary-trails.json` | 各レッスンの読み順。目印の行と、行どうしのつながり（call、macro、request、reply、related） |
 | `ui/path-routes.json` | 結果が呼び出し元へ戻る道を、逆向きに一行ずつ示す場面 |
