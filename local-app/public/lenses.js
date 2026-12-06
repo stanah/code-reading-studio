@@ -92,7 +92,8 @@ function render(root,{steps=[],commit='',sourceUrl,structureUrl},p={}){
  // Selection sets the starting point; all evidence required by the topic stays on this page.
  if(step)selectedSteps.sort((a,b)=>(b.id===step.id)-(a.id===step.id));
  const sources=selectedSteps.map(s=>({id:s.id,title:s.title,...rustEvidence[key][s.id]})).concat((rustSupport[key]||[]).map(s=>({...s,title:s.purpose})));
- const exampleCode=sources.map(s=>`<section class="rust-source-example" data-rust-evidence="${e(key)}:${e(s.id)}"><h2>${e(s.title)}</h2><p>${e(s.purpose)}</p><div data-help-rust-topic="${e(key)}" data-reading-help="tx:${e(s.id)}" data-help-commit="${e(commit)}" data-help-open="true"></div></section>`).join('');
+ if(root.dataset)root.dataset.readingScopeKey='rust:'+key+':'+(step?.id||'all');
+ const exampleCode=sources.map((s,i)=>`<section class="rust-source-example" data-rust-evidence="${e(key)}:${e(s.id)}"><h2>${e(s.title)}</h2><p>${e(s.purpose)}</p><div data-help-rust-topic="${e(key)}" data-reading-help="tx:${e(s.id)}" data-help-commit="${e(commit)}" data-help-open="${guided?i===0:true}" data-help-parallel-open="true"></div></section>`).join('');
  body=`<h2>必要な構文の意味を確かめる</h2><div class="toolbar">${keys.map(k=>a({lens,topic:k,...(step?{step:step.id}:{})},lessons[k].name)).join('')}</div>${lessonArticle(key,l,step,false)}${exampleCode}<h2>対応する処理を読む</h2><div class="cards">${steps.filter(s=>l.steps.includes(s.id)&&(!step||s.id===step.id)).map(s=>`<section class="card"><h2>${e(s.title)}</h2>${a({lens:'flow',step:s.id},'処理の説明へ戻る')}${evidence(s)}</section>`).join('')}</div>`;
  }
  root.innerHTML=head+body;globalThis.ReadingHelp?.mount(root);

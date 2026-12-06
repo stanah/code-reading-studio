@@ -67,9 +67,9 @@ function app({late=false,fetcher=()=>new Promise(()=>{}),path='bin/reth/src/main
  const node=id=>{
   if(elements.has(id))return elements.get(id);
   const listeners=new Map(),el={id,innerHTML:'',textContent:'',value:'',hidden:false,open:false,disabled:false,checked:false,dataset:{},style:{},classList:{toggle(){},add(){},remove(){}},
-   addEventListener(type,fn){listeners.set(type,[...(listeners.get(type)||[]),fn]);},
+   matches(selector){const tag=id==='reading-question'?'textarea':id==='atlas-explanation-picker'?'select':id==='goto-line'?'input':'other';return selector.split(',').includes(tag);},addEventListener(type,fn){listeners.set(type,[...(listeners.get(type)||[]),fn]);},
    emit(type,event={}){for(const fn of listeners.get(type)||[])fn({target:el,...event});},
-   showModal(){el.open=true;},close(){el.open=false;el.emit('close');},scrollTop:0,focused:false,focus(options){el.focused=true;el.focusOptions=options;},scrollIntoView(){el.scrolledIntoView=true;},getBoundingClientRect(){return {top:Number(el.dataset.sourceLine||0)*18,height:18};},querySelectorAll(selector){
+   showModal(){el.open=true;},close(){el.open=false;el.emit('close');},scrollTop:0,focused:false,focus(options){el.focused=true;el.focusOptions=options;if(context.document)context.document.activeElement=el;},scrollIntoView(){el.scrolledIntoView=true;},getBoundingClientRect(){return {top:Number(el.dataset.sourceLine||0)*18,height:18};},querySelectorAll(selector){
     if(selector!=='[data-reading-help]')return [];
     // Parse actual shared-renderer markup at the DOM boundary. Do not mock
     // source-range coverage or the Atlas selection decision itself.
@@ -81,7 +81,7 @@ function app({late=false,fetcher=()=>new Promise(()=>{}),path='bin/reth/src/main
  const api={...realApi,mount(el){mounts.push(el.innerHTML);},focusContext(id,line){mounts.push({focus:id,line});}};
  Object.assign(context,{URLSearchParams,AbortController,location:{search:'',pathname:'/explore.html'},setTimeout:()=>1,clearTimeout(){},fetch:fetcher,
   localStorage:{getItem(){return null;},setItem(k,v){writes.push([k,v]);}},
-  document:{getElementById:node,querySelectorAll(selector){return selector==='[data-source-line]'?sourceRows():[];},addEventListener(type,fn){events.set(type,[...(events.get(type)||[]),fn]);}},
+  document:{body:node('body'),activeElement:node('body'),getElementById:node,querySelectorAll(selector){return selector==='[data-source-line]'?sourceRows():[];},addEventListener(type,fn){events.set(type,[...(events.get(type)||[]),fn]);}},
   addEventListener(type,fn){windowEvents.set(type,[...(windowEvents.get(type)||[]),fn]);}
  });
  if(!late)context.ReadingHelp=api;
@@ -208,7 +208,7 @@ test('uncovered initial lines get raw row focus after fetch, and raw clicks refr
  await a.open([42,42]);assert.equal(a.node('atlas-selection-status').hidden,true);
  a.node('source-original').emit('click',{target:{closest:()=>a.node('source-original-summary')}});a.node('source-original').open=true;
  a.node('raw-row-10').onclick({shiftKey:false});assert.deepEqual(normal(a.read('source.selection')),[10,10]);assert.equal(a.node('atlas-selection-status').hidden,false);assert.equal(a.node('source-original').open,true);
- a.node('raw-row-42').onclick({shiftKey:false});assert.equal(a.node('atlas-selection-status').hidden,true);assert.equal(a.node('source-original').open,true,'actively used raw code remains open after selecting a covered row');
+ a.node('raw-row-42').onclick({shiftKey:false});assert.equal(a.node('raw-row-42').focused,true);assert.deepEqual(normal(a.node('raw-row-42').focusOptions),{preventScroll:true});assert.equal(a.node('atlas-selection-status').hidden,true);assert.equal(a.node('source-original').open,true,'actively used raw code remains open after selecting a covered row');
 });
 
 // Real Atlas adapter regression; consume the registry and shared HTML, not a label stub.
@@ -227,4 +227,17 @@ test('Rust topic/start variants have distinct labels and show the selected start
   assert.equal(a.mounts.at(-1).focus,variant.readings[0].context,variant.id+' manual choice starts at the chosen original');
   assert.deepEqual(normal(a.read('source.selection')),[first.start,first.start],variant.id+' preserves the original raw selection');
  }
+});
+
+// Keyboard retry owns focus only while the user has not moved elsewhere.
+test('keyboard raw retry preserves raw ownership and focuses its replacement retry control',async()=>{
+ const path='crates/ethereum/cli/src/app.rs',a=app({path,fetcher:async()=>{throw Error('blocked external fixture');}});await a.open([159,159]);a.node('reading-question').value='unsaved C8 question';a.node('source-original').emit('click',{target:{closest:()=>a.node('source-original-summary')}});a.node('source-original').open=true;const before=normal(a.read('({selection:source.selection,anchor:source.anchor,offset:source.offset,choice:source.choice,rawManual:source.rawManual})'));const focusCalls=a.mounts.filter(x=>x?.focus).length;assert.ok(focusCalls>0,'fixture initially focuses a covered preview');a.node('retry-source').focus();await a.node('retry-source').onclick();assert.equal(a.context.document.activeElement.id,'retry-source');assert.equal(a.node('reading-question').value,'unsaved C8 question');assert.equal(a.node('source-original').open,true);assert.deepEqual(normal(a.read('({selection:source.selection,anchor:source.anchor,offset:source.offset,choice:source.choice,rawManual:source.rawManual})')),before);assert.equal(a.mounts.filter(x=>x?.focus).length,focusCalls);
+});
+
+test('late raw fetch completion does not steal focus from the question editor without a raw click',async()=>{
+ let finish;const pending=new Promise(resolve=>finish=resolve),a=app({path:'crates/ethereum/cli/src/app.rs',fetcher:()=>pending});const loading=a.open([159,159]);const question=a.node('reading-question');question.value='editing while raw fetch is pending';question.focus();const before=normal(a.read('({selection:source.selection,anchor:source.anchor,offset:source.offset,choice:source.choice,rawManual:source.rawManual})'));const rawOpen=a.node('source-original').open,focusCalls=a.mounts.filter(x=>x?.focus).length;finish({ok:true,text:async()=>Array.from({length:500},(_,i)=>'line '+(i+1)).join('\n')});await loading;assert.equal(a.context.document.activeElement,question);assert.equal(question.value,'editing while raw fetch is pending');assert.equal(a.node('source-original').open,rawOpen);assert.deepEqual(normal(a.read('({selection:source.selection,anchor:source.anchor,offset:source.offset,choice:source.choice,rawManual:source.rawManual})')),before);assert.equal(a.mounts.filter(x=>x?.focus).length,focusCalls);assert.equal(a.node('raw-row-159').focused,false);
+});
+
+test('late help registry and API do not collapse raw code or focus preview while the question editor owns focus',()=>{
+ const a=app({late:true,path:'crates/ethereum/cli/src/app.rs'});a.open([159,159]);const question=a.node('reading-question');question.value='editing before help data';question.focus();const rawOpen=a.node('source-original').open;const before=normal(a.read('({selection:source.selection,anchor:source.anchor,offset:source.offset,rawManual:source.rawManual})'));a.ready();assert.equal(a.context.document.activeElement,question);assert.equal(a.node('source-original').open,rawOpen);assert.equal(question.value,'editing before help data');assert.equal(a.mounts.filter(x=>x?.focus).length,0);assert.deepEqual(normal(a.read('({selection:source.selection,anchor:source.anchor,offset:source.offset,rawManual:source.rawManual})')),before);
 });

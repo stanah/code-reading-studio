@@ -53,7 +53,8 @@ function productionFiles(root){
  const result={};
  // Exclude explicit non-production trees, not a closed allow-list of current
  // output folders. A new HTML/JS consumer in a new served folder is discovered.
- const ignored=new Set(['.git','node_modules','targets','work','outputs','test','tests','local-app/test','scripts']);
+ // docs/evaluations holds recorded evaluation evidence and probes; it is never served.
+ const ignored=new Set(['.git','node_modules','targets','work','outputs','test','tests','local-app/test','scripts','docs/evaluations']);
  const visit=dir=>{for(const e of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const rel=dir?dir+'/'+e.name:e.name;if(e.isDirectory()){if(!ignored.has(rel)&&!['.git','node_modules'].includes(e.name))visit(rel);}else if(/\.(?:html|js|mjs)$/.test(rel))result[rel]=fs.readFileSync(path.join(root,rel),'utf8');}};
  // Includes portable docs/reading-guide.html and its own copied renderer.
  visit('');
@@ -91,7 +92,7 @@ function readReviewInputs(root){
  // These are the actual meaning-bearing JSON contracts read by build-help,
  // including fields that are not copied into a route's short introduction.
  // The inventory boundary itself is deliberately not one of its own inputs.
- const files=['reading-target.json','ui/reading-help-content.json','ui/area-source-excerpts.json','ui/lesson-code-links.json','ui/journey-code-links.json','ui/operation-code-links.json','ui/file-role-code-links.json','ui/component-code-links.json','ui/area-readings.json','local-app/startup-guide.json','local-app/annotations.json'];
+ const files=['reading-target.json','ui/reading-help-content.json','ui/area-source-excerpts.json','ui/lesson-code-links.json','ui/lesson-primary-trails.json','ui/journey-code-links.json','ui/operation-code-links.json','ui/file-role-code-links.json','ui/component-code-links.json','ui/area-readings.json','local-app/startup-guide.json','local-app/annotations.json'];
  return Object.fromEntries(files.map(file=>{const text=fs.readFileSync(path.join(root,file),'utf8');JSON.parse(text);return [file,hash(text)];}));
 }
 function inventoryFingerprint({contexts,rustTopics,legacyDetails,sites,registry,reviewInputs}){

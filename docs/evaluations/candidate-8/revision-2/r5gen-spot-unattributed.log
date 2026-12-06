@@ -1,0 +1,32 @@
+== new/first
+area static {"cold-src":11,"pass":47}
+area local {"cold-src":11,"pass":47}
+journey static {"cold-src":2,"pass":104}
+journey local {"cold-src":2,"pass":104}
+operation static {"cold-src":6,"pass":80}
+operation local {"cold-src":6,"pass":80}
+legacy static {"cold-src":5,"pass":5}
+file-role static {"cold-src":19,"pass":313}
+file-role local {"cold-src":19,"pass":312,"fail":1}
+component static {"cold-src":4,"pass":50}
+rust static {"cold-src":21,"pass":193}
+rust local {"cold-src":21,"pass":193}
+guide static {"cold-src":1,"pass":31}
+guide local {"cold-src":1,"pass":31}
+startup local {"cold-nosrc":1,"cold-src":4,"pass":72}
+files local {"cold-src":1,"pass":1}
+generic-reader local {"cold-src":1,"pass":1}
+static-zoom-function static {"cold-src":1,"pass":11}
+explore-line static {"cold-src":1,"pass":1}
+== new/other
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+browserContext.close: Protocol error (Target.disposeBrowserContext): Failed to find context with id E6ABB3671553535EEDF95147D6B6CF07
+    at async /tmp/claude-0/s/009029737017/scratchpad/pw/r5gen.cjs:72:3 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.23.5
