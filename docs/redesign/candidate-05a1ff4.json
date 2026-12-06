@@ -1,0 +1,178 @@
+{
+ "candidate": "05a1ff4",
+ "criteriaVersion": 3,
+ "criteriaHash": "8d58223726d6e02d2349e71dda93bded5f7c2bd978cbf8c8cf6946c1bc90be30",
+ "runtime": {
+  "commit": "05a1ff4",
+  "dist": {
+   "index.html": "ec84e6d862d968985e43bfc2adbb721fe5c64b963d7ee11d1fe6d74e6a7e1a2e",
+   "path.js": "94aee6bb1c8b631b04d639e24510a6aa249e13379bc9228ed94136604a20847e",
+   "path.css": "31d411d6f5641dccd87a05e0e1ba0e8c7fd0e2fb20201270b9aa50b7dbbd1009",
+   "path-data.js": "ee5be3fc7efe84b5af45505557f67a74f5536edc2ca6ab7ea17aa59fccbeeda8"
+  },
+  "note": "localとstaticは同じ dist/ を配る。測定の終わりに3ファイルの hash が同じであることを確かめた。path-data.js は 39d1657 と同じ。"
+ },
+ "change": "画面下のバーに、次の場面の見出しを「次の場面：…」として出す。押せる要素は増やしていない。",
+ "sourceAlignment": {
+  "result": "pass (mechanical)",
+  "method": "build-path.cjs の照合と npm test 13件合格。新しいテストは、次の場面の名前が実際の見出しと一致すること、ボタンの文字が1行に収まること、パソコン幅でバーがコード欄を覆わないことを確かめ、39d1657 のビルドでは失敗した。",
+  "semanticReview": "説明のデータは 39d1657 と同じ。39d1657 で直した主張は pass（review-39d1657.json）、4e5dfe8 で足した主張は 20 pass / 1 needs-review で、その1件は 39d1657 で直して pass。それ以外の本文は、作り直し後に独立レビューしていない。"
+ },
+ "mechanical": {
+  "M1": {
+   "result": "pass",
+   "limit": 20,
+   "detail": "最大9（全148場面とホーム、2つの表示幅、local/static、2回）",
+   "runs": {
+    "local-run1": {
+     "desktop": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    },
+    "static-run1": {
+     "desktop": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    },
+    "local-run2": {
+     "desktop": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    },
+    "static-run2": {
+     "desktop": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 149,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     }
+    }
+   }
+  },
+  "M1b": {
+   "result": "pass",
+   "limit": 20,
+   "detail": "最大9"
+  },
+  "layoutPhone": {
+   "result": "pass",
+   "detail": "横にはみ出すページ0件（4回とも）。"
+  },
+  "M2": {
+   "result": "pass",
+   "detail": "場面の移動は「前へ／次へ」の一種類。"
+  },
+  "M3": {
+   "result": "pass",
+   "detail": "path-ui.test.mjs で全場面の押せる要素が nav か term。AI模擬のT4は2回とも3件中3件一致。"
+  },
+  "M4": {
+   "result": "pass",
+   "detail": "用語の重複定義0件。"
+  },
+  "M5": {
+   "result": "pass",
+   "detail": "静的検査0件、全場面の rendered contrast 0件、verify-studio の browser contrast（送信レッスン場面6）0件。"
+  }
+ },
+ "aiSimulated": {
+  "protocol": "39d1657 と同じ指示文（実行IDだけ ai-c5-a / ai-c5-b）。1440x1000。",
+  "runs": {
+   "ai-c5-a": "ai-05a1ff4-run-a.json",
+   "ai-c5-b": "ai-05a1ff4-run-b.json"
+  },
+  "grades": {
+   "ai-c5-a": {
+    "T1": "pass (1/2)",
+    "T2": "pass (6/10)",
+    "T3": "pass (11/20) lib.rs L500、core.rs L503 の2つ目の?、L111、L923、ハッシュでなくエラー。",
+    "T4": "pass 3/3 (5/6)",
+    "T5": "pass (2/4)"
+   },
+   "ai-c5-b": {
+    "T1": "pass (1/2)",
+    "T2": "pass (6/10)",
+    "T3": "pass (11/20) 同上（batcher.rs L77 を含む）。",
+    "T4": "pass 3/3 (3/6) 「次へ」の予測に、画面下の次の場面の見出しを使った。",
+    "T5": "pass (2/4)"
+   }
+  },
+  "protocolDeviations": [
+   "2回とも T5 を T2 の直後に行い、T3 は保存された「続きから読む」（場面6）から始めた。これまでの候補と同じ。"
+  ],
+  "supplementary": {
+   "purpose": "上の手順の違いの影響を確かめる補足の測定。保存のない新しいブラウザーで T3 だけを行った。本測定とは混ぜない。",
+   "runs": {
+    "ai-c5-fresh-a": "ai-05a1ff4-fresh-a.json",
+    "ai-c5-fresh-b": "ai-05a1ff4-fresh-b.json"
+   },
+   "grades": {
+    "ai-c5-fresh-a": "T3 pass (16/20) lib.rs L500、L503、L111、L923、ハッシュでなくエラー。",
+    "ai-c5-fresh-b": "T3 pass (16/20) 同上。"
+   }
+  },
+  "confusionCount": {
+   "ai-c5-a": 8,
+   "ai-c5-b": 11,
+   "ai-c5-fresh-a": 9,
+   "ai-c5-fresh-b": 8
+  },
+  "remainingConfusions": [
+   "場面の一覧や目次がなく、T3 は保存なしで上限20のうち16を使う",
+   "要点の場面（場面4）に答えの文があるが根拠の行がない",
+   "流れ1の要約に、まだ出ていないファイルの L102・L106 が出る",
+   "場面8・9 の長い抜粋（traits.rs、blob sidecar の L39–86）に案内がない",
+   "場面8の署名・形式の失敗と、プールでの検証の失敗の区別",
+   "場面10 の ?? の説明だけでは2つ目の?の意味が分からない",
+   "ウォレットに届くエラーの具体的な形（PoolError から EthApiError、RPCのエラーへの変換）を示していない",
+   "戻り道の各行から、もとの場面へ移れない",
+   "戻り道の場面が検証の中身（流れ3）より前にある",
+   "戻り道の途中に条件の行（batcher.rs L77）があり、戻る順か読む順かが一瞬分からない",
+   "同名の関数（add_transaction、send_raw_transaction）が層ごとにある",
+   "流れ・段・場面の数え方が並ぶ",
+   "「続きから読む」があると「最初から読む」がホームから消える"
+  ]
+ },
+ "human": "not-measured (participants 0)",
+ "verdict": "pass on the frozen criteria v3: 同じ版で、AI模擬2回が T1–T5 をすべて満たし、機械検査4回（local/static ×2）も満たした。補足の保存なしの T3 も2回とも上限内で合格。",
+ "notCovered": [
+  "人間による理解は測っていない（参加者0人）。AI模擬の合格は人間の理解の証拠ではない。",
+  "以前の画面の起動・送信経路の補足・Rustの書き方・領域の要約の52単位は、まだレッスンへ移していない（global-reading-audit.json の not-moved）。",
+  "全Rustファイルの説明はない。説明があるのは7レッスンの読み順で使う82範囲だけ。",
+  "作り直し後の本文全体の独立レビューはしていない。レビューしたのは 4e5dfe8 以降に足した・直した主張だけ。",
+  "AI模擬の課題は送信レッスンに偏っている。ほかの6レッスンの理解は課題にない。"
+ ]
+}
