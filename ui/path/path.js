@@ -342,9 +342,11 @@
   const restHtml=rest.length?`<div class="cp-fig-rest">${rest.map(nodeHtml).join('')}</div>`:'';
   const exitsHtml=exits.some(x=>x.length)?`<div class="cp-fig-exits">${L.cols.map((c,i)=>(i?'<div class="cp-fig-gap"></div>':'')+`<div class="cp-fig-cell">${exits[i].map(e=>`<div class="cp-fig-exit">${figEdgeHtml(lesson,list,L,e,'down',mini,on(e))}${nodeHtml(L.node(e.to))}</div>`).join('')}</div>`).join('')}</div>`:'';
   const body=f.frame?`<div class="cp-fig-frame"><span class="cp-fig-frame-name">${esc(f.frame)}</span>${band}${restHtml}</div>${exitsHtml}`:band+restHtml+exitsHtml;
-  const read=mini?f.edges.filter(on):[];
+  // In words, what the scene reads: the moves it reads, or else the parts it decides.
+  const edges=mini?f.edges.filter(on):[],parts=mini&&!edges.length?f[f.kind].filter(on):[];
+  const read=edges.map(e=>`${esc(L.name(e.from))} → ${esc(L.name(e.to))}：${esc(e.when)}`).concat(parts.length?[`読む箇所：${parts.map(n=>esc(n.name)).join('・')}`]:[]);
   return `<figure class="cp-fig cp-fig-${esc(f.kind)}${mini?' cp-fig-mini':''}"><figcaption class="${mini?'cp-fig-sr':'cp-fig-title'}">${mini?'図での位置：':''}${esc(f.title)}</figcaption>${body}`+
-   (mini?(read.length?`<ul class="cp-fig-read">${read.map(e=>`<li>${esc(L.name(e.from))} → ${esc(L.name(e.to))}：${esc(e.when)}</li>`).join('')}</ul>`:''):`<p class="cp-fig-caption">${esc(f.caption)}<span class="cp-fig-hint">枠や矢印を押すと、根拠の行を示す場面へ進みます。</span></p>`)+'</figure>';
+   (mini?(read.length?`<ul class="cp-fig-read">${read.map(x=>`<li>${x}</li>`).join('')}</ul>`:''):`<p class="cp-fig-caption">${esc(f.caption)}<span class="cp-fig-hint">枠や矢印を押すと、根拠の行を示す場面へ進みます。</span></p>`)+'</figure>';
  }
  // Adds the figure a scene names: in full beside a point's text, or small under a code scene's title. Returns the
  // row a figure link named when the reader arrived by one, marked as the link's target.
@@ -428,6 +430,8 @@
   const term=termOf(t.dataset.cpTerm);
   def.innerHTML=`<strong>${esc(term.name)}</strong>：${esc(term.meaning)}${term.example?`<br><span>${esc(term.example)}</span>`:''}`;
   def.hidden=false;t.setAttribute('aria-expanded','true');
+  // A definition opened low in a column that scrolls is brought into view rather than left cut off.
+  def.scrollIntoView({block:'nearest'});
  });
  // Lines picked with the mouse are read when the button is released, not while dragging.
  let dragging=false;

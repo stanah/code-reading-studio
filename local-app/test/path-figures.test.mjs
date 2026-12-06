@@ -100,18 +100,21 @@ test('text, code and figures at 1920×1080 are at least 1.25 times their size at
  }
 });
 
-// docs/redesign/txpool-lesson.md fixes four questions, the rows that answer each, and at most 15 operations from the
-// lesson's first scene. The facilitator moves with 次へ, a part of a full figure, or the browser's back; each listed row
-// must show whole, with its notes, as the scene opens: the pane is not scrolled.
-const TXPOOL='crates/transaction-pool/src/pool/txpool.rs';
+// docs/redesign/txpool-lesson.md fixes four questions, the rows that answer each (P3's rows as amended on 2026-12-06),
+// and at most 15 operations from the lesson's first scene. The facilitator moves with 次へ, a part of a full figure, or the
+// browser's back; each listed row must show whole, with its notes, as the scene opens: the pane is not scrolled.
+const TXPOOL='crates/transaction-pool/src/pool/txpool.rs',STATE='crates/transaction-pool/src/pool/state.rs',TREE='crates/engine/tree/src/tree/mod.rs',MAINT='crates/transaction-pool/src/maintain.rs';
 const QUESTIONS={
- P1:[['next'],['part','subpool','queued'],['see','crates/transaction-pool/src/pool/state.rs',192,204]],
+ P1:[['next'],['part','subpool','queued'],['see',STATE,192,204]],
  P2:[['next'],['part','subpool','e-gap-arrive'],['see',TXPOOL,2252,2252],['next'],['see',TXPOOL,1687,1688],['next'],['see',TXPOOL,1733,1735]],
- P3:[['next'],['part','subpool','e-fee-up'],['see',TXPOOL,332,341]],
- P4:[['next'],['next'],['next'],['next'],['part','block','e-notify'],['see','crates/engine/tree/src/tree/mod.rs',2907,2907],['back'],
-  ['part','block','e-call-pool'],['see','crates/transaction-pool/src/maintain.rs',508,508],['back'],
+ P3:[['next'],['part','subpool','e-fee-up'],['see',TXPOOL,1800,1801],['next'],['next'],['see',TXPOOL,332,341]],
+ P4:[['next'],['next'],['next'],['next'],['part','block','e-notify'],['see',TREE,2907,2907],['back'],
+  ['part','block','e-call-pool'],['see',MAINT,508,508],['back'],
   ['part','block','prune'],['see',TXPOOL,724,726],['back'],['part','block','fees'],['see',TXPOOL,741,741],['see',TXPOOL,745,745]],
 };
+// The same rows must also show whole when their scene is reached by 次へ from the scene before it, the way a group reads
+// the lesson in order.
+const EVIDENCE=Object.values(QUESTIONS).flat().filter(([k])=>k==='see').map(([,file,a,b])=>({file,a,b}));
 const LIMIT=15;
 for(const viewport of [{width:1920,height:1080},{width:1280,height:720}]){
  test(`txpool P1–P4 at ${viewport.width}×${viewport.height}: each evidence row shows whole with its notes on arrival, within ${LIMIT} operations`,{skip},async()=>{
@@ -138,6 +141,23 @@ for(const viewport of [{width:1920,height:1080},{width:1280,height:720}]){
    assert.ok(ops<=LIMIT,`${id}: ${ops} operations`);
   }
   assert.deepEqual(errors,[]);
+  await page.close();
+ });
+
+ test(`txpool P1–P4 at ${viewport.width}×${viewport.height}: each evidence row shows whole with its notes when its scene is reached by 次へ`,{skip},async()=>{
+  const lesson=data.lessons.find(l=>l.id==='txpool'),page=await browser.newPage({viewport});
+  await page.goto(base);await page.waitForSelector('.cp-lessons');
+  let n=1+lesson.paragraphs.length;const scenes=[];
+  for(const t of lesson.order.trails){for(const s of t.steps){n++;scenes.push({n,source:data.contexts[s.context].source});}n+=(lesson.routes||[]).filter(r=>r.afterTrail===t.id).length;}
+  for(const {file,a,b} of EVIDENCE){
+   const at=scenes.filter(x=>x.source.path===file&&x.source.start<=a&&b<=x.source.end);
+   assert.ok(at.length,`no scene shows ${file} L${a}–L${b}`);
+   for(const {n} of at){
+    await go(page,'txpool',n-1);await page.getByRole('link',{name:'次へ →'}).click();
+    await page.waitForFunction(n=>document.querySelector('.cp-progress')?.textContent.startsWith(`場面 ${n} /`)&&document.querySelector('.cp-open-file'),n);
+    assert.deepEqual(await page.evaluate(hiddenRows,[a,b]),[],`scene ${n}: rows of ${file.split('/').pop()} L${a}–L${b} out of view on arrival by 次へ`);
+   }
+  }
   await page.close();
  });
 

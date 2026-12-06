@@ -99,7 +99,7 @@ test('the build refuses figures whose rows, ends, focus or links do not match th
   [x=>{x.figures.commit='0'.repeat(40);},/Pinned commit differs/],
   [x=>{edge(x,'subpool','e-fee-up').at.match='not on this row';},/Figure row no longer matches/],
   [x=>{edge(x,'subpool','e-fee-up').at.line=99999;},/Figure row no longer matches/],
-  [x=>{edge(x,'subpool','e-fee-up').at={context:'txpool:update-basefee',line:326,match:'std::mem::swap'};},/not a marked line of txpool/],
+  [x=>{edge(x,'subpool','e-fee-up').at={context:'txpool:tx-fees',line:1797,match:'Ordering::Greater | Ordering::Equal'};},/not a marked line of txpool/],
   [x=>{edge(x,'subpool','e-fee-up').to='nowhere';},/known ends/],
   [x=>{delete edge(x,'block','e-notify').kind;},/a kind/],
   [x=>{edge(x,'subpool','e-fee-up').kind='call';},/a kind/],

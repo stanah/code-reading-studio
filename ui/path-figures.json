@@ -11,7 +11,7 @@
     {
      "id": "queued",
      "name": "Queued",
-     "meaning": "nonce の抜けや残高不足で、上位4つの旗のどれかがない",
+     "meaning": "nonce の抜け、残高不足、前の取引が Pending でない、のどれか",
      "at": {
       "context": "txpool:subpool-from",
       "line": 199,
@@ -21,7 +21,7 @@
     {
      "id": "pending",
      "name": "Pending",
-     "meaning": "6つの旗がすべてそろっている",
+     "meaning": "条件の旗がすべてそろっている",
      "at": {
       "context": "txpool:subpool-from",
       "line": 194,
@@ -31,7 +31,7 @@
     {
      "id": "basefee",
      "name": "BaseFee",
-     "meaning": "手数料の上限が base fee に届かない",
+     "meaning": "手数料の旗だけが欠けている",
      "at": {
       "context": "txpool:subpool-from",
       "line": 202,
@@ -65,62 +65,73 @@
      "at": {
       "context": "txpool:insert-loop",
       "line": 2252,
-      "match": "tx.state.insert(TxState::NO_NONCE_GAPS)"
+      "match": "tx.state.insert(TxState::NO_NONCE_GAPS);"
      }
     },
     {
      "id": "e-gap-block",
      "from": "queued",
      "to": "pending",
-     "when": "ブロックの後、nonce の抜けがなくなった",
+     "when": "ブロックの後、抜けが埋まった",
      "at": {
       "context": "txpool:update-txs",
       "line": 1688,
-      "match": "tx.state.insert(TxState::NO_NONCE_GAPS)"
+      "match": "tx.state.insert(TxState::NO_NONCE_GAPS);"
      }
     },
     {
      "id": "e-balance-up",
      "from": "queued",
      "to": "pending",
-     "when": "ブロックの後、残高で払えるようになった",
+     "when": "ブロックの後、残高が足りた",
      "at": {
       "context": "txpool:update-txs",
       "line": 1695,
-      "match": "tx.state.insert(TxState::ENOUGH_BALANCE)"
+      "match": "tx.state.insert(TxState::ENOUGH_BALANCE);"
      }
     },
     {
      "id": "e-balance-down",
      "from": "pending",
      "to": "queued",
-     "when": "ブロックの後、残高で払えなくなった",
+     "when": "ブロックの後、残高が足りない",
      "at": {
       "context": "txpool:update-txs",
       "line": 1693,
-      "match": "tx.state.remove(TxState::ENOUGH_BALANCE)"
+      "match": "tx.state.remove(TxState::ENOUGH_BALANCE);"
+     }
+    },
+    {
+     "id": "e-parked",
+     "from": "pending",
+     "to": "queued",
+     "when": "ブロックの後、前の取引が Pending でない",
+     "at": {
+      "context": "txpool:update-txs-next",
+      "line": 1762,
+      "match": "tx.state.remove(TxState::NO_PARKED_ANCESTORS);"
      }
     },
     {
      "id": "e-fee-up",
      "from": "pending",
      "to": "basefee",
-     "when": "base fee が上がり、手数料の上限を超えた",
+     "when": "base fee が上がり、上限に届かない",
      "at": {
-      "context": "txpool:update-basefee",
-      "line": 340,
-      "match": "tx.state.remove(TxState::ENOUGH_FEE_CAP_BLOCK)"
+      "context": "txpool:tx-fees",
+      "line": 1801,
+      "match": "tx.state.remove(TxState::ENOUGH_FEE_CAP_BLOCK);"
      }
     },
     {
      "id": "e-fee-down",
      "from": "basefee",
      "to": "pending",
-     "when": "base fee が下がり、手数料の上限以下になった",
+     "when": "base fee が下がり、上限に届く",
      "at": {
       "context": "txpool:tx-fees",
       "line": 1798,
-      "match": "tx.state.insert(TxState::ENOUGH_FEE_CAP_BLOCK)"
+      "match": "tx.state.insert(TxState::ENOUGH_FEE_CAP_BLOCK);"
      }
     },
     {
@@ -129,9 +140,9 @@
      "to": "removed",
      "when": "ブロックに入った",
      "at": {
-      "context": "txpool:canonical-change",
+      "context": "txpool:canonical-prune",
       "line": 725,
-      "match": "self.prune_transaction_by_hash(tx_hash)"
+      "match": "if self.prune_transaction_by_hash(tx_hash).is_some() {"
      }
     }
    ]
@@ -147,9 +158,9 @@
      "short": "tree",
      "meaning": "採用中の履歴を新しいブロックへ進める",
      "at": {
-      "context": "area:journey-block-canonical-state",
+      "context": "txpool:tree-notify",
       "line": 2899,
-      "match": "update_chain(chain_update)"
+      "match": "self.canonical_in_memory_state.update_chain(chain_update);"
      }
     },
     {
@@ -160,18 +171,18 @@
      "at": {
       "context": "txpool:maintain-commit",
       "line": 439,
-      "match": "CanonStateNotification::Commit { new } =>"
+      "match": "CanonStateNotification::Commit { new } => {"
      }
     },
     {
      "id": "pool",
      "name": "Pool → PoolInner",
      "short": "Pool",
-     "meaning": "TxPool を書き換える権利を取る",
+     "meaning": "受け取った更新を、PoolInner へそのまま渡す",
      "at": {
       "context": "txpool:pool-forward",
       "line": 860,
-      "match": "self.pool.on_canonical_state_change(update)"
+      "match": "self.pool.on_canonical_state_change(update);"
      }
     },
     {
@@ -179,36 +190,36 @@
      "name": "1. 取引を消す",
      "short": "1 消す",
      "meaning": "ブロックに入った取引",
-     "group": "TxPool::on_canonical_state_change",
      "at": {
-      "context": "txpool:canonical-change",
+      "context": "txpool:canonical-prune",
       "line": 725,
-      "match": "self.prune_transaction_by_hash(tx_hash)"
-     }
+      "match": "if self.prune_transaction_by_hash(tx_hash).is_some() {"
+     },
+     "group": "TxPool::on_canonical_state_change"
     },
     {
      "id": "accounts",
      "name": "2. 口座と base fee で付け直す",
      "short": "2 付け直す",
-     "meaning": "nonce と残高、新しい base fee で旗を付け直して移す。base fee が前回すべてを見直したときから変わっていれば、すべての取引が対象",
-     "group": "TxPool::on_canonical_state_change",
+     "meaning": "変わった口座の取引の旗を、nonce・残高・新しい base fee で付け直して移す。base fee が前にすべての取引を付け直したときと違えば、すべての取引が対象",
      "at": {
-      "context": "txpool:canonical-change",
+      "context": "txpool:canonical-fees",
       "line": 741,
-      "match": "self.update_accounts(changed_senders)"
-     }
+      "match": "let mut outcome = self.update_accounts(changed_senders);"
+     },
+     "group": "TxPool::on_canonical_state_change"
     },
     {
      "id": "fees",
      "name": "3. 前の base fee と比べる",
      "short": "3 比べる",
-     "meaning": "違えば update_basefee を呼ぶ。2. ですべての取引を見直した後なら、update_basefee が移す取引は残っていない",
-     "group": "TxPool::on_canonical_state_change",
+     "meaning": "base fee か blob fee が前と違えば update_basefee を呼ぶ。2. ですべての取引を付け直した後なら、移す取引は残っていない",
      "at": {
-      "context": "txpool:canonical-change",
+      "context": "txpool:canonical-fees",
       "line": 745,
-      "match": "self.apply_fee_updates(prev_base_fee, prev_blob_fee, &mut outcome)"
-     }
+      "match": "self.apply_fee_updates(prev_base_fee, prev_blob_fee, &mut outcome);"
+     },
+     "group": "TxPool::on_canonical_state_change"
     }
    ],
    "edges": [
@@ -219,9 +230,9 @@
      "kind": "notify",
      "when": "通知（返事を待たない）",
      "at": {
-      "context": "area:journey-block-canonical-state",
+      "context": "txpool:tree-notify",
       "line": 2907,
-      "match": "notify_canon_state(notification)"
+      "match": "self.canonical_in_memory_state.notify_canon_state(notification);"
      }
     },
     {
@@ -231,9 +242,9 @@
      "kind": "call",
      "when": "呼ぶ",
      "at": {
-      "context": "txpool:maintain-commit",
+      "context": "txpool:maintain-update",
       "line": 508,
-      "match": "pool.on_canonical_state_change(update)"
+      "match": "pool.on_canonical_state_change(update);"
      }
     },
     {
@@ -241,11 +252,11 @@
      "from": "pool",
      "to": "prune",
      "kind": "call",
-     "when": "呼ぶ",
+     "when": "書き換える権利（write）を取って呼ぶ",
      "at": {
       "context": "txpool:inner-forward",
       "line": 544,
-      "match": "self.pool.write().on_canonical_state_change("
+      "match": "let outcome = self.pool.write().on_canonical_state_change("
      }
     }
    ]
