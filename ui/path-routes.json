@@ -8,7 +8,7 @@
    "lesson": "send",
    "afterTrail": "batch-to-pool",
    "title": "検証に失敗した取引の結果が、RPCの呼び出し元へ戻る道",
-   "lead": "ここまでの二つの流れは、呼び出す向きに読みました。この場面では、検証に失敗した結果がどの行を通って戻るかを、逆の向きに一行ずつたどります。転送先のRPCを設定していない通常の経路の場合です。",
+   "lead": "ここまでの二つの流れは、呼び出す向きに読みました。この場面では、検証に失敗した結果がどの行を通って戻るかを、逆の向きに一行ずつたどります。転送先のRPCを設定せず、追加担当が依頼を1件ずつプールへ渡す場合です。",
    "rows": [
     {"context": "tx:pool", "line": 500, "match": "let tx = self.validate(origin, transaction).await;", "role": "call", "note": "取引を検証し、その結果をtxとして受け取ります。結果は、有効か、不正（Invalid）か、検証できなかった（Error）かのどれかです。"},
     {"context": "tx:pool", "line": 501, "match": "self.pool.add_transactions(origin, std::iter::once(tx))", "role": "call", "note": "検証の結果txを、そのまま内部プールへの追加に渡します。"},
@@ -17,6 +17,7 @@
     {"context": "area:send-pool-limit", "line": 687, "match": "let (result, meta) = self.add_transaction(&mut pool, origin, tx, timestamp);", "role": "call", "note": "その結果をresultとして受け取ります。"},
     {"context": "area:send-pool-limit", "line": 741, "match": "results", "role": "result", "note": "取引ごとの結果を並べたものを返します。"},
     {"context": "tx:pool", "line": 502, "match": "results.pop()", "role": "result", "note": "1件分の結果を取り出して返します。ここではエラーの結果です。"},
+    {"context": "tx:batch", "line": 77, "match": "if batch.len() == 1 {", "role": "condition", "note": "追加担当がまとめて取り出した依頼が1件だけの場合です。この場合はL78から、L71–72の処理で1件ずつ扱います。複数件の場合はL91またはL101でまとめて扱い、この場面の道は通りません。"},
     {"context": "tx:batch", "line": 71, "match": "let pool_result = pool.add_transaction(origin, pool_tx).await;", "role": "call", "note": "追加担当が、その結果をpool_resultとして受け取ります。"},
     {"context": "tx:batch", "line": 72, "match": "let _ = response_tx.send(pool_result);", "role": "reply", "note": "依頼してきたRPC側の返答口へ、結果を送ります。"},
     {"context": "tx:queue", "line": 503, "match": "Ok(response_rx.await??)", "role": "wait", "note": "RPC側が返答を受け取ります。1つ目の?は返答を受け取れなかった場合、2つ目の?は受け取った結果がエラーの場合に、この関数をエラーで終えます。"},
