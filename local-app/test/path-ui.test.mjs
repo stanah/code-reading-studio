@@ -47,9 +47,10 @@ const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const selected=(page,pane)=>page.$$eval(pane+' .is-selected',ls=>ls.map(l=>Number(l.dataset.cpLine)));
 // What the stand-in claude command received, one entry per run.
 const asked=()=>fs.existsSync(fakeLog)?fs.readFileSync(fakeLog,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l)):[];
-// Selects lines a..b of a code pane by dragging the mouse across their text, as a reader does.
-async function dragLines(page,pane,a,b){
- await page.locator(`${pane} [data-cp-line="${a}"]`).evaluate(l=>l.scrollIntoView({block:'start'}));
+// Selects lines a..b of a code pane by dragging the mouse across their text, as a reader does. Line a is first scrolled
+// to the pane's top unless it is to stay where it is.
+async function dragLines(page,pane,a,b,{stay=false}={}){
+ if(!stay)await page.locator(`${pane} [data-cp-line="${a}"]`).evaluate(l=>l.scrollIntoView({block:'start'}));
  const box=n=>page.locator(`${pane} [data-cp-line="${n}"] code`).boundingBox(),from=await box(a),to=await box(b);
  await page.mouse.move(from.x+1,from.y+from.height/2);await page.mouse.down();
  await page.mouse.move(to.x+Math.min(40,to.width-2),to.y+to.height/2,{steps:5});await page.mouse.up();
@@ -244,7 +245,7 @@ test('without the local server (static hosting, a non-JSON or failed answer, ano
   await dragLines(page,'.cp-code-body',a,a+1);
   assert.ok(await page.evaluate(()=>!getSelection().isCollapsed),name+': text selection still works');
   assert.deepEqual((await page.evaluate(interactive)).filter(x=>!['nav','term'].includes(x.kind)),[],name+': only nav and term');
-  assert.equal(await page.locator('.cp-open-file, .cp-viewer, .cp-ask-row, .cp-ask').count(),0,name+': neither helper');
+  assert.equal(await page.locator('.cp-open-file, .cp-viewer, .cp-ask-pick, .cp-ask').count(),0,name+': neither helper');
   // The static failure is the 404 above and nothing else.
   assert.deepEqual(page.errors.filter(e=>!/404|Failed to load resource|ERR_FAILED/.test(e)),[],name);
  }
@@ -272,14 +273,15 @@ test('the whole pinned file opens over a code scene with the excerpt highlighted
  if(caps.ask){
   // The scene's picked lines show in the file; lines picked there are the file's own and are dropped on return.
   assert.deepEqual(await selected(page,'.cp-file'),range(a,b),'scene selection shown in the file');
-  // Picking leaves every row of the file where it was.
-  await page.locator(`.cp-file [data-cp-line="${start-6}"]`).evaluate(l=>l.scrollIntoView({block:'start'}));
+  // Picking rows that show whole leaves every row of the file where it was. (A row cut at the pane's edge is scrolled
+  // into sight by the browser itself as the drag selects it.)
+  await page.locator(`.cp-file [data-cp-line="${start-6}"]`).evaluate(l=>l.scrollIntoView({block:'center'}));
   const rowsAt=()=>page.$$eval('.cp-file-line',ls=>ls.map(l=>Math.round(l.getBoundingClientRect().top)));
   const at=await rowsAt();
-  await dragLines(page,'.cp-file',start-6,start-5);
+  await dragLines(page,'.cp-file',start-6,start-5,{stay:true});
   assert.deepEqual(await selected(page,'.cp-file'),[start-6,start-5],'lines outside the excerpt can be picked');
   assert.deepEqual(await rowsAt(),at,'picking moved the rows of the file');
-  assert.ok(await page.getByRole('button',{name:'この部分の意味を聞く'}).isVisible(),'the ask control is in sight beside the file');
+  assert.ok(await page.locator('.cp-viewer').getByRole('button',{name:'この部分の意味を聞く'}).isVisible(),'the ask control is in sight in the file\'s bar');
  }
  await page.keyboard.press('Escape');
  await page.waitForSelector('.cp-viewer',{state:'detached'});

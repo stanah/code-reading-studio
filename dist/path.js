@@ -111,7 +111,7 @@
    return `<div class="cp-line${tg?' is-marked':''}${wrap?' cp-wrap':''}" data-cp-line="${line}"><span class="cp-ln">${line}</span><span class="cp-tag-slot">${tg?`<span class="cp-tag">${tg.map(esc).join('・')}</span>`:''}</span>${codeText(code,wrap)}</div>`+
     ns.map(n=>`<div class="cp-note" data-cp-note-for="${line}"><span class="cp-note-head">L${line}${n.role?' · '+esc(n.role):''}</span>${n.text?`<span class="cp-note-text">${ref(n.text)}</span>`:''}</div>`).join('');
   }).join('');
-  return `<div class="cp-code" role="region" aria-label="原文 ${esc(ctx.source.path)} L${ctx.source.start}–${ctx.source.end}"><p class="cp-code-file">${esc(ctx.source.path)} <span>L${ctx.source.start}–${ctx.source.end} · Reth ${esc(data.version)}</span></p><div class="cp-code-body">${rows}</div></div>`;
+  return `<div class="cp-code" role="region" aria-label="原文 ${esc(ctx.source.path)} L${ctx.source.start}–${ctx.source.end}"><p class="cp-code-file"><span class="cp-code-path">${esc(ctx.source.path)} <span class="cp-code-range">L${ctx.source.start}–${ctx.source.end} · Reth ${esc(data.version)}</span></span></p><div class="cp-code-body">${rows}</div></div>`;
  }
  // One row of source: its indentation, then its text. A row that wraps breaks preferably before a . or after ( , or ::
  // (Chromium breaks at <wbr> even in white-space:pre, so a row that stays one row high gets none).
@@ -179,7 +179,7 @@
  // Adds the helpers to the code scene on screen. Runs after every render and once more when the capabilities arrive.
  function decorate(){
   const code=current&&root.querySelector('.cp-scene-code .cp-code');if(!code)return;
-  if(caps.source&&!code.querySelector('.cp-open-file'))code.querySelector('.cp-code-file').insertAdjacentHTML('afterbegin','<button type="button" class="cp-open-file" data-cp-kind="source">ファイル全体を開く</button>');
+  if(caps.source&&!code.querySelector('.cp-open-file'))code.querySelector('.cp-code-file').insertAdjacentHTML('beforeend','<button type="button" class="cp-open-file" data-cp-kind="source">ファイル全体を開く</button>');
   if(caps.ask){
    pickable(code.querySelector('.cp-code-body'),'原文');
    root.querySelector('.cp-scene-code .cp-hint').textContent=HINT+ASK_HINT;
@@ -196,24 +196,19 @@
  const codeBody=()=>caps.ask?(viewer?root.querySelector('.cp-file'):current&&root.querySelector('.cp-scene-code .cp-code-body')):null;
  const codePath=()=>(viewer||current).path;
 
- // Shows the picked lines and, right under them, the control that asks about them.
+ // Shows the picked lines, and the control that asks about them in the bar above the code (the code header, or the whole
+ // file's bar): never among the rows, so picking moves no row, and always in sight.
  function paintSelection(){
   const body=codeBody();if(!body)return;
-  body.querySelector('.cp-ask-row')?.remove();
-  const sel=selection?.path===codePath()?selection:null;let last=null;
-  for(const l of body.querySelectorAll('[data-cp-line]')){const n=Number(l.dataset.cpLine),on=!!sel&&n>=sel.start&&n<=sel.end;l.classList.toggle('is-selected',on);if(on)last=l;}
-  if(!last)return;
-  while(last.nextElementSibling?.classList.contains('cp-note'))last=last.nextElementSibling;
+  const sel=selection?.path===codePath()?selection:null;
+  for(const l of body.querySelectorAll('[data-cp-line]')){const n=Number(l.dataset.cpLine);l.classList.toggle('is-selected',!!sel&&n>=sel.start&&n<=sel.end);}
+  const bar=viewer?root.querySelector('.cp-viewer-bar'):root.querySelector('.cp-scene-code .cp-code-file');if(!bar)return;
+  const pick=bar.querySelector('.cp-ask-pick')||bar.appendChild(Object.assign(document.createElement('span'),{className:'cp-ask-pick'}));
+  pick.hidden=!sel;if(!sel)return;
   const size=sel.end-sel.start+1;
-  last.insertAdjacentHTML('afterend',`<div class="cp-ask-row">${size>MAX_ASK_LINES?`<span class="cp-ask-limit">聞けるのは ${MAX_ASK_LINES} 行までです（いま ${size} 行）</span>`:`<button type="button" class="cp-ask-open" data-cp-kind="ask"${ask.phase==='sending'?' disabled':''}>この部分の意味を聞く</button>`}<span class="cp-ask-lines">L${sel.start}–L${sel.end}</span></div>`);
+  pick.innerHTML=size>MAX_ASK_LINES?`<span class="cp-ask-limit">聞けるのは ${MAX_ASK_LINES} 行までです（いま ${size} 行）</span>`:`<button type="button" class="cp-ask-open" data-cp-kind="ask"${ask.phase==='sending'?' disabled':''}>この部分の意味を聞く</button><span class="cp-ask-lines">L${sel.start}–L${sel.end}</span>`;
  }
  function setSelection(s){selection=s;cursor=s&&{anchor:s.start,line:s.end};paintSelection();}
- // After the reader picks lines, the control under them is brought whole into the code pane, which alone scrolls.
- function revealAsk(){
-  const body=codeBody(),row=body?.querySelector('.cp-ask-row');if(!row)return;
-  const b=body.getBoundingClientRect(),r=row.getBoundingClientRect(),top=b.top+body.clientTop,bottom=top+body.clientHeight;
-  if(r.bottom>bottom)body.scrollTop+=Math.ceil(r.bottom-bottom)+4;else if(r.top<top)body.scrollTop-=Math.ceil(top-r.top)+4;
- }
 
  // The lines whose code text a mouse selection covers. A selection that only touches a line's edge (a triple click
  // ends at the start of the next line) does not take that line.
@@ -228,7 +223,7 @@
    if(range.compareBoundaryPoints(Range.END_TO_END,r)<0)r.setEnd(range.endContainer,range.endOffset);
    if(r.toString())lines.push(Number(l.dataset.cpLine));
   }
-  if(lines.length){setSelection({path:codePath(),start:lines[0],end:lines.at(-1)});revealAsk();}
+  if(lines.length)setSelection({path:codePath(),start:lines[0],end:lines.at(-1)});
  }
 
  // ↓ / ↑ pick one line (the first time, the top line in view); with Shift they extend the range; Enter asks.
@@ -245,17 +240,16 @@
    selection={path:codePath(),start:Math.min(anchor,line),end:Math.max(anchor,line)};cursor={anchor,line};paintSelection();
   }
   body.querySelector(`[data-cp-line="${cursor.line}"]`).scrollIntoView({block:'nearest'});
-  revealAsk();
  }
 
  // Asking is a small state machine: closed → ready(selection, question draft) → sending → answered | failed, and from
  // answered or failed back to ready (new lines) or sending (same lines). Nothing leaves sending but its result, so a
  // request is never sent twice and its answer is never dropped.
  const ASK_NEXT={closed:{open:'ready'},ready:{open:'ready',send:'sending',close:'closed'},sending:{answer:'answered',fail:'failed'},answered:{open:'ready',send:'sending',close:'closed'},failed:{open:'ready',send:'sending',close:'closed'}};
- const ask={phase:'closed',selection:null,scene:'',answer:'',error:'',since:0};
+ const ask={phase:'closed',selection:null,scene:'',question:'',answer:'',error:'',since:0};
  const drawer=document.createElement('aside');
  drawer.className='cp-ask';drawer.hidden=true;drawer.setAttribute('aria-label','Claude に聞く');
- drawer.innerHTML='<div class="cp-ask-head"><div class="cp-ask-head-row"><p class="cp-ask-title">この部分の意味を聞く</p><button type="button" class="cp-ask-close" data-cp-kind="ask">閉じる</button></div><p class="cp-ask-target"></p></div><label class="cp-ask-label" for="cp-ask-question">質問（空のままでも送れます）</label><textarea id="cp-ask-question" class="cp-ask-question" data-cp-kind="ask" rows="3" maxlength="1000"></textarea><button type="button" class="cp-btn cp-btn-main cp-ask-send" data-cp-kind="ask">送信</button><p class="cp-ask-status" role="status">Claude が答えています…（最大 3 分） <span class="cp-ask-elapsed" aria-hidden="true"></span></p><p class="cp-ask-error" role="alert"></p><section class="cp-ask-answer"><p class="cp-ask-answer-label">AI の回答（未検証）</p><div class="cp-ask-answer-text"></div></section>';
+ drawer.innerHTML='<div class="cp-ask-head"><div class="cp-ask-head-row"><p class="cp-ask-title">この部分の意味を聞く</p><button type="button" class="cp-ask-close" data-cp-kind="ask">閉じる</button></div><p class="cp-ask-scene"></p><p class="cp-ask-target"></p></div><label class="cp-ask-label" for="cp-ask-question">質問（空のままでも送れます）</label><textarea id="cp-ask-question" class="cp-ask-question" data-cp-kind="ask" rows="3" maxlength="1000"></textarea><button type="button" class="cp-btn cp-btn-main cp-ask-send" data-cp-kind="ask">送信</button><p class="cp-ask-status" role="status">Claude が答えています…（最大 3 分） <span class="cp-ask-elapsed" aria-hidden="true"></span></p><p class="cp-ask-error" role="alert"></p><section class="cp-ask-answer"><p class="cp-ask-answer-label">AI の回答（未検証）</p><p class="cp-ask-asked"></p><div class="cp-ask-answer-text"></div></section>';
  const part=s=>drawer.querySelector(s);
  function askTo(event,patch){
   const next=ASK_NEXT[ask.phase][event];if(!next)return false;
@@ -264,11 +258,14 @@
  function paintAsk(){
   const {phase,selection:s}=ask,sending=phase==='sending';
   if(s)part('.cp-ask-target').textContent=`${s.path} L${s.start}–L${s.end}`;
+  // The drawer covers the explanation, so it names the scene it was opened from; the answer shows what it answers.
+  part('.cp-ask-scene').textContent=ask.scene;
   part('.cp-ask-question').readOnly=sending;part('.cp-ask-send').disabled=sending;part('.cp-ask-close').disabled=sending;
   drawer.setAttribute('aria-busy',String(sending));
   part('.cp-ask-status').hidden=!sending;part('.cp-ask-elapsed').textContent=sending?'0 秒':'';
   part('.cp-ask-error').hidden=phase!=='failed';part('.cp-ask-error').textContent=phase==='failed'?ask.error:'';
   part('.cp-ask-answer').hidden=phase!=='answered';part('.cp-ask-answer-text').textContent=phase==='answered'?ask.answer:'';
+  part('.cp-ask-asked').textContent=phase==='answered'?`送った質問：${ask.question||'（入力なし）'}`:'';
   placeAsk();paintSelection();
  }
  // The drawer takes the explanation's place beside the code (or opens beside the whole file), so it never covers
@@ -288,7 +285,7 @@
  function closeAsk(){if(askTo('close'))codeBody()?.focus({preventScroll:true});}
  async function sendAsk(){
   const question=part('.cp-ask-question').value.trim(),{path,start,end}=ask.selection;
-  if(!askTo('send',{answer:'',error:'',since:Date.now()}))return;
+  if(!askTo('send',{question,answer:'',error:'',since:Date.now()}))return;
   const tick=setInterval(()=>{part('.cp-ask-elapsed').textContent=`${Math.round((Date.now()-ask.since)/1000)} 秒`;},1000);
   let result;
   try{
@@ -362,26 +359,29 @@
    else exits[Math.max(a,0)].push(e);
   }
   const node=id=>nodes.find(n=>n.id===id);
-  return {cols,gaps,exits,rest:nodes.filter(n=>!n.outside&&colOf(n.id)<0),node,name:id=>node(id).name};
+  // A part names its row's file by the shortest end of the path that no other file of the figure shares (tree/mod.rs).
+  const paths=[...new Set([...nodes,...f.edges].filter(x=>x.at).map(x=>data.contexts[x.at.context].source.path))];
+  const file=p=>{const parts=p.split('/');let k=1;while(paths.some(q=>q!==p&&('/'+q).endsWith('/'+parts.slice(-k).join('/'))))k++;return parts.slice(-k).join('/');};
+  return {cols,gaps,exits,rest:nodes.filter(n=>!n.outside&&colOf(n.id)<0),node,name:id=>node(id).name,file};
  }
  function figLink(lesson,list,x,cls,body,mini){
   if(mini||!x.at)return `<span class="${cls}">${body}</span>`;
   return `<a class="${cls}" data-cp-kind="nav" data-cp-fig-line="${x.at.line}" href="${href(lesson.id,figSceneOf(lesson,list,x.at.context))}">${body}</a>`;
  }
- const figAt=x=>x.at?`<span class="cp-fig-at">${esc(data.contexts[x.at.context].source.path.split('/').pop())} L${x.at.line}</span>`:'';
- function figNodeHtml(lesson,list,n,mini,focus){
+ const figAt=(L,x)=>x.at?`<span class="cp-fig-at">${esc(L.file(data.contexts[x.at.context].source.path))} L${x.at.line}</span>`:'';
+ function figNodeHtml(lesson,list,L,n,mini,focus){
   const cls='cp-fig-node'+(n.outside?' cp-fig-out':'')+(focus?.includes(n.id)?' cp-fig-on':'');
-  return figLink(lesson,list,n,cls,mini?`<strong class="cp-fig-name">${esc(n.short||n.name)}</strong>`:`<strong class="cp-fig-name">${esc(n.name)}</strong> <span class="cp-fig-meaning">${esc(n.meaning)}</span> ${figAt(n)}`,mini);
+  return figLink(lesson,list,n,cls,mini?`<strong class="cp-fig-name">${esc(n.short||n.name)}</strong>`:`<strong class="cp-fig-name">${esc(n.name)}</strong> <span class="cp-fig-meaning">${esc(n.meaning)}</span> ${figAt(L,n)}`,mini);
  }
  function figEdgeHtml(lesson,list,L,e,dir,mini,on){
   const cls='cp-fig-edge'+(e.kind==='notify'?' cp-fig-notify':'')+(on?' cp-fig-on':'');
-  return figLink(lesson,list,e,cls,`<span class="cp-fig-arrow" data-cp-dir="${dir}"></span><span class="cp-fig-label"><span class="cp-fig-sr">${esc(L.name(e.from))} から ${esc(L.name(e.to))} へ：</span>${mini?'':`<span class="cp-fig-when">${esc(e.when)}</span> ${figAt(e)}`}</span>`,mini);
+  return figLink(lesson,list,e,cls,`<span class="cp-fig-arrow" data-cp-dir="${dir}"></span><span class="cp-fig-label"><span class="cp-fig-sr">${esc(L.name(e.from))} から ${esc(L.name(e.to))} へ：</span>${mini?'':`<span class="cp-fig-when">${esc(e.when)}</span> ${figAt(L,e)}`}</span>`,mini);
  }
  // focus is null for the full figure, or the ids a code scene reads. Small, a gap shows one arrow per
  // direction, highlighted when the scene reads any edge it stands for, and parts off the band show only
  // when the scene reads them.
  function figureHtml(lesson,list,f,focus){
-  const mini=!!focus,L=figLayout(f),on=x=>!!focus?.includes(x.id),nodeHtml=n=>figNodeHtml(lesson,list,n,mini,focus);
+  const mini=!!focus,L=figLayout(f),on=x=>!!focus?.includes(x.id),nodeHtml=n=>figNodeHtml(lesson,list,L,n,mini,focus);
   const col=c=>c.group?`<div class="cp-fig-group">${mini?'':`<span class="cp-fig-group-name">${esc(c.group)}</span>`}<div class="cp-fig-group-nodes">${c.nodes.map(nodeHtml).join('')}</div></div>`:nodeHtml(c.nodes[0]);
   const gap=g=>`<div class="cp-fig-gap">${(mini?['fwd','back'].map(d=>g.filter(x=>x.dir===d)).filter(x=>x.length).map(x=>({...x[0],on:x.some(y=>on(y.e))})):g.map(x=>({...x,on:false}))).map(x=>figEdgeHtml(lesson,list,L,x.e,x.dir,mini,x.on)).join('')}</div>`;
   const band=`<div class="cp-fig-band">${L.cols.map((c,i)=>(i?gap(L.gaps[i-1]):'')+`<div class="cp-fig-cell${c.group?' cp-fig-cell-group':''}">${col(c)}</div>`).join('')}</div>`;
@@ -470,7 +470,7 @@
   if(e.target.closest('.cp-ask-close'))return closeAsk();
   // A plain click in the code (no text selected) lets go of the picked lines; a click on the pane's scrollbar does not.
   const body=codeBody(),onBar=e.target===body&&(e.offsetX>=body.clientWidth||e.offsetY>=body.clientHeight);
-  if(body?.contains(e.target)&&!onBar&&!e.target.closest('.cp-ask-row')&&getSelection().isCollapsed)return setSelection(null);
+  if(body?.contains(e.target)&&!onBar&&getSelection().isCollapsed)return setSelection(null);
   const t=e.target.closest('[data-cp-kind="term"]');if(!t)return;
   const box=t.closest('.cp-terms'),def=box.querySelector('.cp-term-def'),open=t.getAttribute('aria-expanded')==='true';
   for(const b of box.querySelectorAll('[data-cp-kind="term"]'))b.setAttribute('aria-expanded','false');
@@ -483,7 +483,7 @@
  });
  // Lines picked with the mouse are read when the button is released, not while dragging.
  let dragging=false;
- root.addEventListener('pointerdown',e=>{dragging=!!codeBody()?.contains(e.target)&&!e.target.closest('.cp-ask-row');});
+ root.addEventListener('pointerdown',e=>{dragging=!!codeBody()?.contains(e.target);});
  addEventListener('pointerup',()=>{if(dragging){dragging=false;setTimeout(takeMouseSelection);}});
  root.addEventListener('keydown',e=>{
   if(e.target===part('.cp-ask-question')&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();return sendAsk();}

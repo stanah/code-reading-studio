@@ -77,8 +77,9 @@ h2{font-size:1.375rem;line-height:1.45;margin:.25rem 0 .75rem}
 .cp-note .cp-ref{color:var(--cp-note-head)}
 .cp-explain,.cp-explain code{overflow-wrap:anywhere}
 .cp-code{background:var(--cp-code-bg);color:var(--cp-code-text);border-radius:.625rem;overflow:hidden}
-.cp-code-file{margin:0;padding:.5rem .875rem;font:.75rem/1.6 var(--cp-mono);color:var(--cp-code-text);border-bottom:1px solid #2c3b36;word-break:break-all}
-.cp-code-file span{color:var(--cp-code-ln)}
+.cp-code-file{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;margin:0;padding:.5rem .875rem;font:.75rem/1.6 var(--cp-mono);color:var(--cp-code-text);border-bottom:1px solid #2c3b36}
+.cp-code-path{flex:1 1 auto;min-width:0;word-break:break-all}
+.cp-code-range{color:var(--cp-code-ln)}
 .cp-code-body{min-height:15rem;overflow:auto;padding:.375rem 0}
 .cp-line{display:flex;font:.8125rem/1.65 var(--cp-mono);white-space:pre}
 .cp-line code,.cp-file-line code{font-size:inherit;padding-right:.875rem}
@@ -90,14 +91,14 @@ h2{font-size:1.375rem;line-height:1.45;margin:.25rem 0 .75rem}
 .cp-note{margin:2px .625rem .375rem calc(3.25rem + 7em);padding:.375rem .625rem;border-left:3px solid var(--cp-note-head);background:var(--cp-note-bg);color:var(--cp-note-text);font:.875rem/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;white-space:normal}
 .cp-note-head{display:block;color:var(--cp-note-head);font-size:.75rem;font-weight:700}
 
-.cp-open-file{float:right;margin:-2px 0 0 .75rem;padding:2px .625rem;border:1px solid var(--cp-code-ln);border-radius:.375rem;background:transparent;color:var(--cp-code-text);font:600 .75rem/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;cursor:pointer}
+.cp-open-file{order:2;flex:none;margin:-2px 0;padding:2px .625rem;border:1px solid var(--cp-code-ln);border-radius:.375rem;background:transparent;color:var(--cp-code-text);font:600 .75rem/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;cursor:pointer}
 .cp-open-file:hover{border-color:var(--cp-code-text)}
 
 /* The whole pinned file (local server only), over the scene between the header and the navigation bar. */
 .cp-viewer{position:fixed;z-index:1;top:var(--cp-header-h);bottom:var(--cp-nav-h);left:0;right:0;display:flex;flex-direction:column;gap:.625rem;padding:.75rem 1.25rem;background:var(--cp-bg)}
 .cp-viewer>*{width:100%;max-width:80rem;margin:0 auto}
 .cp-viewer-bar{flex:none;display:flex;align-items:center;gap:.875rem}
-.cp-viewer-file{margin:0;min-width:0;font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}
+.cp-viewer-file{flex:1 1 auto;margin:0;min-width:0;font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}
 .cp-viewer-file span{margin-left:.625rem;color:var(--cp-muted);font-size:.8125rem}
 .cp-viewer-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:1.5rem}
 .cp-file{position:relative;overflow:auto;padding:.375rem 0;border-radius:.625rem;background:var(--cp-code-bg);color:var(--cp-code-text)}
@@ -110,11 +111,16 @@ h2{font-size:1.375rem;line-height:1.45;margin:.25rem 0 .75rem}
 /* Asking Claude about picked lines (local server only). The drawer takes the explanation's place beside the code. */
 .cp-line.is-selected,.cp-file-line.is-selected{background:var(--cp-pick-bg);box-shadow:inset 3px 0 0 var(--cp-pick-edge)}
 .cp-code-body:focus-visible,.cp-file:focus-visible{outline:3px solid var(--cp-pick-edge);outline-offset:-3px}
-.cp-ask-row{position:sticky;left:0;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .625rem;padding:.25rem .75rem .375rem 4rem;user-select:none;font:.875rem/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
-.cp-ask-open{padding:.25rem .75rem;border:0;border-radius:.375rem;background:var(--cp-pick-edge);color:#10202f;font:inherit;font-weight:700;cursor:pointer}
+/* The control that asks about picked lines sits in the bar above the code (path.js paintSelection), as low as the
+   bar's other button, so it neither moves a row nor makes the bar taller. */
+.cp-ask-pick{order:1;flex:none;display:flex;align-items:center;gap:.5rem;font:600 .75rem/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.cp-ask-pick[hidden]{display:none}
+.cp-ask-open{margin:-2px 0;padding:3px .625rem;border:0;border-radius:.375rem;background:var(--cp-pick-edge);color:#10202f;font:inherit;font-weight:700;cursor:pointer}
 .cp-ask-open:disabled{opacity:.55;cursor:default}
-.cp-ask-lines{color:var(--cp-code-ln);font:.75rem/1.5 var(--cp-mono)}
+.cp-ask-lines{color:var(--cp-code-ln);font:.75rem/1.6 var(--cp-mono)}
+.cp-viewer-bar .cp-ask-lines{color:var(--cp-muted)}
 .cp-ask-limit{color:var(--cp-note-text)}
+.cp-viewer-bar .cp-ask-limit{color:var(--cp-text)}
 .cp-ask{display:flex;flex-direction:column;align-items:stretch;gap:.625rem;min-height:0;overflow:auto;padding:1rem 1.125rem;border:1px solid var(--cp-line);border-radius:.625rem;background:var(--cp-surface)}
 /* The head (title, 閉じる, the lines asked about) stays at the drawer's top while the answer below it scrolls. */
 .cp-ask-head{position:sticky;z-index:1;top:-1rem;margin:-1rem -1.125rem 0;padding:1rem 1.125rem .5rem;border-bottom:1px solid var(--cp-line);background:var(--cp-surface)}
@@ -122,6 +128,7 @@ h2{font-size:1.375rem;line-height:1.45;margin:.25rem 0 .75rem}
 .cp-ask-title{margin:0;font-size:1.0625rem;font-weight:700}
 .cp-ask-close{min-height:2.25rem;padding:.25rem .75rem;border:1px solid var(--cp-line);border-radius:.375rem;background:var(--cp-surface);color:var(--cp-text);font:inherit;font-size:.875rem;cursor:pointer}
 .cp-ask-close:disabled{color:#8a9792;cursor:default}
+.cp-ask-scene{margin:.25rem 0 0;font-size:.875rem;font-weight:600;overflow-wrap:anywhere}
 .cp-ask-target{margin:.25rem 0 0;color:var(--cp-muted);font:.8125rem/1.5 var(--cp-mono);overflow-wrap:anywhere}
 .cp-ask-label{font-size:.875rem;font-weight:600}
 .cp-ask-question{width:100%;min-height:4.6em;resize:vertical;padding:.5rem .625rem;border:1px solid var(--cp-muted);border-radius:.375rem;background:var(--cp-surface);color:var(--cp-text);font:inherit;font-size:.9375rem;line-height:1.5}
@@ -131,6 +138,8 @@ h2{font-size:1.375rem;line-height:1.45;margin:.25rem 0 .75rem}
 .cp-ask-error{margin:0;padding:.5rem .625rem;border-left:3px solid var(--cp-error);background:var(--cp-error-bg);color:var(--cp-error);font-size:.875rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .cp-ask-answer{padding:.625rem .75rem;border-left:3px solid var(--cp-ai);background:var(--cp-ai-bg)}
 .cp-ask-answer-label{margin:0 0 .25rem;color:var(--cp-ai);font-size:.8125rem;font-weight:700}
+/* The question that was sent, right above its answer; a long one shows its first three lines (the form above has it all). */
+.cp-ask-asked{display:-webkit-box;margin:0 0 .375rem;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;color:var(--cp-text);font-size:.875rem;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
 .cp-ask-answer-text{color:var(--cp-text);font-size:.9375rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .cp-viewer-main.is-asking{grid-template-columns:minmax(17.5rem,38%) minmax(0,1fr)}
 
@@ -147,6 +156,9 @@ h2{font-size:1.375rem;line-height:1.45;margin:.25rem 0 .75rem}
  main{padding-bottom:var(--cp-nav-h)}
  .cp-nav{height:var(--cp-nav-h)}
  .cp-next{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ /* The bars above the code keep one row whatever they hold (the ask control comes and goes): the file's name gives way. */
+ .cp-code-file{flex-wrap:nowrap}
+ .cp-code-path,.cp-viewer-file{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  .cp-lesson.cp-scene-code{display:flex;flex-direction:column;height:calc(100vh - var(--cp-header-h));padding-top:1rem;padding-bottom:calc(var(--cp-nav-h) + .75rem)}
  .cp-scene-code .cp-scene{flex:1;min-height:0;display:flex;flex-direction:column}
  .cp-scene-code .cp-split{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
@@ -159,7 +171,7 @@ h2{font-size:1.375rem;line-height:1.45;margin:.25rem 0 .75rem}
  .cp-src{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
  .cp-wrap .cp-src,.cp-file-line .cp-src{overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere}
  .cp-ln,.cp-file-ln{position:relative;overflow:hidden}
- .cp-ln::after,.cp-file-ln::after{content:"↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪";position:absolute;top:1.65em;right:.75rem;white-space:pre;color:var(--cp-code-ln);font-weight:400}
+ .cp-ln::after,.cp-file-ln::after{content:"↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪" / "";position:absolute;top:1.65em;right:.75rem;white-space:pre;color:var(--cp-code-ln);font-weight:400}
  .cp-scene-code .cp-explain{overflow:auto;padding-top:0}
  /* The scene's heading stays at the top of its column when the column scrolls (a term opened low in it). */
  .cp-scene-code .cp-explain>h2.cp-focus{position:sticky;top:0;z-index:1;margin:0 0 .5rem;padding:1.125rem 0 .25rem;background:var(--cp-surface)}
