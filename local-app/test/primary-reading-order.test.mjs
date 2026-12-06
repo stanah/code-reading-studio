@@ -73,3 +73,23 @@ test('the build refuses excerpts, notes and terms that no longer match the pinne
  const drifted=p=>{const text=require('node:child_process').execFileSync('git',['-C',root+'/targets/reth','show',inputs.target.commit+':'+p],{encoding:'utf8',maxBuffer:64<<20});if(p!==ctx.source.path)return text;const lines=text.split('\n');lines[ctx.source.start-1]+=' ';return lines.join('\n');};
  assert.throws(()=>buildData(fresh(),drifted),/Pinned source differs/);
 });
+
+test('the build refuses figures whose rows, ends, focus or links do not match the lesson',()=>{
+ const lesson=x=>x.course.lessons.find(l=>l.id==='txpool'),trail=(x,id)=>x.orders.lessons.find(l=>l.lesson==='txpool').trails.find(t=>t.id===id);
+ const edge=(x,f,id)=>x.figures.figures[f].edges.find(e=>e.id===id);
+ const cases=[
+  [x=>{x.figures.commit='0'.repeat(40);},/Pinned commit differs/],
+  [x=>{edge(x,'subpool','e-fee-up').at.match='not on this row';},/Figure row no longer matches/],
+  [x=>{edge(x,'subpool','e-fee-up').at.line=99999;},/Figure row no longer matches/],
+  [x=>{edge(x,'subpool','e-fee-up').at={context:'txpool:update-basefee',line:326,match:'std::mem::swap'};},/not a marked line of txpool/],
+  [x=>{edge(x,'subpool','e-fee-up').to='nowhere';},/known ends/],
+  [x=>{delete edge(x,'block','e-notify').kind;},/a kind/],
+  [x=>{edge(x,'subpool','e-fee-up').kind='call';},/a kind/],
+  [x=>{x.figures.figures.subpool.states[1].id='queued';},/unique/],
+  [x=>{delete x.figures.figures.subpool.states[0].at;},/source row/],
+  [x=>{lesson(x).paragraphs[0][2]='figure:nope';},/Unknown figure in txpool/],
+  [x=>{trail(x,'nonce').steps[0].map.focus=['nope'];},/Unknown figure or focus/],
+  [x=>{x.figures.figures.extra=structuredClone(x.figures.figures.block);},/Figures not used by any lesson: extra/],
+ ];
+ for(const [mutate,error]of cases){const x=fresh();mutate(x);assert.throws(()=>buildData(x),error,String(error));}
+});

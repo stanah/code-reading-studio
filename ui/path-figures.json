@@ -1,0 +1,246 @@
+{
+ "commit": "3d592ece6de8c4559987416a544fc215fd6d6921",
+ "note": "レッスンの図。状態（または段階）と、移る条件を描く。各 at は ui/path-contexts.json の抜粋の行で、scripts/build-path.cjs が固定コミットの字句と照合し、図を使うレッスンの読み順でその行が強調されることを確かめる。",
+ "figures": {
+  "subpool": {
+   "kind": "states",
+   "title": "TxPool の中の SubPool と、移る主な条件",
+   "caption": "枠の中の4つが SubPool で、取引はどれか1つに入ります。矢印は、ほかの旗がそろっている場合の主な移動です。",
+   "states": [
+    {
+     "id": "queued",
+     "name": "Queued",
+     "meaning": "nonce の抜けや残高不足で、上位4つの旗のどれかがない",
+     "at": {
+      "context": "txpool:subpool-from",
+      "line": 199,
+      "match": "TxState::BASE_FEE_POOL_BITS"
+     }
+    },
+    {
+     "id": "pending",
+     "name": "Pending",
+     "meaning": "6つの旗がすべてそろっている",
+     "at": {
+      "context": "txpool:subpool-from",
+      "line": 194,
+      "match": "value.is_pending()"
+     }
+    },
+    {
+     "id": "basefee",
+     "name": "BaseFee",
+     "meaning": "手数料の上限が base fee に届かない",
+     "at": {
+      "context": "txpool:subpool-from",
+      "line": 202,
+      "match": "Self::BaseFee"
+     }
+    },
+    {
+     "id": "blob",
+     "name": "Blob",
+     "meaning": "Pending でない blob 取引（このレッスンでは扱わない）",
+     "at": {
+      "context": "txpool:subpool-from",
+      "line": 196,
+      "match": "value.is_blob()"
+     }
+    },
+    {
+     "id": "removed",
+     "name": "プールから削除",
+     "meaning": "どの SubPool からも消える",
+     "outside": true
+    }
+   ],
+   "edges": [
+    {
+     "id": "e-gap-arrive",
+     "from": "queued",
+     "to": "pending",
+     "when": "抜けていた nonce の取引が届いた",
+     "at": {
+      "context": "txpool:insert-loop",
+      "line": 2252,
+      "match": "tx.state.insert(TxState::NO_NONCE_GAPS)"
+     }
+    },
+    {
+     "id": "e-gap-block",
+     "from": "queued",
+     "to": "pending",
+     "when": "ブロックで口座の nonce が進み、次の取引になった",
+     "at": {
+      "context": "txpool:update-txs",
+      "line": 1688,
+      "match": "tx.state.insert(TxState::NO_NONCE_GAPS)"
+     }
+    },
+    {
+     "id": "e-balance-up",
+     "from": "queued",
+     "to": "pending",
+     "when": "ブロックの後、残高で払えるようになった",
+     "at": {
+      "context": "txpool:update-txs",
+      "line": 1695,
+      "match": "tx.state.insert(TxState::ENOUGH_BALANCE)"
+     }
+    },
+    {
+     "id": "e-balance-down",
+     "from": "pending",
+     "to": "queued",
+     "when": "ブロックの後、残高で払えなくなった",
+     "at": {
+      "context": "txpool:update-txs",
+      "line": 1693,
+      "match": "tx.state.remove(TxState::ENOUGH_BALANCE)"
+     }
+    },
+    {
+     "id": "e-fee-up",
+     "from": "pending",
+     "to": "basefee",
+     "when": "base fee が上がり、手数料の上限が届かなくなった",
+     "at": {
+      "context": "txpool:update-basefee",
+      "line": 340,
+      "match": "tx.state.remove(TxState::ENOUGH_FEE_CAP_BLOCK)"
+     }
+    },
+    {
+     "id": "e-fee-down",
+     "from": "basefee",
+     "to": "pending",
+     "when": "base fee が下がり、手数料の上限が届いた",
+     "at": {
+      "context": "txpool:tx-fees",
+      "line": 1798,
+      "match": "tx.state.insert(TxState::ENOUGH_FEE_CAP_BLOCK)"
+     }
+    },
+    {
+     "id": "e-mined",
+     "from": "pending",
+     "to": "removed",
+     "when": "ブロックに入った",
+     "at": {
+      "context": "txpool:canonical-change",
+      "line": 725,
+      "match": "self.prune_transaction_by_hash(tx_hash)"
+     }
+    }
+   ]
+  },
+  "block": {
+   "kind": "steps",
+   "title": "ブロックが来たとき、プールが見直すまで",
+   "caption": "実線の矢印は関数の呼び出し、点線の矢印は返事を待たない通知です。TxPool の中の 1、2、3 は、一つの関数の中の順番です。",
+   "steps": [
+    {
+     "id": "tree",
+     "name": "engine tree",
+     "meaning": "採用中の履歴を新しいブロックへ進める",
+     "at": {
+      "context": "area:journey-block-canonical-state",
+      "line": 2899,
+      "match": "update_chain(chain_update)"
+     }
+    },
+    {
+     "id": "maint",
+     "name": "txpool maintenance task",
+     "meaning": "次のブロックの base fee、変わった口座、ブロックに入った取引を集める",
+     "at": {
+      "context": "txpool:maintain-commit",
+      "line": 439,
+      "match": "CanonStateNotification::Commit { new } =>"
+     }
+    },
+    {
+     "id": "pool",
+     "name": "Pool → PoolInner",
+     "meaning": "TxPool を書き換える権利を取る",
+     "at": {
+      "context": "txpool:pool-forward",
+      "line": 860,
+      "match": "self.pool.on_canonical_state_change(update)"
+     }
+    },
+    {
+     "id": "prune",
+     "name": "1. 取引を消す",
+     "meaning": "ブロックに入った取引",
+     "group": "TxPool::on_canonical_state_change",
+     "at": {
+      "context": "txpool:canonical-change",
+      "line": 725,
+      "match": "self.prune_transaction_by_hash(tx_hash)"
+     }
+    },
+    {
+     "id": "accounts",
+     "name": "2. 口座で付け直す",
+     "meaning": "nonce と残高、新しい base fee で旗を付け直して移す",
+     "group": "TxPool::on_canonical_state_change",
+     "at": {
+      "context": "txpool:canonical-change",
+      "line": 741,
+      "match": "self.update_accounts(changed_senders)"
+     }
+    },
+    {
+     "id": "fees",
+     "name": "3. base fee で移す",
+     "meaning": "前の base fee と比べて移す",
+     "group": "TxPool::on_canonical_state_change",
+     "at": {
+      "context": "txpool:canonical-change",
+      "line": 745,
+      "match": "self.apply_fee_updates(prev_base_fee, prev_blob_fee, &mut outcome)"
+     }
+    }
+   ],
+   "edges": [
+    {
+     "id": "e-notify",
+     "from": "tree",
+     "to": "maint",
+     "kind": "notify",
+     "when": "通知（返事を待たない）",
+     "at": {
+      "context": "area:journey-block-canonical-state",
+      "line": 2907,
+      "match": "notify_canon_state(notification)"
+     }
+    },
+    {
+     "id": "e-call-pool",
+     "from": "maint",
+     "to": "pool",
+     "kind": "call",
+     "when": "呼ぶ",
+     "at": {
+      "context": "txpool:maintain-commit",
+      "line": 508,
+      "match": "pool.on_canonical_state_change(update)"
+     }
+    },
+    {
+     "id": "e-call-txpool",
+     "from": "pool",
+     "to": "prune",
+     "kind": "call",
+     "when": "呼ぶ",
+     "at": {
+      "context": "txpool:inner-forward",
+      "line": 544,
+      "match": "self.pool.write().on_canonical_state_change("
+     }
+    }
+   ]
+  }
+ }
+}

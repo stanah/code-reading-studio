@@ -1,5 +1,5 @@
 // Builds the single-path reader into dist/: the page (ui/path), and path-data.js with the lessons
-// as ordered scenes and only the source excerpts their primary reading orders use.
+// as ordered scenes, only the source excerpts their primary reading orders use, and the lesson figures.
 // Every excerpt is re-read from the pinned Reth commit on each build: the content hash, each
 // explained line's quoted text, and each primary-order landmark and link must still match.
 // usage: node scripts/build-path.cjs [outDir]   (default: dist)
@@ -10,14 +10,14 @@ const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 
 function loadInputs(){
  const course=(()=>{const c={window:{}};c.globalThis=c;vm.runInNewContext(read('ui/learning-content.js'),c);return c.window.READING_COURSE;})();
- return {target:JSON.parse(read('reading-target.json')),course,authored:JSON.parse(read('ui/path-contexts.json')),orders:JSON.parse(read('ui/lesson-primary-trails.json')),routes:JSON.parse(read('ui/path-routes.json'))};
+ return {target:JSON.parse(read('reading-target.json')),course,authored:JSON.parse(read('ui/path-contexts.json')),orders:JSON.parse(read('ui/lesson-primary-trails.json')),routes:JSON.parse(read('ui/path-routes.json')),figures:JSON.parse(read('ui/path-figures.json'))};
 }
 const gitSource=commit=>p=>cp.execFileSync('git',['-C',path.join(root,'targets/reth'),'show',commit+':'+p],{encoding:'utf8',maxBuffer:64<<20});
 
 // Returns the data the page reads, or throws when any excerpt, explained line, term or primary-order link
 // no longer matches the pinned source. readSource(path) returns a file's text at the pinned commit.
-function buildData({target,course,authored,orders,routes},readSource=gitSource(target.commit)){
- if(authored.commit!==target.commit||orders.commit!==target.commit||routes.commit!==target.commit)throw Error('Pinned commit differs from reading-target.json');
+function buildData({target,course,authored,orders,routes,figures},readSource=gitSource(target.commit)){
+ if([authored,orders,routes,figures].some(x=>x.commit!==target.commit))throw Error('Pinned commit differs from reading-target.json');
  // A term is either shared (authored.terms) or a lesson's own ("lesson:<id>:<n>"). Each name is defined once.
  const lessonTerm=key=>{const m=/^lesson:([a-z]+):(\d+)$/.exec(key);return m?course.lessons.find(l=>l.id===m[1])?.terms?.[Number(m[2])]:null;};
  const termExists=key=>!!(authored.terms[key]||lessonTerm(key));
@@ -59,14 +59,52 @@ function buildData({target,course,authored,orders,routes},readSource=gitSource(t
    if(!ROLES.includes(row.role)||!row.note?.trim())throw Error('Route row needs a role and a note: '+where);
   }
  }
+ checkFigures(figures.figures,course.lessons,checked,contexts);
  const lessons=course.lessons.map(l=>{
   const order=checked.find(p=>p.lesson===l.id);
   return {id:l.id,title:l.title,group:l.group,question:l.question,goal:l.goal,lead:l.lead,paragraphs:l.paragraphs,diagram:l.diagram,check:l.check,bridge:l.bridge,
    terms:(l.terms||[]).map(([name,meaning])=>({name,meaning})),sources:(l.sources||[]).map(([title,url])=>({title,url})),
    routes:routes.routes.filter(r=>r.lesson===l.id).map(r=>({id:r.id,afterTrail:r.afterTrail,title:r.title,lead:r.lead,rows:r.rows.map(({context,line,role,note})=>{const c=contexts[context];return {context,path:c.source.path,line,role,note,code:c.source.code.split('\n')[line-c.source.start]};})})),
-   order:{question:order.question,trails:order.trails.map(t=>({id:t.id,title:t.title,steps:t.steps.map(s=>({context:s.context,via:s.via||null,landmarks:s.landmarks.map(({line,match,role})=>({line,match,role}))}))}))}};
+   order:{question:order.question,trails:order.trails.map(t=>({id:t.id,title:t.title,steps:t.steps.map(s=>({context:s.context,via:s.via||null,landmarks:s.landmarks.map(({line,match,role})=>({line,match,role})),map:s.map||null}))}))}};
  });
- return {data:{commit:target.commit,version:target.version,repository:target.repository,lessons,contexts,terms:authored.terms},sourceFiles:files.size};
+ return {data:{commit:target.commit,version:target.version,repository:target.repository,lessons,contexts,terms:authored.terms,figures:figures.figures},sourceFiles:files.size};
+}
+
+// A figure draws states (or steps) and the conditions that move between them. Each node or edge that
+// carries a source row ("at") is a link to the code scene that shows that row, so the row must be one
+// the page marks: a landmark of a step in every lesson that shows the figure.
+function checkFigures(figs,lessons,orders,contexts){
+ const used=new Set();
+ for(const [id,f] of Object.entries(figs)){
+  const nodes=f[f.kind];
+  if(!['states','steps'].includes(f.kind)||!Array.isArray(nodes)||!nodes.length||!f.title?.trim()||!f.caption?.trim()||!Array.isArray(f.edges))throw Error('Invalid figure: '+id);
+  const ids=[...nodes,...f.edges].map(x=>x.id),nodeIds=new Set(nodes.map(n=>n.id));
+  if(ids.some(x=>typeof x!=='string'||!x.trim())||new Set(ids).size!==ids.length)throw Error('Figure ids must be unique: '+id);
+  for(const n of nodes)if(!n.name?.trim()||!n.meaning?.trim()||(!n.at&&!n.outside))throw Error('Figure node needs a name, a meaning and a source row: '+id+'/'+n.id);
+  for(const e of f.edges)if(!nodeIds.has(e.from)||!nodeIds.has(e.to)||!e.when?.trim()||!e.at||(f.kind==='steps')!==['call','notify'].includes(e.kind))throw Error('Figure edge needs known ends, a condition, a source row and (between steps) a kind: '+id+'/'+e.id);
+  for(const x of [...nodes,...f.edges].filter(x=>x.at)){
+   const {context,line,match}=x.at,s=contexts[context]?.source;
+   if(!s||!Number.isInteger(line)||line<s.start||line>s.end||!match?.trim()||!s.code.split('\n')[line-s.start].includes(match))throw Error('Figure row no longer matches: '+id+'/'+x.id);
+  }
+ }
+ for(const l of lessons){
+  const steps=orders.find(o=>o.lesson===l.id).trails.flatMap(t=>t.steps),shown=new Set();
+  for(const p of l.paragraphs){if(p.length<3)continue;const m=/^figure:(.+)$/.exec(p[2]);if(!m||!figs[m[1]])throw Error('Unknown figure in '+l.id+': '+p[2]);shown.add(m[1]);}
+  for(const s of steps){
+   if(!s.map)continue;const f=figs[s.map.figure];
+   if(!f||!Array.isArray(s.map.focus)||!s.map.focus.length||!s.map.focus.every(x=>[...f[f.kind],...f.edges].some(n=>n.id===x)))throw Error('Unknown figure or focus in '+l.id+':'+s.context);
+   shown.add(s.map.figure);
+  }
+  for(const id of shown){
+   used.add(id);const f=figs[id];
+   for(const x of [...f[f.kind],...f.edges].filter(x=>x.at)){
+    const step=steps.find(s=>s.context===x.at.context);
+    if(!step?.landmarks.some(m=>m.line===x.at.line))throw Error('Figure row is not a marked line of '+l.id+': '+id+'/'+x.id);
+   }
+  }
+ }
+ const unused=Object.keys(figs).filter(id=>!used.has(id));
+ if(unused.length)throw Error('Figures not used by any lesson: '+unused.join(', '));
 }
 
 function writeBuild(out,data){
