@@ -1310,6 +1310,11 @@
               "context": "txpool:insert-state",
               "landmarks": [
                 {
+                  "line": 2113,
+                  "match": "pub(crate) fn insert_tx(",
+                  "role": "input"
+                },
+                {
                   "line": 2121,
                   "match": "let mut transaction = self.ensure_valid(transaction, on_chain_nonce)?;",
                   "role": "call"
@@ -1469,7 +1474,7 @@
               "context": "txpool:update-txs",
               "via": {
                 "kind": "related",
-                "why": "AllTransactions::update（流れ3の1段目の L1609・L1616）が呼びます。"
+                "why": "このファイルの L1609・L1616 の AllTransactions::update が呼びます。"
               },
               "landmarks": [
                 {
@@ -1617,7 +1622,7 @@
         },
         {
           "id": "basefee",
-          "title": "base fee の変化はブロックとともに届き、手数料の旗を付け直す（手数料だけを見直す道は3段目から）",
+          "title": "手数料の旗を付け直す（手数料だけを見直す道は3段目から）",
           "steps": [
             {
               "context": "txpool:fees-all",
@@ -1701,7 +1706,7 @@
               "context": "txpool:set-block-info",
               "via": {
                 "kind": "related",
-                "why": "旗を付け直す道とは別の、手数料だけを見直す道です。"
+                "why": "手数料だけを見直す道です。"
               },
               "landmarks": [
                 {
@@ -1770,18 +1775,12 @@
                   "line": 344,
                   "match": "self.add_transaction_to_subpool(to, tx);",
                   "role": "call"
-                },
-                {
-                  "line": 349,
-                  "match": "Ordering::Less => {",
-                  "role": "condition"
                 }
               ],
               "map": {
                 "figure": "subpool",
                 "focus": [
-                  "e-fee-follow",
-                  "e-fee-down"
+                  "e-fee-up"
                 ]
               }
             },
@@ -1832,7 +1831,7 @@
               "map": {
                 "figure": "subpool",
                 "focus": [
-                  "e-fee-follow"
+                  "e-fee-up"
                 ]
               }
             }
@@ -1870,11 +1869,48 @@
               }
             },
             {
+              "context": "txpool:pool-spawn",
+              "via": {
+                "kind": "related",
+                "why": "前の場面の L2907 が送る種類の通知（CanonStateNotification）を、見直し役へ渡す場所です。"
+              },
+              "landmarks": [
+                {
+                  "line": 278,
+                  "match": "let chain_events = ctx.provider().canonical_state_stream();",
+                  "role": "channel"
+                },
+                {
+                  "line": 281,
+                  "match": "ctx.task_executor().spawn_critical_task(",
+                  "role": "call"
+                },
+                {
+                  "line": 283,
+                  "match": "reth_transaction_pool::maintain::maintain_transaction_pool_future(",
+                  "role": "call"
+                },
+                {
+                  "line": 286,
+                  "match": "chain_events,",
+                  "role": "input"
+                }
+              ],
+              "map": {
+                "figure": "block",
+                "focus": [
+                  "maint",
+                  "e-notify"
+                ]
+              }
+            },
+            {
               "context": "txpool:maintain-commit",
               "via": {
                 "kind": "notify",
                 "line": 2907,
-                "match": "notify_canon_state(notification)"
+                "match": "notify_canon_state(notification)",
+                "from": "txpool:tree-notify"
               },
               "landmarks": [
                 {
@@ -1890,7 +1926,7 @@
                 {
                   "line": 446,
                   "match": ".next_block_base_fee(tip.header(), tip.timestamp())",
-                  "role": "result"
+                  "role": "call"
                 }
               ],
               "map": {
@@ -1917,11 +1953,6 @@
                   "line": 474,
                   "match": "pool.set_block_info(info);",
                   "role": "call"
-                },
-                {
-                  "line": 479,
-                  "match": "continue",
-                  "role": "result"
                 },
                 {
                   "line": 483,
@@ -2069,8 +2100,8 @@
               },
               "landmarks": [
                 {
-                  "line": 737,
-                  "match": "let (prev_base_fee, prev_blob_fee) =",
+                  "line": 738,
+                  "match": "self.update_pending_fees_only(block_info.pending_basefee, block_info.p",
                   "role": "call"
                 },
                 {

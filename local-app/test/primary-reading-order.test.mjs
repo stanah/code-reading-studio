@@ -44,7 +44,7 @@ test('primary order validation rejects drift, untyped links, fake call lines and
   [c=>{const s=c.lessons.find(l=>l.lesson==='rpc').trails[0].steps[1];delete s.via;},/typed link/],
   [c=>{const s=c.lessons.find(l=>l.lesson==='rpc').trails[0].steps[1];s.via.kind='notice';},/typed link/],
   // A notification names the row that sends it, as a call or a request does.
-  [c=>{const s=c.lessons.find(l=>l.lesson==='txpool').trails.find(t=>t.id==='block').steps[1];s.via.line+=1;},/link evidence/],
+  [c=>{const s=c.lessons.find(l=>l.lesson==='txpool').trails.find(t=>t.id==='block').steps.find(s=>s.via?.kind==='notify');s.via.line+=1;},/link evidence/],
   [c=>{const s=c.lessons.find(l=>l.lesson==='blockchain').trails[0].steps[1];s.via.line=290;s.via.match='validate';},/related reading cannot cite/],
   [c=>{c.lessons[0].trails[0].steps[0].via={kind:'related'};},/First primary step/],
   // startup/running reads launch_node in four later parts; reth/payload-validation reads execute_transactions, then
@@ -79,7 +79,7 @@ test('the build refuses excerpts, notes and terms that no longer match the pinne
   [x=>{x.authored.terms.block.example='この読解では、その中のトランザクションを順に実行する箇所も確認します。';},/Term block says この読解では but is shown on .*txpool:tree-notify/],
   // A bare line number is a row of the excerpt on screen; one that names another scene is a row of that scene.
   [x=>{x.authored.contexts['txpool:tx-fees'].intro+='（L1700）';},/Line numbers not on screen:\ntxpool txpool:tx-fees intro: L1700 is outside txpool.rs L1794–L1803/],
-  [x=>{x.authored.contexts['txpool:update-basefee'].lines[0].explanation+='（次の場面の L300）';},/txpool txpool:update-basefee L332: 次の場面の L300 is outside pending.rs L228–L261/],
+  [x=>{x.authored.contexts['txpool:update-basefee'].lines[0].explanation+='（次の場面の L300）';},/txpool txpool:update-basefee L335: 次の場面の L300 is outside pending.rs L228–L261/],
   [x=>{x.authored.contexts['txpool:tx-fees'].intro+='（流れ1の2段目の L194・L210）';},/流れ1の2段目の L194・L210 is outside state.rs L192–L205/],
   // The page links every scene name, so a name must name a scene of the lesson, with or without a number.
   [x=>{x.authored.contexts['txpool:tx-fees'].intro+='（流れ9の1段目）';},/txpool txpool:tx-fees intro: 流れ9の1段目 names no scene/],

@@ -47,13 +47,6 @@
       "line": 196,
       "match": "value.is_blob()"
      }
-    },
-    {
-     "id": "removed",
-     "name": "プールから削除",
-     "short": "削除",
-     "meaning": "どの SubPool からも消える",
-     "outside": true
     }
    ],
    "edges": [
@@ -124,17 +117,6 @@
      }
     },
     {
-     "id": "e-fee-follow",
-     "from": "pending",
-     "to": "basefee",
-     "when": "前の取引と外れた（手数料だけを見直す道）",
-     "at": {
-      "context": "txpool:update-basefee",
-      "line": 341,
-      "match": "tx.subpool = tx.state.into();"
-     }
-    },
-    {
      "id": "e-fee-down",
      "from": "basefee",
      "to": "pending",
@@ -143,17 +125,6 @@
       "context": "txpool:tx-fees",
       "line": 1798,
       "match": "tx.state.insert(TxState::ENOUGH_FEE_CAP_BLOCK);"
-     }
-    },
-    {
-     "id": "e-mined",
-     "from": "pending",
-     "to": "removed",
-     "when": "ブロックに入った",
-     "at": {
-      "context": "txpool:canonical-prune",
-      "line": 725,
-      "match": "if self.prune_transaction_by_hash(tx_hash).is_some() {"
      }
     }
    ]
@@ -165,9 +136,9 @@
    "steps": [
     {
      "id": "tree",
-     "name": "engine tree",
-     "short": "tree",
-     "meaning": "採用中の履歴を新しいブロックへ進める",
+     "name": "履歴を進める部品",
+     "short": "履歴",
+     "meaning": "採用中の履歴を新しいブロックへ進め、通知する（engine tree）",
      "at": {
       "context": "txpool:tree-notify",
       "line": 2899,
@@ -176,9 +147,9 @@
     },
     {
      "id": "maint",
-     "name": "txpool maintenance task",
-     "short": "maintain",
-     "meaning": "プールの見直し役。次のブロックの base fee、変わった口座、ブロックに入った取引を集める",
+     "name": "プールの見直し役",
+     "short": "見直し役",
+     "meaning": "通知を受け取り、次のブロックの base fee、変わった口座、ブロックに入った取引を集める（txpool maintenance task）",
      "at": {
       "context": "txpool:maintain-commit",
       "line": 439,
@@ -212,7 +183,7 @@
      "id": "accounts",
      "name": "2. 口座と base fee で付け直す",
      "short": "2 付け直す",
-     "meaning": "変わった口座の取引の旗を、nonce・残高・新しい base fee で付け直して移す",
+     "meaning": "変わった口座の取引か、base fee などが前と違えばすべての取引の旗を、nonce・残高・新しい base fee で付け直して移す",
      "at": {
       "context": "txpool:canonical-fees",
       "line": 741,
