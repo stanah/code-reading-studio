@@ -1,0 +1,78 @@
+{
+ "candidate": "985e30d",
+ "evaluation": "同じ版の2回目（第5回評価）。1回目は candidate-985e30d.json",
+ "lesson": "txpool（ホームの6番目）",
+ "conditions": "docs/redesign/txpool-lesson.md と、その補正（2026-12-06、第1回評価の後）。criteria.json v6、global-reading-audit.json 条件 v7。1回目と同じ",
+ "runtime": {
+  "commit": "985e30d",
+  "dataSha256": "690bc2d042780c538d4065ce4c074b09b37f8cf309e75cfcd969f074ff4d41c7",
+  "reth": "3d592ece6de8c4559987416a544fc215fd6d6921",
+  "server": "local-app/server.mjs（コードを開く・Claude に聞くが有効）",
+  "node": "v22.23.5",
+  "worktrees": "1回目と別の新しい作業ツリー（wt-r5、wt-r5b）。評価者は1回目の記録を開かない指示を受けた"
+ },
+ "sourceAlignment": {
+  "result": "not-settled",
+  "runs": {
+   "review-985e30d-c": {
+    "reviewer": "独立AI（Opus）",
+    "claims": 242, "pass": 240, "needs-review": 2, "fail": 0,
+    "needsReview": [
+     "lesson:txpool:terms:nonce「取引が実行されるたびに1つ進みます」。nonce を進める処理は固定した Reth の木の外（revm）。EIP-7702 の承認（txpool.rs L2219–L2224 で追跡）でも口座の nonce が進みうる",
+     "lesson:txpool:terms:base-fee「前のブロックが目標より混んでいれば上がり、空いていれば下がります」。計算は alloy に渡される（maintain.rs L445–L446、chainspec api.rs L67–L68）。traits.rs L1043 は方向を述べない"
+    ]
+   },
+   "review-985e30d-d": {
+    "reviewer": "独立AI（Fable）",
+    "claims": 256, "pass": 256, "needs-review": 0, "fail": 0,
+    "note": "同じ2つの用語を、Cargo.lock が固定する依存（alloy-eips 2.5.0 など）の行で pass とした。Reth の行だけを基準にするなら、この2つが最も依存に寄ると自分で述べている"
+   }
+  },
+  "note": "不合格は0。ただし review-c の needs-review 2件は、固定した原文で決着していない。AGENTS.md に従い、needs-review を pass に繰り上げない。依存の行を根拠に認めるかどうかは条件の変更にあたるため、この評価では決めない。"
+ },
+ "uiBehavior": {
+  "result": "pass (mechanical)",
+  "detail": "版は1回目と同じ（テスト 51/51）。browser contrast は両方の模擬で測った場面すべて0件。"
+ },
+ "aiSimulated": {
+  "result": "pass (2 runs)",
+  "grader": "親セッション（候補を作った側）が txpool-lesson.md の根拠行（補正を含む）で採点",
+  "runs": {
+   "ai-985e30d-c": {
+    "viewport": "1280x720（P4 を 1920×1080 で繰り返し、13操作）",
+    "P1": [2, "pass"],
+    "P2": [7, "pass（質問欄を開く・送信を含む。聞かなければ4）"],
+    "P3": [4, "pass"],
+    "P4": [13, "pass"]
+   },
+   "ai-985e30d-d": {
+    "viewport": "1920x1080（P4 を 1280×720 で繰り返し、13操作）",
+    "P1": [3, "pass"],
+    "P2": [8, "pass"],
+    "P3": [8, "pass（条件にない「ファイルを閉じる」も数えた。除くと7）"],
+    "P4": [14, "pass（質問の送信1回を含む。答えは回答に頼っていない）"]
+   }
+  },
+  "note": "AIの模擬であり、人間の理解の証拠ではない。run-d は答えの表（根拠の行の列）を条件の一部として読んだが、移動は画面のリンクだけだったと報告している。"
+ },
+ "human": {"result": "not-measured", "participants": 0},
+ "loop": {
+  "consecutivePasses": 1,
+  "verdict": "2回目は原文との整合が決着していないため、合格に数えない。改善ループは未完了。用語2つを固定した Reth の行が示す範囲に直した版で、数え直す（新しい版では0から）。"
+ },
+ "carriedToNextVersion": [
+  "用語 nonce「取引が実行されるたびに1つ進みます」と用語 base fee「目標より混んでいれば上がり…」を、固定した Reth の行が示す範囲に直す",
+  "流れ4の3段目（L745 → L671 update_basefee）が、ブロックの道で何のためにあるかを本文が言わない（4つのレビューすべてが指摘）",
+  "要点4・図 accounts の「nonce・残高・新しい base fee で付け直す」は、nonce と残高については口座が変わった送り主だけ（L1674、L1751）",
+  "pool-spawn の via「通知を…見直し役へ渡す場所」は起動時に一度だけ受け口を渡す",
+  "要点2・まとめの問いの「6 は前の取引の旗を外され」（L2157–L2160 で旗は立っていない）",
+  "要点1は旗4つ、図の Queued は理由3つ（NOT_TOO_MUCH_GAS は L2128 でしか立てない）",
+  "手数料だけの道のあと、後ろの取引の旗がその取引自身の条件を表さない（L340）。次の全体の付け直しで Queued に移る",
+  "流れ4の最初の場面（場面18）へ、場面1・場面2から入る道がない。図の矢印が平易なまとめ（場面3・4）を飛ばす",
+  "本文の「口座」と用語の「アカウント」の不一致。Stream に用語がない。場面2の「ガス」「上位」が説明より先",
+  "長い行が「…」で切れたまま（L1685 は ancestor を定める行、L339 は P3 の根拠範囲）。場面16に比べる式 L326–L327 がない",
+  "質問欄を開くと場面の説明と図が隠れ、見出しのファイル名・行範囲が切れる",
+  "要点4の「Rethは何を担当する？」がリンクでない。要点3の1文目が用語 base fee の繰り返し",
+  "用語 while let の「取り出せる間」（peek は取り出さない）、Option の Err を「読取失敗」に狭める、self.pool の Arc"
+ ]
+}
