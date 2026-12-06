@@ -4,7 +4,7 @@ const base=path.resolve(__dirname,'../dist');
 function setup(){
  const nodes=new Map(),saved=new Map();
  const node=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',value:'',style:{},classList:{toggle(){},add(){},remove(){}},open:false,showModal(){this.open=true},close(){this.open=false},addEventListener(){},scrollIntoView(){},focus(){}});return nodes.get(id)};
- const ctx={window:{},location:{search:''},URLSearchParams,AbortController,setTimeout,clearTimeout,console,document:{getElementById:node,querySelectorAll:()=>[]},localStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},fetch:async()=>{throw Error('unexpected network')}};
+ const ctx={window:{addEventListener(){}},location:{search:''},URLSearchParams,AbortController,setTimeout,clearTimeout,console,document:{getElementById:node,querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},fetch:async()=>{throw Error('unexpected network')}};
  vm.createContext(ctx);for(const p of ['reth-data.js','atlas-data.js','atlas.js'])vm.runInContext(fs.readFileSync(path.join(base,p),'utf8'),ctx);
  return {run:s=>vm.runInContext(s,ctx),node,ctx};
 }
@@ -15,7 +15,7 @@ function setup(){
  app.run("state.query='';state.folder='crates/engine/';");assert.ok(app.run("filterFiles().every(f=>f.path.startsWith('crates/engine/'))"));
  app.run("state.folder='';state.topic='sync';");assert.ok(app.run('filterFiles().every(f=>topic().areas.includes(f.area))'));
  app.run("selectTopic('boot')");assert.ok(app.node('topic-banner').innerHTML.includes('href="startup.html"'));assert.ok(!app.node('topic-banner').innerHTML.includes('href="zoom.html?area=rpc"'));assert.ok(app.node('topics').innerHTML.includes('● 起動の資料あり'));
- app.run("selectTopic('transaction')");assert.ok(app.node('topic-banner').innerHTML.includes('href="zoom.html?area=rpc"'));assert.ok(!app.node('topic-banner').innerHTML.includes('href="startup.html"'));
+ app.run("selectTopic('transaction')");assert.ok(app.node('topic-banner').innerHTML.includes('href="index.html#lesson=send"'));assert.ok(!app.node('topic-banner').innerHTML.includes('href="startup.html"'));
  app.run("state.topic=null;state.status='explained';");assert.equal(app.run('filterFiles().length'),app.run('explained.size'));
  const sample='crates/rpc/rpc-eth-api/src/core.rs';await app.run(`openFile('${sample}')`);assert.ok(app.run('source.text.length')>1000);assert.equal(app.run('state.opened.length'),1);assert.ok(app.node('source-lines').innerHTML.includes('data-source-line="100"'));assert.ok(!app.node('source-lines').innerHTML.includes('data-source-line="101"'));
  app.run('source.offset=900;renderSource()');assert.ok(app.node('source-lines').innerHTML.includes('data-source-line="921"'));

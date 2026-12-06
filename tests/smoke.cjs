@@ -36,8 +36,9 @@ function setup(search = '', saved = {}) {
 const app = setup();
 assert.equal(app.run('steps.length'), 6);
 assert.equal(app.run('current().id'), 'rpc');
-assert.equal(app.el('inline-reading-help').dataset.helpContext,'rpc');
-assert.equal(app.el('inline-reading-help').dataset.helpCommit,app.run('pack.commit'));
+// Operation steps mount the shared operation reader, not a single generic help context.
+assert.equal(app.el('inline-reading-help').dataset.readingOperation,'rpc');
+assert.equal(app.el('inline-reading-help').dataset.operationCommit,app.run('pack.commit'));
 for (let i = 0; i < 6; i++) {
   app.run(`navigate(${i}); detour(current().related); render(); back()`);
   assert.equal(app.run('state.pos'), i);
