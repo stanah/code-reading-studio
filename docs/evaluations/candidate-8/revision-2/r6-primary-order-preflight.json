@@ -16,11 +16,11 @@
    "ui/lesson-primary-trails.json": "f4614e420649b98952cc54ec503f73a3d45bff168dbd6a439f3cb5f5fb114700"
   },
   "current": {
-   "note": "after re-review fixes",
+   "note": "after row-click visibility fix",
    "sha256": {
-    "ui/reading-help.js": "bd3bb197ef04328fb486632b6ec2776cdeaec5d3201c99d6326e04673ec80787",
-    "dist/reading-help.js": "bd3bb197ef04328fb486632b6ec2776cdeaec5d3201c99d6326e04673ec80787",
-    "local-app/public/reading-help.js": "bd3bb197ef04328fb486632b6ec2776cdeaec5d3201c99d6326e04673ec80787",
+    "ui/reading-help.js": "02499a51e20f5738ed9d042b156484a80c28d766cad2a84e480f4f856b463840",
+    "dist/reading-help.js": "02499a51e20f5738ed9d042b156484a80c28d766cad2a84e480f4f856b463840",
+    "local-app/public/reading-help.js": "02499a51e20f5738ed9d042b156484a80c28d766cad2a84e480f4f856b463840",
     "dist/reading-help-data.js": "597ec8b11f1db8afbde43cf7954a2ed5a3d6d658dedaace908f756fb0f304248",
     "local-app/public/reading-help-data.js": "597ec8b11f1db8afbde43cf7954a2ed5a3d6d658dedaace908f756fb0f304248",
     "ui/lesson-primary-trails.json": "ec6dbb6e2e0a26995f74279f0db6e9617d113750787b8706f76ba4734b87342a"
@@ -241,5 +241,20 @@
   "result": "7 lessons x 3 profiles x static/local: all navigation records pass (cold entries recorded separately)",
   "log": "r5all-57c7f17.log",
   "r5gen": "not-measured on 57c7f17 (stopped when the review fixes changed the runtime)"
+ },
+ "browserOn666d676": {
+  "landmarks": "pass 3258/3258 (543 landmarks x 3 profiles x static/local); page errors 0; log r6-landmark-probe-666d676.log",
+  "r5all": "7 lessons x 3 profiles x static/local: all navigation records pass; log r5all-666d676.log",
+  "r5gen": {
+   "log": "r5gen-666d676.log",
+   "fail": 7,
+   "firstFailures": [
+    "startup:supervisor L81 explicit entry (file-role): row 1.4px below the code pane; new/first local, new/other static and local (same case was 1 fail on the pre-fix runtime, previously recorded needs-review)",
+    "known/rust explicit entry, row half below the viewport: area local startup:network L1134, operation static area:send-receive L108 and tx:pool L495, file-role local area:component-rpc-namespace L56"
+   ],
+   "cause": "clicking a source row only changed the selection; a row already cut off at the viewport or pane edge stayed cut off. Reproduced identically on the pre-sticky-fix renderer, so not caused by that fix; known/rust had not been measured before",
+   "fix": "ui/reading-help.js keepLineVisible: after a row click, scroll the least amount so the row and its adjacent comments are inside the pane and below the sticky bars (safe-top shared with alignReadingTarget)",
+   "afterFixSpotChecks": "known/rust explicit entry for batch/pool: pass; browser check checkClickedRowStaysVisible PASS on static batch/pool and local area=network, FAIL on the pre-fix copy"
+  }
  }
 }
