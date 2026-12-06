@@ -438,7 +438,7 @@
       "trails": [
         {
           "id": "rpc-to-request",
-          "title": "RPCが署名済みのバイト列を受け取り、送信者を復元して（既定ではL102の分岐）、プールへの追加を依頼して返答を待つ",
+          "title": "RPCが署名済みのバイト列を受け取り、送信者を復元して（rpc-eth-api の helpers/transaction.rs で、復元結果を使い回す設定があれば L102、なければ L106 の分岐）、プールへの追加を依頼して返答を待つ",
           "steps": [
             {
               "context": "tx:rpc",

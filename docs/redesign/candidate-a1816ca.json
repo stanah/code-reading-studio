@@ -1,0 +1,179 @@
+{
+ "candidate": "a1816ca",
+ "criteriaVersion": 3,
+ "criteriaHash": "8d58223726d6e02d2349e71dda93bded5f7c2bd978cbf8c8cf6946c1bc90be30",
+ "runtime": {
+  "commit": "a1816ca",
+  "dist": {
+   "index.html": "f96512854bddcfd58605f58c72ba8c7a9f25147186585bc6f764977e7afc9d45",
+   "path.js": "e4cdc9194289e0032a5175a0f4467c8d02a0a1f8efbf2a5352f959f96a405263",
+   "path.css": "30aa73794766410faa6897542b515a7e99310ba723769adba64f266cea8237ca",
+   "path-data.js": "6a95d94cfd49349dd11166eef1d11bbb30c9d495ecf657d756c2de49d67cad06"
+  },
+  "servers": [
+   "local-app/server.mjs (local)",
+   "python3 -m http.server on dist/ (static)"
+  ],
+  "note": "localとstaticは同じ dist/ のファイルを配る。表示の実装は一つ。"
+ },
+ "sourceAlignment": {
+  "result": "pass (mechanical)",
+  "method": "scripts/build-path.cjs が82範囲の内容hash、説明付きの各行の字句、読み順の目印と呼び出し行を固定コミットで照合した。npm --prefix local-app test 13件合格。",
+  "semanticReview": "not-measured: 新しい表示での説明の各主張と原文の対応の独立レビューは未実施",
+  "reread": "AI模擬で指摘された「既定ではL102の分岐」は固定コミットを読み直した。crates/node/core/src/args/engine.rs L410「Enabled by default」、L414 default_value_t、crates/node/builder/src/builder/mod.rs L793-797 でキャッシュを作り、crates/node/builder/src/rpc.rs L1150 で RPC へ渡す。主張は正しいが、画面に出ない根拠に頼り、ファイル名もないため、次の候補で両方の分岐を示す文に直した。"
+ },
+ "mechanical": {
+  "M1": {
+   "result": "pass",
+   "limit": 20,
+   "detail": "全148場面とホーム、デスクトップ1280x800とスマホ390x844、local/staticそれぞれ2回。最大9。",
+   "runs": {
+    "local-run1": {
+     "desktop": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": [
+       "/#/reth/24",
+       "/#/reth/30",
+       "/#/reth/31",
+       "/#/reth/38",
+       "/#/reth/42",
+       "/#/reth/44"
+      ]
+     }
+    },
+    "static-run1": {
+     "desktop": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": [
+       "/#/reth/24",
+       "/#/reth/30",
+       "/#/reth/31",
+       "/#/reth/38",
+       "/#/reth/42",
+       "/#/reth/44"
+      ]
+     }
+    },
+    "local-run2": {
+     "desktop": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": [
+       "/#/reth/24",
+       "/#/reth/30",
+       "/#/reth/31",
+       "/#/reth/38",
+       "/#/reth/42",
+       "/#/reth/44"
+      ]
+     }
+    },
+    "static-run2": {
+     "desktop": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": []
+     },
+     "phone": {
+      "pages": 148,
+      "maxM1": 9,
+      "maxM1b": 9,
+      "horizontalOverflow": [
+       "/#/reth/24",
+       "/#/reth/30",
+       "/#/reth/31",
+       "/#/reth/38",
+       "/#/reth/42",
+       "/#/reth/44"
+      ]
+     }
+    }
+   }
+  },
+  "M1b": {
+   "result": "pass",
+   "limit": 20,
+   "detail": "同じ4回の測定でスクロール位置ごとの最大は9（以前の版は最大286）。"
+  },
+  "layoutPhone": {
+   "result": "fail",
+   "detail": "基準外の観察。スマホ幅で reth レッスンの6場面（24,30,31,38,42,44）がページごと横にはみ出した。原因は分割表示の列が 1fr で、長い行内コードやファイル名の幅まで広がったこと。4回の測定すべてで同じ。後で追加した検査では rpc/7 の1px のはみ出しも検出した。"
+  },
+  "M2": {
+   "result": "pass",
+   "limit": 1,
+   "detail": "レッスンの場面を移る仕組みは「前へ／次へ」の一種類。ヘッダーのホームへのリンクと、まとめ場面の外部資料リンクはページを離れる移動として別に数えた。"
+  },
+  "M3": {
+   "result": "pass",
+   "detail": "local-app/test/path-ui.test.mjs が全場面で、見えている押せる要素が nav か term のどちらかであることを確かめた。AI模擬のT4は2回とも3件中3件で予測と結果が一致した。ただし、ヘッダーのホームへのリンクは見た目でリンクと分からないという指摘が1件あった（run-a）。"
+  },
+  "M4": {
+   "result": "fail",
+   "limit": 0,
+   "detail": "用語「ハッシュ」「アカウント」「ガス」が、レッスンの用語と共通の用語の2か所で別の文面で定義されていた（3件）。"
+  },
+  "M5": {
+   "result": "pass",
+   "detail": "静的検査で3:1未満の組み合わせ0件（既知の記録も0件）。path-ui.test.mjs の rendered contrast が全場面・2つの表示幅で0件。"
+  }
+ },
+ "aiSimulated": {
+  "protocol": "基準版と同じ指示文。違いは実行IDの指定（--run）だけ。表示幅1440x1000。2回を並行で実施した。",
+  "runs": {
+   "ai-cand-a": "ai-a1816ca-run-a.json",
+   "ai-cand-b": "ai-a1816ca-run-b.json"
+  },
+  "grades": {
+   "ai-cand-a": {
+    "T1": "pass (1/2)",
+    "T2": "pass (6/10) send_raw_transaction, core.rs L921",
+    "T3": "fail (20/20) 必須3点のうち「ハッシュではなくエラー」と「?で伝わる行（eth/core.rs L503、helpers/transaction.rs L111、core.rs L923）」はあるが、「検証は lib.rs L500 let tx = self.validate(origin, transaction).await; で行われる」が回答に無い（lib.rs は L502 のみ。検証の行として eth.rs L433 などを挙げた）。L500 は場面13に表示されていた。",
+    "T4": "pass 3/3 (5/6)",
+    "T5": "pass (2/4)"
+   },
+   "ai-cand-b": {
+    "T1": "pass (1/2)",
+    "T2": "pass (6/10)",
+    "T3": "pass (20/20, 本人の数え直しでは19) 必須3点を含む（lib.rs L500、eth/core.rs L503、helpers/transaction.rs L111、core.rs L923）",
+    "T4": "pass 3/3 (3/6)",
+    "T5": "pass (2/4)"
+   }
+  },
+  "protocolDeviations": [
+   "両方とも、T2/T5 で保存された「続きから読む」の位置から T3 を始めた。criteria の開始状態は保存なし。基準版の模擬も同じ指示で保存を持ち越していた。保存なしで始めた場合、必須の行がある場面13までは13操作で届くが、run-bは残高不足の例まで読んだため上限を超えた可能性を自分で記録している。",
+   "run-b は T5 を T2 の直後に実施した。"
+  ],
+  "confusionCount": {
+   "ai-cand-a": 10,
+   "ai-cand-b": 9,
+   "baseline": 10
+  }
+ },
+ "human": "not-measured (participants 0)",
+ "verdict": "fail: M4 と、スマホ幅の横はみ出しが不合格。AI模擬の run-a は T3 で必須の L500 を答えず不合格。T3 は2回とも操作上限ちょうどで余裕がない。この版は完了扱いにしない。"
+}

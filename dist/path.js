@@ -65,7 +65,7 @@
   for(const m of step.landmarks){const t=tags.get(m.line)||[];const r=ROLE[m.role]||m.role;if(!t.includes(r))t.push(r);tags.set(m.line,t);}
   const rows=ctx.source.code.split('\n').map((code,i)=>{
    const line=ctx.source.start+i,ns=notes.get(line)||[],tg=tags.get(line);
-   return `<div class="cp-line${tg?' is-marked':''}" data-cp-line="${line}"><span class="cp-ln">${line}</span><code>${esc(code)||' '}</code>${tg?`<span class="cp-tag">${tg.map(esc).join('・')}</span>`:''}</div>`+
+   return `<div class="cp-line${tg?' is-marked':''}" data-cp-line="${line}"><span class="cp-ln">${line}</span><span class="cp-tag-slot">${tg?`<span class="cp-tag">${tg.map(esc).join('・')}</span>`:''}</span><code>${esc(code)||' '}</code></div>`+
     ns.map(n=>`<div class="cp-note" data-cp-note-for="${line}"><span class="cp-note-head">L${line}${n.role?' · '+esc(n.role):''}</span>${n.text?`<span class="cp-note-text">${esc(n.text)}</span>`:''}</div>`).join('');
   }).join('');
   return `<div class="cp-code" role="region" aria-label="原文 ${esc(ctx.source.path)} L${ctx.source.start}–${ctx.source.end}"><p class="cp-code-file">${esc(ctx.source.path)} <span>L${ctx.source.start}–${ctx.source.end} · Reth ${esc(data.version)}</span></p><div class="cp-code-body">${rows}</div></div>`;
@@ -84,7 +84,7 @@
   if(s.kind==='point'){const [h,t]=L.paragraphs[s.index];return `<p class="cp-kicker">${esc(L.title)} · 要点 ${s.index+1} / ${L.paragraphs.length}</p><h2 class="cp-focus" tabindex="-1">${esc(h)}</h2><p class="cp-point">${esc(t)}</p>`;}
   if(s.kind==='code'){
    const trail=L.order.trails[s.trail],step=trail.steps[s.step],ctx=data.contexts[step.context];
-   return `<p class="cp-kicker">コードで確かめる · 流れ ${s.trail+1} / ${L.order.trails.length} · ${s.step+1} / ${trail.steps.length}</p><p class="cp-trail">${esc(trail.title)}</p><div class="cp-split"><div class="cp-explain"><h2 class="cp-focus" tabindex="-1">${esc(ctx.title)}</h2><p class="cp-via">${viaText(L,trail,step,s.step)}</p>${ctx.intro?`<p>${esc(ctx.intro)}</p>`:''}<p class="cp-hint">色の付いた行と、その下の日本語の説明を順に読みます。行の右端の札は、その行の役割（受け取る、条件、呼び出す、結果、失敗など）です。</p>${termButtons(ctx.terms)}</div>${codeHtml(step,ctx)}</div>`;
+   return `<p class="cp-kicker">コードで確かめる · 流れ${s.trail+1}（全${L.order.trails.length}）の${s.step+1}段目（全${trail.steps.length}段）</p><p class="cp-trail">${esc(trail.title)}</p><div class="cp-split"><div class="cp-explain"><h2 class="cp-focus" tabindex="-1">${esc(ctx.title)}</h2><p class="cp-via">${viaText(L,trail,step,s.step)}</p>${ctx.intro?`<p>${esc(ctx.intro)}</p>`:''}<p class="cp-hint">色の付いた行が、この場面で読む行です。札はその行の役割（受け取る、条件、呼び出す、結果、失敗など）です。説明が付いた行は、そのすぐ下に日本語の説明があります。</p>${termButtons(ctx.terms)}</div>${codeHtml(step,ctx)}</div>`;
   }
   if(s.kind==='check')return `<p class="cp-kicker">${esc(L.title)} · 自分の言葉で確かめる</p><h2 class="cp-focus" tabindex="-1">${esc(L.check[0])}</h2><p class="cp-hint">答えを考えてから「次へ」で確かめます。</p>`;
   const i=data.lessons.indexOf(L),next=data.lessons[i+1];
@@ -95,7 +95,7 @@
   const i=data.lessons.indexOf(lesson),next=data.lessons[i+1],last=n===list.length;
   const prev=n>1?`<a class="cp-btn" data-cp-kind="nav" href="${href(lesson.id,n-1)}">← 前へ</a>`:`<button class="cp-btn" type="button" disabled>← 前へ</button>`;
   const fwd=!last?`<a class="cp-btn cp-btn-main" data-cp-kind="nav" href="${href(lesson.id,n+1)}">次へ →</a>`:next?`<a class="cp-btn cp-btn-main" data-cp-kind="nav" href="${href(next.id,1)}">次のレッスンへ →</a>`:`<a class="cp-btn cp-btn-main" data-cp-kind="nav" href="#/">ホームへ</a>`;
-  return `<nav class="cp-nav" aria-label="場面の移動">${prev}<span class="cp-progress" aria-live="polite">${n} / ${list.length}</span>${fwd}</nav>`;
+  return `<nav class="cp-nav" aria-label="場面の移動">${prev}<span class="cp-progress" aria-live="polite">場面 ${n} / ${list.length}</span>${fwd}</nav>`;
  }
 
  function homeHtml(){
@@ -116,7 +116,7 @@
    root.innerHTML=`<article class="cp-scene">${sceneHtml(lesson,list,n)}</article>${navHtml(lesson,list,n)}`;
    remember({lesson:lesson.id,scene:n});
    const pane=root.querySelector('.cp-code-body'),first=pane?.querySelector('.cp-line.is-marked');
-   if(pane&&first)pane.scrollTop=Math.max(0,first.offsetTop-pane.offsetTop-24);
+   if(pane&&first){const top=first.offsetTop-pane.offsetTop;if(top+first.offsetHeight>pane.clientHeight-24)pane.scrollTop=Math.max(0,top-24);}
   }
   scrollTo(0,0);
   root.querySelector('.cp-focus')?.focus({preventScroll:true});

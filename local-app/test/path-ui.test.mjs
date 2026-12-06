@@ -31,7 +31,7 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
    const total=sceneCount(lesson),steps=codeSteps(lesson);let code=0;
    for(let n=1;n<=total;n++){
     await page.evaluate(h=>{location.hash=h;},`#/${lesson.id}/${n}`);
-    await page.waitForFunction(t=>document.querySelector('.cp-progress')?.textContent===t,`${n} / ${total}`);
+    await page.waitForFunction(t=>document.querySelector('.cp-progress')?.textContent===t,`場面 ${n} / ${total}`);
     const where=`${lesson.id}/${n}`;
     const controls=await page.evaluate(interactive);
     assert.deepEqual(controls.filter(x=>x.kind!=='nav'&&x.kind!=='term'),[],where);
@@ -49,6 +49,12 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
      // The first marked line is scrolled into the code pane.
      const visible=await page.evaluate(()=>{const p=document.querySelector('.cp-code-body'),m=p.querySelector('.cp-line.is-marked');const a=p.getBoundingClientRect(),b=m.getBoundingClientRect();return b.top>=a.top-1&&b.bottom<=a.bottom+1;});
      assert.ok(visible,where+' first marked line visible');
+     // When the first marked line already fits, the excerpt is not scrolled past its first lines.
+     const start=await page.evaluate(()=>{const p=document.querySelector('.cp-code-body'),m=p.querySelector('.cp-line.is-marked');return {scrolled:p.scrollTop,fits:m.offsetTop-p.offsetTop+m.offsetHeight<=p.clientHeight-24};});
+     if(start.fits)assert.equal(start.scrolled,0,where+' excerpt start kept in view');
+     // A role tag never covers code.
+     const covered=await page.$$eval('.cp-line.is-marked',ls=>ls.filter(l=>{const t=l.querySelector('.cp-tag').getBoundingClientRect(),c=l.querySelector('code').getBoundingClientRect();return t.right>c.left+0.5;}).length);
+     assert.equal(covered,0,where+' tags beside the code');
     }
     const terms=page.locator('[data-cp-kind="term"]');
     if(await terms.count()){await terms.first().click();assert.equal(await page.locator('.cp-term-def:not([hidden])').count(),1,where+' term opens');}
@@ -67,7 +73,7 @@ test('次へ and 前へ move one scene, the last scene leads to the next lesson,
  await page.getByRole('link',{name:'次へ →'}).click();
  await page.waitForFunction(()=>location.hash.endsWith('/2'));
  await page.getByRole('link',{name:'← 前へ'}).click();
- await page.waitForFunction(()=>document.querySelector('.cp-progress')?.textContent.startsWith('1 / '));
+ await page.waitForFunction(()=>document.querySelector('.cp-progress')?.textContent.startsWith('場面 1 / '));
  assert.equal(await page.locator('button:disabled',{hasText:'← 前へ'}).count(),1);
  const first=data.lessons[0];
  await page.evaluate(h=>{location.hash=h;},`#/${first.id}/${sceneCount(first)}`);

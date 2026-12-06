@@ -9,7 +9,8 @@ body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:16px/1.75 system
 a{color:var(--cp-accent)}
 code{font-family:var(--cp-mono);font-size:.92em}
 .cp-header{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--cp-surface);border-bottom:1px solid var(--cp-line)}
-.cp-brand{font-weight:700;color:var(--cp-text);text-decoration:none}
+.cp-brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:var(--cp-text);text-decoration:none}
+.cp-brand-home{padding:2px 10px;border:1px solid var(--cp-accent);border-radius:6px;color:var(--cp-accent);font-size:13px}
 .cp-target{color:var(--cp-muted);font-size:13px}
 main{max-width:1180px;margin:0 auto;padding:28px 20px 120px}
 main:focus{outline:none}
@@ -68,9 +69,10 @@ h2{font-size:22px;line-height:1.45;margin:4px 0 12px}
 .cp-line code{font-size:inherit;padding-right:14px}
 .cp-ln{flex:0 0 52px;text-align:right;padding-right:12px;color:var(--cp-code-ln);user-select:none}
 .cp-line.is-marked{background:var(--cp-mark-bg)}
-.cp-tag{flex:0 0 auto;margin:1px 10px 1px auto;padding:0 8px;border-radius:10px;background:var(--cp-note-head);color:#16211e;font:600 11px/1.9 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;position:sticky;right:6px}
+.cp-tag-slot{flex:0 0 auto;min-width:7.5em;padding-right:8px;text-align:right}
+.cp-tag{display:inline-block;padding:0 6px;border-radius:8px;background:var(--cp-note-head);color:#16211e;font:600 11px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;white-space:nowrap}
 .cp-line.is-marked .cp-ln{color:var(--cp-code-text);font-weight:700}
-.cp-note{margin:2px 10px 6px 52px;padding:6px 10px;border-left:3px solid var(--cp-note-head);background:var(--cp-note-bg);color:var(--cp-note-text);font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;white-space:normal}
+.cp-note{margin:2px 10px 6px calc(52px + 7.5em);padding:6px 10px;border-left:3px solid var(--cp-note-head);background:var(--cp-note-bg);color:var(--cp-note-text);font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;white-space:normal}
 .cp-note-head{display:block;color:var(--cp-note-head);font-size:12px;font-weight:700}
 
 @media (max-width:899px){
@@ -79,4 +81,6 @@ h2{font-size:22px;line-height:1.45;margin:4px 0 12px}
  h1{font-size:25px}
  .cp-nav{gap:10px}
  .cp-btn{padding:8px 14px}
+ .cp-tag-slot{min-width:5.5em}
+ .cp-note{margin-left:12px}
 }
