@@ -1,18 +1,21 @@
 {
   "version": 1,
   "criteria": {
-    "version": 3,
+    "version": 4,
     "frozenAt": "2026-12-06",
     "originalPurpose": "ブロックチェーンとコードの知識を前提にせず、実装を根拠にReth・Ethereum・RPCの基本と動作を理解する",
-    "minimumUnits": 108,
+    "minimumUnits": 111,
     "unitIds": [
       "learning:blockchain",
       "learning:ethereum",
       "learning:rpc",
       "learning:reth",
       "learning:send",
+      "learning:txpool",
       "learning:startup",
       "learning:reading",
+      "figure:subpool",
+      "figure:block",
       "area:node",
       "followup:node",
       "area:rpc",
@@ -197,6 +200,11 @@
           "status": "needs-review",
           "where": "lesson:send",
           "note": "本文と読み順は新しい場面へ作り直した。新しい表示での主張と原文の対応の独立レビューは未実施"
+        },
+        "learning:txpool": {
+          "status": "needs-review",
+          "where": "lesson:txpool",
+          "note": "2026-12-06 に追加したレッスン8とその図。主張と原文の対応は docs/redesign/txpool-claims.md に書いたが、独立レビューは未実施"
         },
         "learning:startup": {
           "status": "needs-review",
@@ -665,20 +673,30 @@
           "status": "needs-review",
           "where": "home+README",
           "note": "ホームの一文とREADMEへ置き換えた"
+        },
+        "figure:subpool": {
+          "status": "needs-review",
+          "where": "lesson:txpool",
+          "note": "2026-12-06 に追加したレッスン8とその図。主張と原文の対応は docs/redesign/txpool-claims.md に書いたが、独立レビューは未実施"
+        },
+        "figure:block": {
+          "status": "needs-review",
+          "where": "lesson:txpool",
+          "note": "2026-12-06 に追加したレッスン8とその図。主張と原文の対応は docs/redesign/txpool-claims.md に書いたが、独立レビューは未実施"
         }
       },
       "dispositionCounts": {
-        "needs-review": 9,
+        "needs-review": 12,
         "not-moved": 52,
         "deleted-by-user-decision": 47
       }
     }
   },
-  "criteriaHash": "4a3073830110457d17e6fac6f2f34a2b4637d7fd8908322dfdd45b553f4ea5c0",
+  "criteriaHash": "424622d2b7fa4f1155f05c5521b56c2e9e22f198f8355d0bd9540af795379346",
   "inventory": {
-    "authoredUnits": 108,
+    "authoredUnits": 111,
     "counts": {
-      "learning": 7,
+      "learning": 8,
       "area": 11,
       "followup": 11,
       "area-extra": 1,
@@ -697,7 +715,8 @@
       "structure-overview": 1,
       "learning-home": 1,
       "atlas-overview": 1,
-      "product-help": 1
+      "product-help": 1,
+      "figure": 2
     },
     "rustContextCombinations": [
       {
@@ -814,6 +833,14 @@
         "source": null,
         "question": "署名済みのデータが届いたあと、Rethは何をする？",
         "baselineCodeRefs": 1
+      },
+      {
+        "id": "learning:txpool",
+        "kind": "learning",
+        "purpose": "取引がプールの中で待つ理由と、動くきっかけ（取引が届く、base fee が上がる、ブロックが来る）を、コードの行で示す。",
+        "source": null,
+        "question": "プールに入った取引は、何で待たされ、何をきっかけに動く？",
+        "baselineCodeRefs": null
       },
       {
         "id": "learning:startup",
@@ -1685,6 +1712,22 @@
         "kind": "product-help",
         "purpose": "ローカル版の取得/起動方法、機能、検証済み範囲と限界を正確に理解する",
         "role": "product-instructions"
+      },
+      {
+        "id": "figure:subpool",
+        "kind": "figure",
+        "purpose": "SubPool の4つの状態と、取引が移る条件を描き、各部分から根拠の行の場面へ移れるようにする。",
+        "source": "ui/path-figures.json",
+        "question": "SubPool は何で決まり、取引は何をきっかけに移る？",
+        "baselineCodeRefs": null
+      },
+      {
+        "id": "figure:block",
+        "kind": "figure",
+        "purpose": "ブロックが来たという通知から TxPool の見直しまでの段階と、呼び出しと通知の区別を描く。",
+        "source": "ui/path-figures.json",
+        "question": "ブロックが来たとき、プールでは何がどの順に起きる？",
+        "baselineCodeRefs": null
       }
     ],
     "surfaceImplementations": [
@@ -2895,6 +2938,122 @@
         "product-help:local-installation"
       ],
       "reason": "2026-12-06 利用者の判断（学ぶ一本道・統合して削る・メモ保存は不要）で画面を作り直したため版を上げた"
+    },
+    {
+      "version": 3,
+      "criteriaHash": "4a3073830110457d17e6fac6f2f34a2b4637d7fd8908322dfdd45b553f4ea5c0",
+      "minimumUnits": 108,
+      "unitIds": [
+        "learning:blockchain",
+        "learning:ethereum",
+        "learning:rpc",
+        "learning:reth",
+        "learning:send",
+        "learning:startup",
+        "learning:reading",
+        "area:node",
+        "followup:node",
+        "area:rpc",
+        "followup:rpc",
+        "area:pool",
+        "followup:pool",
+        "area-extra:pool",
+        "area:network",
+        "followup:network",
+        "area:sync",
+        "followup:sync",
+        "area:engine",
+        "followup:engine",
+        "area:execution",
+        "followup:execution",
+        "area:payload",
+        "followup:payload",
+        "area:storage",
+        "followup:storage",
+        "area:extension",
+        "followup:extension",
+        "area:foundation",
+        "followup:foundation",
+        "startup-step:entry",
+        "startup-step:dispatch",
+        "startup-step:supervisor",
+        "startup-step:database",
+        "startup-step:context",
+        "startup-step:components",
+        "startup-step:services",
+        "startup-step:orchestrator",
+        "startup-step:tree",
+        "startup-step:network",
+        "startup-step:backfill",
+        "startup-loop:1",
+        "startup-loop:2",
+        "startup-loop:3",
+        "startup-loop:4",
+        "startup-loop:5",
+        "flow-step:rpc",
+        "flow-step:recover",
+        "flow-step:submit",
+        "flow-step:queue",
+        "flow-step:batch",
+        "flow-step:pool",
+        "flow-detail:rpc-contract",
+        "flow-detail:recovery-hook",
+        "flow-detail:forward",
+        "flow-detail:batch-runner",
+        "flow-detail:pool-test",
+        "rust-topic:borrow",
+        "rust-topic:future",
+        "rust-topic:result",
+        "rust-topic:trait",
+        "rust-topic:channel",
+        "atlas-topic:transaction",
+        "atlas-topic:block",
+        "atlas-topic:sync",
+        "atlas-topic:boot",
+        "component:node",
+        "component:rpc",
+        "component:pool",
+        "component:network",
+        "component:sync",
+        "component:engine",
+        "component:execution",
+        "component:payload",
+        "component:storage",
+        "component:extension",
+        "component:foundation",
+        "file-role:crates/rpc/rpc-eth-api/src/helpers/transaction.rs",
+        "file-role:crates/rpc/rpc-eth-api/src/core.rs",
+        "file-role:crates/transaction-pool/src/batcher.rs",
+        "file-role:crates/transaction-pool/src/lib.rs",
+        "file-role:crates/rpc/rpc/src/eth/helpers/transaction.rs",
+        "file-role:crates/rpc/rpc/src/eth/core.rs",
+        "startup-overview:main",
+        "startup-stage:cli",
+        "startup-stage:prepare",
+        "startup-stage:run",
+        "flow-overview:main",
+        "flow-group:receive",
+        "flow-group:dispatch",
+        "flow-group:validate",
+        "structure-overview:main",
+        "file-role:bin/reth/src/main.rs",
+        "file-role:crates/ethereum/cli/src/app.rs",
+        "file-role:crates/cli/runner/src/lib.rs",
+        "file-role:crates/cli/commands/src/node.rs",
+        "file-role:crates/node/builder/src/launch/engine.rs",
+        "file-role:crates/node/builder/src/components/builder.rs",
+        "file-role:crates/engine/tree/src/tree/mod.rs",
+        "file-role:crates/net/network/src/manager.rs",
+        "file-role:crates/engine/tree/src/backfill.rs",
+        "file-role:crates/engine/tree/src/launch.rs",
+        "file-role:crates/engine/tree/src/chain.rs",
+        "file-role:crates/engine/tree/src/engine.rs",
+        "file-role:crates/node/builder/src/handle.rs",
+        "learning-home:main",
+        "atlas-overview:main",
+        "product-help:local-installation"
+      ],
+      "reason": "2026-12-06 レッスン8「プールの中で取引はどう動く？」とその図2つを加えたため、説明単位を3つ追加した（newUnits の規則）。追加した単位は独立レビューまで needs-review とする"
     }
   ],
   "comparisonLimits": {

@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "frozenAt": "2026-12-06",
  "purpose": "ブロックチェーンやコードの知識を前提にせず、実際のコードを根拠にReth・Ethereum・RPCの動作を理解できるようにする。今回の作り直しは、どこに何があり、何を押すと何が起き、何から読めばよいかを初めての読者が迷わず分かることを狙う。",
  "startStates": [
@@ -133,6 +133,11 @@
    "version": 2,
    "criteriaHash": "f9f38977f5c7e54009aa86b49697afcf7526d5580f138c559ad92d7e714bba4f",
    "replacedBecause": "現状の版の採点時に固定コミットを読み直したところ、T3の正解の検証行を L501 と誤記していた（L500 が self.validate、L501 は self.pool.add_transactions）。候補版の評価前に正解を直した。あわせて、AI模擬の表示幅を記録し、迷った箇所の数を合否に使わない参考値として加えた。"
+  },
+  {
+   "version": 3,
+   "criteriaHash": "bee14935073be5792d948e6e7b8b4aa4f93ec549fd505f877ce7062b6aec7254",
+   "replacedBecause": "レッスン8で、図から根拠の場面へ移るリンクを加えた。M2 と M3 の上限と判定は変えず、この追加が M2 に反するかを利用者のレビューで決めるために I2 として記録した"
   }
  ],
  "aiSimulationStart": {
@@ -148,7 +153,12 @@
    "id": "I1",
    "measure": "AIによる模擬の初めての読者が報告した、迷った箇所の数と内容",
    "gate": false
+  },
+  {
+   "id": "I2",
+   "measure": "レッスン8の図の部品（状態、移る条件、段階）は、根拠の行を示すコードの場面へ移る nav のリンクである。M2（一つのページで場面を移る仕組みは一種類）に対して二つ目の仕組みに当たるかは判定していない。docs/redesign/txpool-lesson.md の P4 は「次へ」だけでは18操作で、上限15を超える。図のリンクを使うと9操作である",
+   "gate": false
   }
  ],
- "criteriaHash": "bee14935073be5792d948e6e7b8b4aa4f93ec549fd505f877ce7062b6aec7254"
+ "criteriaHash": "44c62b8d97116213e8f343172b4f2fab6b7e31bf8a8421436a480d8eb9662486"
 }
