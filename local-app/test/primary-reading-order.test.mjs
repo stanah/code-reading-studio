@@ -38,6 +38,9 @@ test('primary order validation rejects drift, untyped links, fake call lines and
   [c=>{c.lessons[0].trails[0].steps[0].landmarks[0].role='because';},/landmark differs/],
   [c=>{const s=c.lessons.find(l=>l.lesson==='rpc').trails[0].steps[1];s.via.match='not in the caller row';},/link evidence/],
   [c=>{const s=c.lessons.find(l=>l.lesson==='rpc').trails[0].steps[1];delete s.via;},/typed link/],
+  [c=>{const s=c.lessons.find(l=>l.lesson==='rpc').trails[0].steps[1];s.via.kind='notice';},/typed link/],
+  // A notification names the row that sends it, as a call or a request does.
+  [c=>{const s=c.lessons.find(l=>l.lesson==='txpool').trails.find(t=>t.id==='block').steps[1];s.via.line+=1;},/link evidence/],
   [c=>{const s=c.lessons.find(l=>l.lesson==='blockchain').trails[0].steps[1];s.via.line=290;s.via.match='validate';},/related reading cannot cite/],
   [c=>{c.lessons[0].trails[0].steps[0].via={kind:'related'};},/First primary step/],
   [c=>{c.lessons.find(l=>l.lesson==='rpc').trails[0].steps[0].context='startup:entry';},/existing lesson source/],

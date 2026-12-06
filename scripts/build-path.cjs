@@ -4,7 +4,7 @@
 // explained line's quoted text, and each primary-order landmark and link must still match.
 // usage: node scripts/build-path.cjs [outDir]   (default: dist)
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),cp=require('node:child_process');
-const {validatePrimaryTrails}=require('./reading-primary-trails.cjs');
+const {validatePrimaryTrails,landmarkRoles}=require('./reading-primary-trails.cjs');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 
@@ -46,7 +46,6 @@ function buildData({target,course,authored,orders,routes,figures},readSource=git
 
  // A route scene quotes one row from each step's excerpt, in the order a result travels back. Each row must be
  // a row of an excerpt that the same lesson's primary order already shows.
- const ROLES=['input','condition','call','channel','request','reply','wait','result','error'];
  for(const r of routes.routes){
   const order=checked.find(p=>p.lesson===r.lesson);if(!order)throw Error('Route for unknown lesson: '+r.id);
   if(!order.trails.some(t=>t.id===r.afterTrail))throw Error('Route placed after unknown trail: '+r.id);
@@ -56,7 +55,7 @@ function buildData({target,course,authored,orders,routes,figures},readSource=git
    const c=contexts[row.context],where=r.id+':'+row.context+' L'+row.line;
    if(!own.has(row.context))throw Error('Route row outside the lesson reading order: '+where);
    if(row.line<c.source.start||row.line>c.source.end||!c.source.code.split('\n')[row.line-c.source.start].includes(row.match)||!row.match.trim())throw Error('Route row no longer matches: '+where);
-   if(!ROLES.includes(row.role)||!row.note?.trim())throw Error('Route row needs a role and a note: '+where);
+   if(!landmarkRoles.includes(row.role)||!row.note?.trim())throw Error('Route row needs a role and a note: '+where);
   }
  }
  checkFigures(figures.figures,course.lessons,checked,contexts);

@@ -1624,7 +1624,7 @@
                 {
                   "line": 2907,
                   "match": "self.canonical_in_memory_state.notify_canon_state(notification);",
-                  "role": "request"
+                  "role": "notify"
                 }
               ],
               "map": {
@@ -1638,7 +1638,7 @@
             {
               "context": "txpool:maintain-commit",
               "via": {
-                "kind": "request",
+                "kind": "notify",
                 "line": 2907,
                 "match": "notify_canon_state(notification)"
               },
@@ -4183,7 +4183,7 @@
                 {
                   "line": 2907,
                   "match": "self.canonical_in_memory_state.notify_canon_state(notification);",
-                  "role": "request"
+                  "role": "notify"
                 }
               ]
             }

@@ -132,6 +132,41 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
  });
 }
 
+// The pinned notify_canon_state sends on a broadcast channel and drops the send result (crates/chain-state/src/in_memory.rs
+// L538-L539): listeners get the event and nobody replies. A scene reached from a row that calls it must say so, and the
+// row itself must not read as a request.
+test('a link from a broadcast notification reads as a notification, not as a request',{skip},async t=>{
+ const notify=pinnedLines('crates/chain-state/src/in_memory.rs');
+ assert.match(notify[537],/pub fn notify_canon_state\(/);assert.match(notify[538],/canon_state_notification_sender\.send\(event\)\.ok\(\);/);
+ const rowOf=(id,line)=>{const s=data.contexts[id].source;return s.code.split('\n')[line-s.start];},isNotify=(id,line)=>rowOf(id,line).includes('.notify_canon_state(');
+ const links=[],rows=[];
+ for(const l of data.lessons){
+  let n=1+l.paragraphs.length;
+  for(const tr of l.order.trails){
+   tr.steps.forEach((s,i)=>{
+    n++;
+    if(s.landmarks.some(m=>isNotify(s.context,m.line)))rows.push({hash:`#/${l.id}/${n}`,lines:s.landmarks.filter(m=>isNotify(s.context,m.line)).map(m=>m.line)});
+    if(i&&s.via?.line&&isNotify(s.via.from??tr.steps[i-1].context,s.via.line))links.push({hash:`#/${l.id}/${n}`,line:s.via.line});
+   });
+   n+=(l.routes||[]).filter(r=>r.afterTrail===tr.id).length;
+  }
+ }
+ assert.ok(links.length&&rows.length,'the lessons read a notification');
+ const page=await openPage(t);
+ await page.goto(base);await page.waitForSelector('.cp-lessons');
+ for(const x of links){
+  await page.evaluate(h=>{location.hash=h;},x.hash);await page.waitForSelector('.cp-via');
+  const via=await page.locator('.cp-via').textContent();
+  assert.ok(via.includes(`L${x.line}`)&&via.includes('から通知が届きます（返事は待ちません）'),`${x.hash}: ${via}`);
+  assert.ok(!via.includes('依頼'),`${x.hash} reads as a request: ${via}`);
+ }
+ for(const x of rows){
+  await page.evaluate(h=>{location.hash=h;},x.hash);await page.waitForSelector('.cp-code-body .cp-line');
+  for(const line of x.lines)assert.equal(await page.locator(`.cp-code-body .cp-line[data-cp-line="${line}"] .cp-tag`).textContent(),'通知する',`${x.hash} L${line}`);
+ }
+ assert.deepEqual(page.errors,[]);
+});
+
 test('次へ and 前へ move one scene, the last scene leads to the next lesson, and the home page offers to continue',{skip},async()=>{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  await page.goto(base+'#/'+data.lessons[0].id+'/1');

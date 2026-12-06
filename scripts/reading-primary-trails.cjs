@@ -1,4 +1,5 @@
-const landmarkRoles=['input','condition','call','channel','request','reply','wait','result','error'],viaKinds=['call','macro','request','reply','related'];
+// request: asks another task and a reply comes back. notify: tells listeners and waits for no reply (a broadcast).
+const landmarkRoles=['input','condition','call','channel','request','reply','notify','wait','result','error'],viaKinds=['call','macro','request','reply','notify','related'];
 function validatePrimaryTrails(config,{commit,lessonLinks,contexts}){
  const sourceLine=(id,line,match)=>{const s=contexts[id]?.source;return Boolean(s)&&Number.isInteger(line)&&line>=s.start&&line<=s.end&&typeof match==='string'&&Boolean(match.trim())&&s.code.split('\n')[line-s.start].includes(match);};
  if(config?.version!==1||config.commit!==commit)throw Error('Primary trails need the pinned commit');

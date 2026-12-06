@@ -14,8 +14,8 @@
  const remember=v=>{try{localStorage.setItem(STORE,JSON.stringify(v));}catch{}};
  const recall=()=>{try{return JSON.parse(localStorage.getItem(STORE)||'null');}catch{return null;}};
  const HINT='色の付いた行を読みます。札は行の役割、行の下は説明です。';
- const ROLE={input:'受け取る',condition:'条件',call:'呼び出す',channel:'通り道を作る',request:'依頼を送る',reply:'返答する',wait:'待つ',result:'結果',error:'失敗'};
- const VIA={call:'から呼ばれます',macro:'のマクロから展開されます',request:'から依頼が届きます',reply:'へ返答します'};
+ const ROLE={input:'受け取る',condition:'条件',call:'呼び出す',channel:'通り道を作る',request:'依頼を送る',reply:'返答する',notify:'通知する',wait:'待つ',result:'結果',error:'失敗'};
+ const VIA={call:'から呼ばれます',macro:'のマクロから展開されます',request:'から依頼が届きます',reply:'へ返答します',notify:'から通知が届きます（返事は待ちません）'};
  const DIAGRAM={
   chain:{caption:'記録のつながり',items:[['ブロックA','処理の記録'],['ブロックB','Aを指す情報＋次の記録'],['ブロックC','Bを指す情報＋次の記録']],note:'ブロックのつながりを示す概念図です。採用する履歴は合意のルールで決まります。'},
   transaction:{caption:'役割を分けて見る',items:[['現在の状態','残高やプログラムのデータ'],['トランザクションを実行','署名された要求をルールで処理'],['次の状態','実行結果を反映']],note:'仕組みをつかむための概念図です。'},
