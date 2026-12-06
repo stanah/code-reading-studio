@@ -1889,11 +1889,6 @@
                   "line": 283,
                   "match": "reth_transaction_pool::maintain::maintain_transaction_pool_future(",
                   "role": "call"
-                },
-                {
-                  "line": 286,
-                  "match": "chain_events,",
-                  "role": "input"
                 }
               ],
               "map": {
