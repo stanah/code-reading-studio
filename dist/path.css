@@ -72,13 +72,16 @@ h2{font-size:1.375rem;line-height:1.45;margin:.25rem 0 .75rem}
 .cp-split{display:grid;grid-template-columns:minmax(17.5rem,38%) minmax(0,1fr);gap:1.5rem;align-items:start}
 .cp-explain{background:var(--cp-surface);border:1px solid var(--cp-line);border-radius:.625rem;padding:1.125rem}
 .cp-via{font-size:.875rem;color:var(--cp-muted)}
+/* A scene reference (path.js refHtml) is a nav link to the code scene it names. */
+.cp-ref{color:var(--cp-accent);text-decoration:underline;text-underline-offset:.2em}
+.cp-note .cp-ref{color:var(--cp-note-head)}
 .cp-explain,.cp-explain code{overflow-wrap:anywhere}
 .cp-code{background:var(--cp-code-bg);color:var(--cp-code-text);border-radius:.625rem;overflow:hidden}
 .cp-code-file{margin:0;padding:.5rem .875rem;font:.75rem/1.6 var(--cp-mono);color:var(--cp-code-text);border-bottom:1px solid #2c3b36;word-break:break-all}
 .cp-code-file span{color:var(--cp-code-ln)}
 .cp-code-body{min-height:15rem;overflow:auto;padding:.375rem 0}
 .cp-line{display:flex;font:.8125rem/1.65 var(--cp-mono);white-space:pre}
-.cp-line code{font-size:inherit;padding-right:.875rem}
+.cp-line code,.cp-file-line code{font-size:inherit;padding-right:.875rem}
 .cp-ln{flex:0 0 3.25rem;text-align:right;padding-right:.75rem;color:var(--cp-code-ln);user-select:none}
 .cp-line.is-marked{background:var(--cp-mark-bg)}
 .cp-tag-slot{flex:0 0 auto;min-width:7em;padding-right:.5rem;text-align:right}
@@ -100,7 +103,6 @@ h2{font-size:1.375rem;line-height:1.45;margin:.25rem 0 .75rem}
 .cp-file{position:relative;overflow:auto;padding:.375rem 0;border-radius:.625rem;background:var(--cp-code-bg);color:var(--cp-code-text)}
 .cp-file-status{margin:0;padding:.75rem 1rem;font-size:.875rem}
 .cp-file-line{display:flex;font:.8125rem/1.65 var(--cp-mono);white-space:pre}
-.cp-file-line code{font-size:inherit;padding-right:.875rem}
 .cp-file-ln{flex:0 0 4rem;padding-right:.75rem;text-align:right;color:var(--cp-code-ln);user-select:none}
 .cp-file-line.is-scene{background:var(--cp-mark-bg);box-shadow:inset 3px 0 0 var(--cp-note-head)}
 .cp-file-line.is-scene .cp-file-ln{color:var(--cp-code-text)}
@@ -114,11 +116,13 @@ h2{font-size:1.375rem;line-height:1.45;margin:.25rem 0 .75rem}
 .cp-ask-lines{color:var(--cp-code-ln);font:.75rem/1.5 var(--cp-mono)}
 .cp-ask-limit{color:var(--cp-note-text)}
 .cp-ask{display:flex;flex-direction:column;align-items:stretch;gap:.625rem;min-height:0;overflow:auto;padding:1rem 1.125rem;border:1px solid var(--cp-line);border-radius:.625rem;background:var(--cp-surface)}
-.cp-ask-head{display:flex;align-items:center;justify-content:space-between;gap:.625rem}
+/* The head (title, 閉じる, the lines asked about) stays at the drawer's top while the answer below it scrolls. */
+.cp-ask-head{position:sticky;z-index:1;top:-1rem;margin:-1rem -1.125rem 0;padding:1rem 1.125rem .5rem;border-bottom:1px solid var(--cp-line);background:var(--cp-surface)}
+.cp-ask-head-row{display:flex;align-items:center;justify-content:space-between;gap:.625rem}
 .cp-ask-title{margin:0;font-size:1.0625rem;font-weight:700}
 .cp-ask-close{min-height:2.25rem;padding:.25rem .75rem;border:1px solid var(--cp-line);border-radius:.375rem;background:var(--cp-surface);color:var(--cp-text);font:inherit;font-size:.875rem;cursor:pointer}
 .cp-ask-close:disabled{color:#8a9792;cursor:default}
-.cp-ask-target{margin:0;color:var(--cp-muted);font:.8125rem/1.5 var(--cp-mono);overflow-wrap:anywhere}
+.cp-ask-target{margin:.25rem 0 0;color:var(--cp-muted);font:.8125rem/1.5 var(--cp-mono);overflow-wrap:anywhere}
 .cp-ask-label{font-size:.875rem;font-weight:600}
 .cp-ask-question{width:100%;min-height:4.6em;resize:vertical;padding:.5rem .625rem;border:1px solid var(--cp-muted);border-radius:.375rem;background:var(--cp-surface);color:var(--cp-text);font:inherit;font-size:.9375rem;line-height:1.5}
 .cp-ask-send{align-self:flex-start}
@@ -146,7 +150,19 @@ h2{font-size:1.375rem;line-height:1.45;margin:.25rem 0 .75rem}
  .cp-lesson.cp-scene-code{display:flex;flex-direction:column;height:calc(100vh - var(--cp-header-h));padding-top:1rem;padding-bottom:calc(var(--cp-nav-h) + .75rem)}
  .cp-scene-code .cp-scene{flex:1;min-height:0;display:flex;flex-direction:column}
  .cp-scene-code .cp-split{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
- .cp-scene-code .cp-explain{overflow:auto}
+ /* Beside the explanation, a row the reader is sent to (cp-wrap, path.js codeHtml) and every row of the whole file wraps
+    after its indentation instead of running out of sight. The line-number column marks each row a line continues on
+    with ↪: the marks start one row down and are clipped at the line's own height. Any other row of an excerpt stays one
+    row high and ends in … where the pane cuts it. A phone keeps one row per line and scrolls the pane sideways. */
+ .cp-line code,.cp-file-line code{display:flex;flex:1 1 auto;min-width:0}
+ .cp-ind{flex:none}
+ .cp-src{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ .cp-wrap .cp-src,.cp-file-line .cp-src{overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere}
+ .cp-ln,.cp-file-ln{position:relative;overflow:hidden}
+ .cp-ln::after,.cp-file-ln::after{content:"↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪";position:absolute;top:1.65em;right:.75rem;white-space:pre;color:var(--cp-code-ln);font-weight:400}
+ .cp-scene-code .cp-explain{overflow:auto;padding-top:0}
+ /* The scene's heading stays at the top of its column when the column scrolls (a term opened low in it). */
+ .cp-scene-code .cp-explain>h2.cp-focus{position:sticky;top:0;z-index:1;margin:0 0 .5rem;padding:1.125rem 0 .25rem;background:var(--cp-surface)}
  .cp-scene-code .cp-code{display:flex;flex-direction:column}
  .cp-scene-code .cp-code-body{flex:1}
 }

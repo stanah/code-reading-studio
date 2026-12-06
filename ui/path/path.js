@@ -62,8 +62,43 @@
   return `<figure class="cp-diagram"><figcaption>${esc(d.caption)}</figcaption><ol>${d.items.map(([a,b])=>`<li><strong>${esc(a)}</strong><span>${esc(b)}</span></li>`).join('')}</ol><p>${esc(d.note)}</p></figure>`;
  }
 
- // The source excerpt with each explained line's Japanese note placed directly under it.
- function codeHtml(step,ctx){
+ // A scene reference in a lesson's text (「流れNのM段目」, 「前の場面」 or 「次の場面」, optionally with 「の L…」) is a nav
+ // link to that code scene, with the scene's number, and lands on the first row it names. here is the code scene the
+ // text belongs to ({trail,step}), or null for a point or answer scene. scripts/build-path.cjs checks that each reference
+ // names a scene and rows of that scene's excerpt.
+ const SCENE_REF=/(流れ(\d+)の(\d+)段目|前の場面|次の場面)(の\s*L(\d+)(?:\s*[–・、]\s*L\d+)*)?/g;
+ function refHtml(lesson,list,text,here){
+  const t=String(text??'');let out='',last=0;
+  for(const m of t.matchAll(SCENE_REF)){
+   const [trail,step]=m[2]?[Number(m[2])-1,Number(m[3])-1]:here?[here.trail,here.step+(m[1]==='次の場面'?1:-1)]:[-1,-1];
+   const n=list.findIndex(s=>s.kind==='code'&&s.trail===trail&&s.step===step)+1;
+   out+=esc(t.slice(last,m.index));last=m.index+m[0].length;
+   out+=n?`<a class="cp-ref" data-cp-kind="nav" href="${href(lesson.id,n)}"${m[5]?` data-cp-ref-line="${m[5]}"`:''}>${esc(m[1])}（場面${n}）${esc(m[4]||'')}</a>`:esc(m[0]);
+  }
+  return out+esc(t.slice(last));
+ }
+
+ // Rows of a code scene that some text of the lesson names: a bare 「L…」 in the scene's own text, or a row of it named
+ // from any scene through 「流れNのM段目の」, 「前の場面の」 or 「次の場面の」. L1–L3 names every row between them.
+ const ROW_REF=/(流れ(\d+)の(\d+)段目の|次の場面の|前の場面の|このファイルの|[\w.-]+\.rs\s*)?\s*L(\d+)((?:\s*[–・、]\s*L\d+)*)/g;
+ function namedRows(lesson,here){
+  const rows=new Set();
+  const read=(text,ti,si)=>{for(const m of String(text??'').matchAll(ROW_REF)){
+   const [trail,step]=m[2]?[Number(m[2])-1,Number(m[3])-1]:m[1]==='次の場面の'?[ti,si+1]:m[1]==='前の場面の'?[ti,si-1]:m[1]?[-1,-1]:[ti,si];
+   if(trail!==here.trail||step!==here.step)continue;
+   let prev=Number(m[4]);rows.add(prev);
+   for(const x of m[5].matchAll(/([–・、])\s*L(\d+)/g)){const n=Number(x[2]);for(let k=x[1]==='–'?prev+1:n;k<=n;k++)rows.add(k);prev=n;}
+  }};
+  lesson.order.trails.forEach((t,ti)=>t.steps.forEach((st,si)=>{const c=data.contexts[st.context];for(const x of [c.intro,st.via?.why,...c.lines.map(l=>l.explanation)])read(x,ti,si);}));
+  for(const x of [...lesson.paragraphs.map(p=>p[1]),lesson.check?.[1]])read(x,-1,-1);
+  return rows;
+ }
+
+ // The source excerpt with each explained line's Japanese note placed directly under it. Beside the explanation, a row
+ // the reader is sent to (marked, explained or named by the lesson) wraps at the pane's edge, aligned after its
+ // indentation, and shows ↪ in the line-number column for each row it continues on. Any other row stays one row high and
+ // ends in … where the pane cuts it (path.css); the whole file shows every row wrapped.
+ function codeHtml(step,ctx,ref,named){
   const notes=new Map();
   const add=(line,role,text)=>{const list=notes.get(line)||[];if(!list.some(n=>n.role===role&&n.text===text))list.push({role,text});notes.set(line,list);};
   for(const l of ctx.lines)add(l.line,l.label,l.explanation);
@@ -72,28 +107,32 @@
   for(const m of step.landmarks){const t=tags.get(m.line)||[];const r=ROLE[m.role]||m.role;if(!t.includes(r))t.push(r);tags.set(m.line,t);}
   const rows=ctx.source.code.split('\n').map((code,i)=>{
    const line=ctx.source.start+i,ns=notes.get(line)||[],tg=tags.get(line);
-   return `<div class="cp-line${tg?' is-marked':''}" data-cp-line="${line}"><span class="cp-ln">${line}</span><span class="cp-tag-slot">${tg?`<span class="cp-tag">${tg.map(esc).join('・')}</span>`:''}</span><code>${esc(code)||' '}</code></div>`+
-    ns.map(n=>`<div class="cp-note" data-cp-note-for="${line}"><span class="cp-note-head">L${line}${n.role?' · '+esc(n.role):''}</span>${n.text?`<span class="cp-note-text">${esc(n.text)}</span>`:''}</div>`).join('');
+   const wrap=!!(tg||ns.length||named.has(line));
+   return `<div class="cp-line${tg?' is-marked':''}${wrap?' cp-wrap':''}" data-cp-line="${line}"><span class="cp-ln">${line}</span><span class="cp-tag-slot">${tg?`<span class="cp-tag">${tg.map(esc).join('・')}</span>`:''}</span>${codeText(code,wrap)}</div>`+
+    ns.map(n=>`<div class="cp-note" data-cp-note-for="${line}"><span class="cp-note-head">L${line}${n.role?' · '+esc(n.role):''}</span>${n.text?`<span class="cp-note-text">${ref(n.text)}</span>`:''}</div>`).join('');
   }).join('');
   return `<div class="cp-code" role="region" aria-label="原文 ${esc(ctx.source.path)} L${ctx.source.start}–${ctx.source.end}"><p class="cp-code-file">${esc(ctx.source.path)} <span>L${ctx.source.start}–${ctx.source.end} · Reth ${esc(data.version)}</span></p><div class="cp-code-body">${rows}</div></div>`;
  }
+ // One row of source: its indentation, then its text. A row that wraps breaks preferably before a . or after ( , or ::
+ // (Chromium breaks at <wbr> even in white-space:pre, so a row that stays one row high gets none).
+ const codeText=(line,wrap)=>{const [,ind,rest]=/^(\s*)(.*)$/.exec(line),text=esc(rest);return `<code>${ind?`<span class="cp-ind">${esc(ind)}</span>`:''}<span class="cp-src">${rest?wrap?text.replace(/(?=\.\w)|(?<=[(,]|::)(?=\S)/g,'<wbr>'):text:ind?'':' '}</span></code>`;};
 
- function viaText(lesson,trail,step,si){
+ function viaText(lesson,trail,step,si,ref){
   const v=step.via;if(!v)return si===0?'この流れの出発点です。':'';
   const fromId=v.from||trail.steps[si-1].context,from=data.contexts[fromId];
   // The same function going on is not a call: the reader keeps reading the function the previous scene was in.
   if(v.kind==='continue')return `「${esc(from.title)}」と同じ関数 <code>${esc(v.fn)}</code> の、後の部分です（呼び出しではありません）。`;
-  if(v.kind==='related')return `「${esc(from.title)}」に関連する処理です（呼び出しではありません）。${v.why?esc(v.why):''}`;
+  if(v.kind==='related')return `「${esc(from.title)}」に関連する処理です（呼び出しではありません）。${v.why?ref(v.why):''}`;
   return `「${esc(from.title)}」の L${v.line} <code>${esc(v.match)}</code> ${esc(VIA[v.kind]||'から続きます')}。`;
  }
 
  function sceneHtml(lesson,list,n){
   const s=list[n-1],L=lesson;
   if(s.kind==='intro')return `<p class="cp-kicker">${esc(L.group)}</p><h1 class="cp-focus" tabindex="-1">${esc(L.title)}</h1><p class="cp-question">${esc(L.question)}</p><p class="cp-goal">${esc(L.goal)}</p><p>${esc(L.lead)}</p>${diagramHtml(L.diagram)}${termButtons(L.terms.map((t,i)=>`lesson:${L.id}:${i}`))}`;
-  if(s.kind==='point'){const [h,t]=L.paragraphs[s.index];return `<p class="cp-kicker">${esc(L.title)} · 要点 ${s.index+1} / ${L.paragraphs.length}</p><h2 class="cp-focus" tabindex="-1">${esc(h)}</h2><p class="cp-point">${esc(t)}</p>`;}
+  if(s.kind==='point'){const [h,t]=L.paragraphs[s.index];return `<p class="cp-kicker">${esc(L.title)} · 要点 ${s.index+1} / ${L.paragraphs.length}</p><h2 class="cp-focus" tabindex="-1">${esc(h)}</h2><p class="cp-point">${refHtml(L,list,t,null)}</p>`;}
   if(s.kind==='code'){
-   const trail=L.order.trails[s.trail],step=trail.steps[s.step],ctx=data.contexts[step.context];
-   return `<p class="cp-kicker">コードで確かめる · 流れ${s.trail+1}（全${L.order.trails.length}）の${s.step+1}段目（全${trail.steps.length}段）</p><p class="cp-trail">${esc(trail.title)}</p><div class="cp-split"><div class="cp-explain"><h2 class="cp-focus" tabindex="-1">${esc(ctx.title)}</h2><p class="cp-via">${viaText(L,trail,step,s.step)}</p>${ctx.intro?`<p>${esc(ctx.intro)}</p>`:''}<p class="cp-hint">${HINT}</p>${termButtons(ctx.terms)}</div>${codeHtml(step,ctx)}</div>`;
+   const trail=L.order.trails[s.trail],step=trail.steps[s.step],ctx=data.contexts[step.context],ref=t=>refHtml(L,list,t,s);
+   return `<p class="cp-kicker">コードで確かめる · 流れ${s.trail+1}（全${L.order.trails.length}）の${s.step+1}段目（全${trail.steps.length}段）</p><p class="cp-trail">${esc(trail.title)}</p><div class="cp-split"><div class="cp-explain"><h2 class="cp-focus" tabindex="-1">${esc(ctx.title)}</h2><p class="cp-via">${viaText(L,trail,step,s.step,ref)}</p>${ctx.intro?`<p>${ref(ctx.intro)}</p>`:''}<p class="cp-hint">${HINT}</p>${termButtons(ctx.terms)}</div>${codeHtml(step,ctx,ref,namedRows(L,s))}</div>`;
   }
   if(s.kind==='route'){
    const r=L.routes[s.route];let file='';
@@ -103,7 +142,7 @@
   }
   if(s.kind==='check')return `<p class="cp-kicker">${esc(L.title)} · 自分の言葉で確かめる</p><h2 class="cp-focus" tabindex="-1">${esc(L.check[0])}</h2><p class="cp-hint">答えを考えてから「次へ」で確かめます。</p>`;
   const i=data.lessons.indexOf(L),next=data.lessons[i+1];
-  return `<p class="cp-kicker">${esc(L.title)} · まとめ</p><h2 class="cp-focus" tabindex="-1">${L.check?.length?'答えの例':'このレッスンのまとめ'}</h2>${L.check?.length?`<p class="cp-point">${esc(L.check[1])}</p>`:''}<p>${esc(L.bridge)}</p>${L.sources.length?`<p class="cp-sources">参考資料（外部サイト）：${L.sources.map(x=>`<a data-cp-kind="nav" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join('、')}</p>`:''}${next?`<p class="cp-hint">次のレッスン：${esc(next.title)}</p>`:'<p class="cp-hint">これで全てのレッスンを読み終えました。</p>'}`;
+  return `<p class="cp-kicker">${esc(L.title)} · まとめ</p><h2 class="cp-focus" tabindex="-1">${L.check?.length?'答えの例':'このレッスンのまとめ'}</h2>${L.check?.length?`<p class="cp-point">${refHtml(L,list,L.check[1],null)}</p>`:''}<p>${esc(L.bridge)}</p>${L.sources.length?`<p class="cp-sources">参考資料（外部サイト）：${L.sources.map(x=>`<a data-cp-kind="nav" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join('、')}</p>`:''}${next?`<p class="cp-hint">次のレッスン：${esc(next.title)}</p>`:'<p class="cp-hint">これで全てのレッスンを読み終えました。</p>'}`;
  }
 
  // What the next scene is called, so a reader can tell what 次へ will show before pressing it.
@@ -169,6 +208,12 @@
   last.insertAdjacentHTML('afterend',`<div class="cp-ask-row">${size>MAX_ASK_LINES?`<span class="cp-ask-limit">聞けるのは ${MAX_ASK_LINES} 行までです（いま ${size} 行）</span>`:`<button type="button" class="cp-ask-open" data-cp-kind="ask"${ask.phase==='sending'?' disabled':''}>この部分の意味を聞く</button>`}<span class="cp-ask-lines">L${sel.start}–L${sel.end}</span></div>`);
  }
  function setSelection(s){selection=s;cursor=s&&{anchor:s.start,line:s.end};paintSelection();}
+ // After the reader picks lines, the control under them is brought whole into the code pane, which alone scrolls.
+ function revealAsk(){
+  const body=codeBody(),row=body?.querySelector('.cp-ask-row');if(!row)return;
+  const b=body.getBoundingClientRect(),r=row.getBoundingClientRect(),top=b.top+body.clientTop,bottom=top+body.clientHeight;
+  if(r.bottom>bottom)body.scrollTop+=Math.ceil(r.bottom-bottom)+4;else if(r.top<top)body.scrollTop-=Math.ceil(top-r.top)+4;
+ }
 
  // The lines whose code text a mouse selection covers. A selection that only touches a line's edge (a triple click
  // ends at the start of the next line) does not take that line.
@@ -183,7 +228,7 @@
    if(range.compareBoundaryPoints(Range.END_TO_END,r)<0)r.setEnd(range.endContainer,range.endOffset);
    if(r.toString())lines.push(Number(l.dataset.cpLine));
   }
-  if(lines.length)setSelection({path:codePath(),start:lines[0],end:lines.at(-1)});
+  if(lines.length){setSelection({path:codePath(),start:lines[0],end:lines.at(-1)});revealAsk();}
  }
 
  // ↓ / ↑ pick one line (the first time, the top line in view); with Shift they extend the range; Enter asks.
@@ -200,6 +245,7 @@
    selection={path:codePath(),start:Math.min(anchor,line),end:Math.max(anchor,line)};cursor={anchor,line};paintSelection();
   }
   body.querySelector(`[data-cp-line="${cursor.line}"]`).scrollIntoView({block:'nearest'});
+  revealAsk();
  }
 
  // Asking is a small state machine: closed → ready(selection, question draft) → sending → answered | failed, and from
@@ -209,7 +255,7 @@
  const ask={phase:'closed',selection:null,scene:'',answer:'',error:'',since:0};
  const drawer=document.createElement('aside');
  drawer.className='cp-ask';drawer.hidden=true;drawer.setAttribute('aria-label','Claude に聞く');
- drawer.innerHTML='<div class="cp-ask-head"><p class="cp-ask-title">この部分の意味を聞く</p><button type="button" class="cp-ask-close" data-cp-kind="ask">閉じる</button></div><p class="cp-ask-target"></p><label class="cp-ask-label" for="cp-ask-question">質問（空のままでも送れます）</label><textarea id="cp-ask-question" class="cp-ask-question" data-cp-kind="ask" rows="3" maxlength="1000"></textarea><button type="button" class="cp-btn cp-btn-main cp-ask-send" data-cp-kind="ask">送信</button><p class="cp-ask-status" role="status">Claude が答えています…（最大 3 分） <span class="cp-ask-elapsed" aria-hidden="true"></span></p><p class="cp-ask-error" role="alert"></p><section class="cp-ask-answer"><p class="cp-ask-answer-label">AI の回答（未検証）</p><div class="cp-ask-answer-text"></div></section>';
+ drawer.innerHTML='<div class="cp-ask-head"><div class="cp-ask-head-row"><p class="cp-ask-title">この部分の意味を聞く</p><button type="button" class="cp-ask-close" data-cp-kind="ask">閉じる</button></div><p class="cp-ask-target"></p></div><label class="cp-ask-label" for="cp-ask-question">質問（空のままでも送れます）</label><textarea id="cp-ask-question" class="cp-ask-question" data-cp-kind="ask" rows="3" maxlength="1000"></textarea><button type="button" class="cp-btn cp-btn-main cp-ask-send" data-cp-kind="ask">送信</button><p class="cp-ask-status" role="status">Claude が答えています…（最大 3 分） <span class="cp-ask-elapsed" aria-hidden="true"></span></p><p class="cp-ask-error" role="alert"></p><section class="cp-ask-answer"><p class="cp-ask-answer-label">AI の回答（未検証）</p><div class="cp-ask-answer-text"></div></section>';
  const part=s=>drawer.querySelector(s);
  function askTo(event,patch){
   const next=ASK_NEXT[ask.phase][event];if(!next)return false;
@@ -253,8 +299,9 @@
   clearInterval(tick);
   if(!('answer' in result))return askTo('fail',{error:result.error});
   askTo('answer',{answer:result.answer});
-  // The answer starts where the reader looks first; the form above it stays one scroll away. Focus does not move.
-  if(!drawer.hidden)drawer.scrollTop+=part('.cp-ask-answer').getBoundingClientRect().top-drawer.getBoundingClientRect().top-12;
+  // The answer starts where the reader looks first, right under the drawer's head (its title, 閉じる and the lines asked
+  // about stay in view while the drawer scrolls); the form above the answer stays one scroll away. Focus does not move.
+  if(!drawer.hidden)drawer.scrollTop+=part('.cp-ask-answer').getBoundingClientRect().top-part('.cp-ask-head').getBoundingClientRect().bottom-8;
  }
 
  const files=new Map();
@@ -277,7 +324,7 @@
   body.focus();
   fileLines(path).then(lines=>{
    if(viewer!==v)return;
-   body.innerHTML=lines.map((t,i)=>`<div class="cp-file-line${i+1>=start&&i+1<=end?' is-scene':''}" data-cp-line="${i+1}"><span class="cp-file-ln">L${i+1}</span><code>${esc(t)||' '}</code></div>`).join('');
+   body.innerHTML=lines.map((t,i)=>`<div class="cp-file-line${i+1>=start&&i+1<=end?' is-scene':''}" data-cp-line="${i+1}"><span class="cp-file-ln">L${i+1}</span>${codeText(t,true)}</div>`).join('');
    const first=body.querySelector(`[data-cp-line="${start}"]`);
    body.scrollTop=Math.max(0,first.offsetTop-3*first.offsetHeight);
    paintSelection();
@@ -365,17 +412,18 @@
   row.classList.add('cp-fig-target');
   return jump.line;
  }
- root.addEventListener('click',e=>{const a=e.target.closest('[data-cp-fig-line]');if(a)figJump={hash:a.getAttribute('href'),line:Number(a.dataset.cpFigLine)};});
+ root.addEventListener('click',e=>{const a=e.target.closest('[data-cp-fig-line],[data-cp-ref-line]');if(a)figJump={hash:a.getAttribute('href'),line:Number(a.dataset.cpFigLine??a.dataset.cpRefLine)};});
 
  // Where the code pane opens. A marked row counts together with the notes under it. The pane shows one block whole:
- // the row a figure link named, or else the first marked row. Among the positions that do, it takes the one that shows
- // the most marked blocks whole, then the one that cuts the fewest at an edge, then the earliest. Without a link, a
- // first marked row that fits under the excerpt's first lines leaves the pane at its start. Measured once the scene's
- // layout is final.
+ // the row a figure link or a scene reference named (marked or not), or else the first marked row. Among the positions
+ // that do, it takes the one that shows the most marked blocks whole, then the one that cuts the fewest at an edge, then
+ // the earliest. Without a link, a first marked row that fits under the excerpt's first lines leaves the pane at its
+ // start. Measured once the scene's layout is final.
  function landingScroll(pane,line){
   const H=pane.clientHeight,box=pane.getBoundingClientRect(),y=e=>e.getBoundingClientRect().top-box.top-pane.clientTop+pane.scrollTop;
-  const blocks=[...pane.querySelectorAll('.cp-line.is-marked')].map(l=>{let e=l;while(e.nextElementSibling?.classList.contains('cp-note'))e=e.nextElementSibling;return {line:Number(l.dataset.cpLine),top:y(l),row:l.offsetHeight,bottom:y(e)+e.offsetHeight};});
-  const focus=blocks.find(b=>b.line===line)||blocks[0];
+  const block=l=>{let e=l;while(e.nextElementSibling?.classList.contains('cp-note'))e=e.nextElementSibling;return {line:Number(l.dataset.cpLine),top:y(l),row:l.offsetHeight,bottom:y(e)+e.offsetHeight};};
+  const blocks=[...pane.querySelectorAll('.cp-line.is-marked')].map(block),named=line!=null&&pane.querySelector(`.cp-line[data-cp-line="${line}"]`);
+  const focus=blocks.find(b=>b.line===line)||(named?block(named):blocks[0]);
   if(!focus||line==null&&focus.top+focus.row<=H-24)return 0;
   const max=pane.scrollHeight-H,hi=Math.min(max,focus.top),lo=Math.min(hi,Math.max(0,Math.ceil(focus.bottom-H)));
   const whole=(b,s)=>b.top>=s-0.5&&b.bottom<=s+H+0.5,cut=(b,s)=>!whole(b,s)&&b.top<s+H-0.5&&b.bottom>s+0.5;

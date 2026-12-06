@@ -186,7 +186,8 @@ test('a later part of the same function reads as its continuation, and a related
   const via=await page.locator('.cp-via').textContent();
   assert.ok(via.includes(`「${x.from}」`)&&via.includes('呼び出しではありません')&&!/L\d+ /.test(via.split('）')[0]),`${x.hash}: ${via}`);
   if(x.via.kind==='continue')assert.ok(via.includes(`同じ関数 ${x.via.fn} の、後の部分です`),`${x.hash}: ${via}`);
-  else assert.ok(!via.includes('同じ関数')&&(!x.via.why||via.endsWith(x.via.why)),`${x.hash}: ${via}`);
+  // A scene the reason names shows its number: 「流れ2の1段目（場面9）の L2177」.
+  else assert.ok(!via.includes('同じ関数')&&(!x.via.why||via.replace(/（場面\d+）/g,'').endsWith(x.via.why)),`${x.hash}: ${via}`);
  }
  assert.deepEqual(page.errors,[]);
 });
@@ -355,11 +356,13 @@ test('lines picked with the mouse can be asked about with an empty question, and
  await drawer.getByRole('button',{name:'送信'}).click();
  await page.waitForFunction(m=>document.querySelector('.cp-ask-answer-text').textContent.endsWith(m),markup);
  assert.equal(await page.locator('.cp-ask img, main img').count(),0,'no element made from the answer');
- // A long answer arrives scrolled to its start, so the reader does not hunt for it below the form.
+ // A long answer arrives scrolled to its start, so the reader does not hunt for it below the form. The drawer's head (its
+ // title, 閉じる and the lines asked about) stays above the answer, so the way back to the explanation stays in sight.
  await page.getByRole('textbox',{name:'質問（空のままでも送れます）'}).fill('長い質問。'.repeat(150));
  await drawer.getByRole('button',{name:'送信'}).click();
  await page.waitForFunction(()=>document.querySelector('.cp-ask-answer-text').textContent.endsWith('長い質問。'));
- const answerOnTop=()=>{const d=document.querySelector('.cp-ask'),a=document.querySelector('.cp-ask-answer').getBoundingClientRect(),r=d.getBoundingClientRect();return d.scrollHeight>d.clientHeight&&a.top>=r.top&&a.top-r.top<=24;};
+ const answerOnTop=()=>{const d=document.querySelector('.cp-ask'),a=document.querySelector('.cp-ask-answer').getBoundingClientRect(),r=d.getBoundingClientRect(),h=document.querySelector('.cp-ask-head').getBoundingClientRect(),c=document.querySelector('.cp-ask-close').getBoundingClientRect();
+  return d.scrollHeight>d.clientHeight&&h.top>=r.top-0.5&&c.top>=r.top&&c.bottom<=r.bottom&&a.top>=h.bottom-0.5&&a.top-h.bottom<=24;};
  assert.ok(await page.evaluate(answerOnTop),'the answer starts at the top of the drawer');
  await page.getByRole('button',{name:'ファイル全体を開く'}).click();await page.waitForSelector('.cp-file-line');
  assert.ok(await page.evaluate(answerOnTop),'and stays there beside the file');
