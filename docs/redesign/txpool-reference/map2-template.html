@@ -1,0 +1,262 @@
+<title>Reth txpool 全体図</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Code Reading Studio tokens (local-app/public/studio.css). Diagrams follow: one figure = one claim,
+   states as boxes + labelled one-way arrows (UML state machine / C4 notation guidance), labels placed
+   above L→R lines, below R→L, right of downward, left of upward. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f7f8,#0f1715);--surface:light-dark(#fff,#16211e);--ink:light-dark(#25343c,#e3ece8);--mute:light-dark(#5b6c76,#a9bab4);--co:light-dark(#247d68,#5cc3a5);--or:light-dark(#9a5a12,#e5a55a);--zone:light-dark(#edf6f1,#13241f);--line:light-dark(#c9d6d4,#3a4e47);--sel:light-dark(#e3f1ea,#1d3a31);--focus:light-dark(#1d4ed8,#93c5fd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 Inter,"Noto Sans JP",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding:clamp(16px,2.5vw,32px) max(4vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font:700 clamp(22px,3vw,32px)/1.25 Inter,"Noto Sans JP",sans-serif;margin:0 0 6px}
+.lead{margin:0 0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mute);margin:10px 0 0;padding:0;list-style:none}
+.legend .lh{font-weight:700;color:var(--ink)}.legend svg{vertical-align:middle;margin-right:4px}
+.t1{color:var(--co);font-weight:700}.t2{color:var(--or);font-weight:700}
+figure{margin:28px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 16px 12px}
+figure h2{word-break:keep-all;overflow-wrap:anywhere;font:700 18px/1.35 Inter,"Noto Sans JP",sans-serif;margin:0 0 2px}
+figcaption{font-size:14px;color:var(--mute);margin:0 0 10px}
+svg.fig{display:block;width:100%;height:auto;margin:0 auto;overflow:visible}
+svg.n{display:none;max-width:400px}
+@media(max-width:1000px){svg.w{display:none}svg.n{display:block}}
+svg text{fill:var(--ink);font-family:Inter,"Noto Sans JP",sans-serif}
+.nb rect.bx{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.nb.state rect.bx{stroke:var(--ink);stroke-width:2}
+.nb.pend rect.bx{stroke:var(--co);stroke-width:2.5}
+.nb.ext rect.bx,.nb.off rect.bx{stroke-dasharray:6 4}
+.nb.off text{fill:var(--mute)}
+.frame{fill:var(--zone);stroke:var(--ink);stroke-width:1.5}
+.tt{font-size:16px;font-weight:700}.big{font-size:20px;font-weight:700}
+.sm{font-size:13.5px;fill:var(--mute)!important}
+.mono{font:13.5px ui-monospace,SFMono-Regular,Consolas,monospace;fill:var(--mute)!important}
+.cap{font:600 12.5px ui-monospace,SFMono-Regular,Consolas,monospace;fill:var(--mute)!important;letter-spacing:.04em}
+svg.n .ftitle{font-size:15.5px}svg.n .sm{font-size:15px}svg.n .lb text{font-size:15px}svg.n .tt{font-size:17px}svg.n .big{font-size:21px}svg.n .cap{font-size:16px}svg.n .mono{font-size:15px}
+.ftitle{font-size:14px;font-weight:700}
+path.e{fill:none;stroke-width:2}
+.e.en{stroke:var(--ink)}.e.e1{stroke:var(--co)}.e.e2{stroke:var(--or)}.e.ed{stroke:var(--mute);stroke-dasharray:6 5}.e.eo{stroke:var(--or);stroke-dasharray:1 5;stroke-linecap:round;stroke-width:2.5}
+.mk-en{fill:var(--ink)}.mk-e1{fill:var(--co)}.mk-e2{fill:var(--or)}.mk-ed{fill:var(--mute)}.mk-eo{fill:var(--or)}
+.lb text{font-size:14px}.lb .lbg{fill:var(--surface)}
+.lb.on-zone .lbg{fill:var(--zone)}
+[data-k]{cursor:pointer;outline:none}
+[data-k]:hover rect.bx,[data-k]:hover .lbg{fill:var(--sel)}
+[data-k].sel rect.bx,[data-k].sel .lbg{fill:var(--sel)}
+[data-k].sel rect.bx{stroke:var(--co);stroke-width:3}
+[data-k].sel .lbg{stroke:var(--co);stroke-width:1.5}
+[data-k]:focus-visible rect.frame{stroke:var(--focus);stroke-width:4}
+[data-k]:focus-visible rect.bx,[data-k]:focus-visible .lbg{stroke:var(--focus);stroke-width:4;stroke-dasharray:none}
+.lb text tspan.u{text-decoration:underline;text-decoration-color:var(--line)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.detail{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;scroll-margin-top:12px}
+.detail[hidden]{display:none}
+.detail h3{font:700 17px/1.35 Inter,"Noto Sans JP",sans-serif;margin:0 0 4px;word-break:keep-all;overflow-wrap:anywhere}
+.who{font-size:14px;color:var(--mute);margin:0 0 4px}
+.does{margin:0 0 8px}
+.src{display:inline-block;margin:8px 0 4px;font:13px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--co);overflow-wrap:anywhere}
+.code{overflow-x:auto;background:light-dark(#15241f,#0a120f);color:#e3ece8;border:1px solid #294337;border-radius:8px;padding:8px 0;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
+.ln{display:grid;grid-template-columns:4.4em max-content;white-space:pre;padding-right:12px}
+.ln em{font-style:normal;color:#8bb7a9;text-align:right;padding-right:1em}
+.back{margin-top:10px;font:600 14px Inter,"Noto Sans JP",sans-serif;min-height:40px;padding:6px 14px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.back:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:820px){.ln{white-space:pre-wrap;overflow-wrap:break-word;grid-template-columns:4.2em minmax(0,1fr)}.code{font-size:12.5px}figure{padding:14px 6px 10px}figure h2,figcaption{padding:0 6px}}
+.foot{font-size:13.5px;color:var(--mute)}.foot summary{cursor:pointer}.foot summary:focus-visible{outline:4px solid var(--focus);outline-offset:2px;border-radius:4px}
+</style>
+
+<section class="band"><div class="wrap">
+<h1>txpool 全体図</h1>
+<p class="lead">txpool は、ブロックに入る前の取引を置いておく場所です。中は4つの <b>SubPool</b> に分かれます。図の「番号」は取引の nonce（送り主ごとの通し番号）です。</p>
+<ul class="legend"><li class="lh">色</li><li><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--co)" stroke-width="2"/></svg><span class="t1">①</span> 取引が届いたとき</li><li><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--or)" stroke-width="2"/></svg><span class="t2">②</span> ブロックが来たとき</li><li><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--ink)" stroke-width="2"/></svg><span class="t1">①</span><span class="t2">②</span> どちらでも</li></ul>
+<ul class="legend"><li class="lh">線</li><li><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="30" y2="5" stroke="var(--mute)" stroke-width="2"/><path d="M28 1L34 5L28 9z" fill="var(--mute)"/></svg>1本：関数を呼ぶ</li><li><svg width="34" height="14" aria-hidden="true"><line x1="0" y1="3" x2="30" y2="3" stroke="var(--mute)" stroke-width="2"/><path d="M28 0L34 3L28 6z" fill="var(--mute)"/><line x1="4" y1="11" x2="34" y2="11" stroke="var(--mute)" stroke-width="2"/><path d="M6 8L0 11L6 14z" fill="var(--mute)"/></svg>行きと帰りの2本：別のタスクに頼み、返事を待つ</li><li><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--or)" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/></svg>通知（返事を待たない）</li><li><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5"/></svg>読むだけ（取引は動かない）</li></ul>
+<p class="legend">箱や矢印の文字を押すと、説明と原文（GitHub へのリンクつき）が出ます</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<figure id="f1"><h2>図1　① 取引が TxPool に入るまで</h2><figcaption>1本の矢印は関数の呼び出し、行きと帰りの2本は別のタスクへの依頼と返答です。RPC と P2P は別々に動きます。</figcaption><div class="svgs"></div><div class="detail" hidden></div></figure>
+<figure id="f2"><h2>図2　SubPool の間の移動</h2><figcaption>枠の中の4つの箱が SubPool です。矢印は主な移動で、文字が「移る条件」です。</figcaption><div class="svgs"></div><div class="detail" hidden></div></figure>
+<figure id="f3"><h2>図3　② ブロックが来たとき</h2><figcaption>CL の依頼から TxPool の更新まで。点線は返事を待たない通知です。TxPool の on_canonical_state_change が 1 → 2 → 3 の順に呼びます。</figcaption><div class="svgs"></div><div class="detail" hidden></div></figure>
+</div></section>
+
+<section class="band foot"><div class="wrap"><details><summary>この図について</summary>原文は固定コミット（Reth v2.7.0、3d592ec）から行番号つきで抜粋し、先頭の共通の字下げだけ詰めています。リンク先も同じコミットです。まだ確かめていない点：検査の拒否条件、上書きの手数料条件、Blob の移動、Reorg、RPC サーバー内の並列処理。</details></div></section>
+
+<script>
+{
+const SRC=__SRC__;
+const PIN="__PIN__";
+const D={
+rpc:["RPC","RPC ハンドラ（send_raw_transaction → send_pool_transaction）","ウォレットなどから届いた取引から送信者を復元し、Local として tx-batcher へ依頼する。結果が返るまで待つ。"],
+bat:["tx-batcher","\"tx-batcher\" タスク（RPC 側）","RPC から届いた依頼をまとめ、まとまりごとに小さなタスクを起こして Pool を呼び（batcher.rs L124）、結果を返す。1件なら add_transaction、複数なら add_transactions（送り元が混ざれば add_transactions_with_origins）。"],
+p2p:["P2P","\"p2p txpool\" タスク","他のノードから届いた取引を、External としてプールへ渡す。RPC とは別のタスクで動く。"],
+add:["Pool::add_transaction(s)","Pool（tx-batcher と P2P から呼ばれる）","検査を頼み、結果が返るまで待ってから TxPool へ渡す。"],
+val:["ValidationTask","\"transaction-validation-service\" ほか複数のタスク","Pool から検査を頼まれ（task.rs L247。複数件なら L307、送り元が混ざれば L281）、番号・残高・gas・手数料などを何件も同時に検査して、結果を返す（L257・L311・L287 で Pool が受け取る）。検査の中身は validate/eth.rs の validate_stateless・validate_stateful。"],
+pool:["TxPool に入る","PoolInner → TxPool::add_transaction","PoolInner が書き込みロックを取り（mod.rs L682）、TxPool::add_transaction が1件ずつ TxState を計算して、SubPool のどれかに入れる。"],
+sub:["TxState から SubPool を決める","SubPool（state.rs）","TxState のフラグが PENDING_POOL_BITS 以上（is_pending、L59）なら Pending。そうでない blob 取引は Blob。上位4つのフラグ（NO_PARKED_ANCESTORS・NO_NONCE_GAPS・ENOUGH_BALANCE・NOT_TOO_MUCH_GAS）が1つでも欠けていれば Queued、揃っていれば BaseFee。"],
+q:["SubPool::Queued","TxPool の queued_pool","前の番号の取引がまだ無いか、残高が足りない取引。blob 取引ではなく、TxState の上位4つのフラグが1つでも欠けているとここ（blob 取引は Blob へ）。"],
+p:["SubPool::Pending","TxPool の pending_pool","今の状態ですぐ実行できる取引。TxState が PENDING_POOL_BITS のフラグをすべて持つとここ。payload builder は主にここを読む。"],
+bf:["SubPool::BaseFee","TxPool の basefee_pool","番号と残高は足りているが、基本手数料に届かない取引。基本手数料が下がれば Pending へ移る。"],
+blob:["SubPool::Blob","TxPool の blob_pool","Pending でない blob 取引はすべてここ。このページでは移動を扱わない。"],
+t_gap:["Queued → Pending：前の番号が揃った","AllTransactions::insert_tx（①）／AllTransactions::update_txs（②）","前の番号の取引が届くと、待っていた後ろの取引の TxState に NO_NONCE_GAPS が立つ。ほかのフラグも揃っていれば Pending へ移る（基本手数料だけ足りなければ BaseFee へ）。ブロックで番号が進んだとき（②）も同じ。"],
+t_bal:["Queued ⇄ Pending：残高が足りる／足りない","AllTransactions::insert_tx（①）／TxPool::update_accounts → AllTransactions::update → update_txs（②）","ブロックで残高が変わったとき（②）や、取引が入って必要額を計算し直したとき（①、L2260-L2265）、TxState の ENOUGH_BALANCE を外す／立てる。足りなくなれば Queued へ。足りるようになり、ほかのフラグも揃えば Pending へ。"],
+t_up:["Pending → BaseFee：基本手数料が上がった","フラグ：update_tx_fees（図3の2.）・update_basefee（3.）／移動：process_updates（2.）・update_basefee（3.）","払えなくなった取引の TxState から ENOUGH_FEE_CAP_BLOCK を外し、BaseFee へ移す（blob 取引は Blob へ）。"],
+t_down:["BaseFee → Pending：基本手数料が下がった","フラグ：update_tx_fees（図3の2.）・update_basefee（3.）／移動：process_updates（2.）・update_basefee（3.）","払えるようになった取引の TxState に ENOUGH_FEE_CAP_BLOCK を立て、Pending へ移す。"],
+build:["payload builder","payload builder（①・②とは別に動く）","ブロックを作る番のとき、best_transactions_with_attributes で主に Pending を良い順に読む。作るブロックの基本手数料や blob 手数料が今より低ければ、払えるようになった BaseFee・Blob の取引も一緒に読む（L445-L451、L488-L495）。"],
+gone:["プールから削除","TxPool::prune_transaction_by_hash ほか","ブロックに入った取引を消す（②）。ほかに次のときも消える：同じ番号の取引で上書きされた、プールが満杯になった、Pending 以外で max_queued_lifetime（既定3時間）を超えて放置された。放置で消えるのは外部から届いた取引だけ（no_local_exemptions を設定すれば Local も）。根拠：config.rs L144、components/pool.rs L289、maintain.rs L282、txpool.rs L541。"],
+cl:["CL","Reth の外（Lighthouse など）","engine API の forkchoiceUpdated（engine_api.rs L398 など）で「最新ブロックはこれ」と Reth に頼み、返事を待つ。"],
+api:["Engine API","Reth の RPC（engine_api.rs）","CL から受けた forkchoiceUpdated を engine tree へ依頼として送り（L1099 → message.rs L399）、返事を待つ（message.rs L386-L388 の .await）。"],
+engine:["engine tree","engine（tree/mod.rs）","Engine API からの依頼を受け（L1647）、on_forkchoice_updated（L1651）で最新ブロックを切り替える。その途中で通知を出し（L1172 → L1353 → L2907 → in_memory.rs L539。返事は待たない）、最後に Engine API へ返事を返す（L1681）。txpool の更新は呼ばない。"],
+maint:["maintenance task","\"txpool maintenance task\"","通知を待ち、基本手数料・残高が変わった口座・ブロックに入った取引を集めて、Pool の on_canonical_state_change を呼ぶ（maintain.rs L508）。"],
+pool3:["Pool::on_canonical_state_change","Pool → PoolInner","maintenance task から呼ばれ（maintain.rs L508）、PoolInner へ渡す（lib.rs L860）。PoolInner が書き込みロックを取り、TxPool::on_canonical_state_change を呼ぶ（mod.rs L544）。"],
+update:["TxPool::on_canonical_state_change","TxPool","1. 入った取引を消す → 2. 番号・残高・手数料のフラグを付け直して移す → 3. apply_fee_updates で手数料による移動、の順に行う。"],
+acct:["2. 番号・残高・手数料で移す","TxPool::update_accounts → AllTransactions::update → update_txs","新しい基本手数料を先に記録してから（L738）、取引の TxState（NO_PARKED_ANCESTORS・NO_NONCE_GAPS・ENOUGH_BALANCE・ENOUGH_FEE_CAP_BLOCK など）を付け直し、SubPool が変わった取引を process_updates で移す（L695・L700）。口座の番号より古い番号の取引は削除する（L1676）。手数料が変わったとき（または変わった口座が多いとき）は全取引、そうでなければ変わった口座の取引が対象。"],
+fee:["3. apply_fee_updates でも移す","TxPool::apply_fee_updates","update_basefee（L671）で前の基本手数料と比べ、Pending と BaseFee の間で移す。続けて update_blob_fee（L675）も呼ぶ（Blob はこのページでは扱わない）。2. との分担はまだ確認していない。"]
+};
+
+
+/* ---------- figure data: n = box, e = arrow, l = clickable label ---------- */
+const N=(k,x,y,w,h,lines,cls="")=>({k,x,y,w,h,lines,cls});
+const E=(d,c)=>({d,c});
+const L=(k,x,y,t,a="middle",z="")=>({k,x,y,t,a,z});
+const FIG={
+f1:{
+ w:{vb:[1000,210],n:[
+  N("rpc",10,14,130,72,[["RPC","tt"],["ウォレットから","sm"],["Local","mono"]]),
+  N("bat",230,22,145,56,[["tx-batcher","tt"],["まとめて渡す","sm"]]),
+  N("p2p",10,130,130,72,[["P2P","tt"],["他のノードから","sm"],["External","mono"]]),
+  N("val",420,10,200,56,[["ValidationTask","tt"],["検査（何件も同時に）","sm"]]),
+  N("add",420,124,200,66,[["Pool","tt"],["add_transaction(s)","mono"]]),
+  N("pool",730,124,170,66,[["TxPool","tt"],["add_transaction","mono"]])],
+ e:[E("M140 38 L228 38","e1"),E("M230 62 L142 62","e1"),E("M302 78 L302 140 L418 140","e1"),E("M140 172 L418 172","e1"),E("M490 124 L490 68","e1"),E("M550 68 L550 122","e1"),E("M620 157 L728 157","e1")],
+ l:[L("",185,30,"依頼"),L("",185,80,"結果"),L("",310,112,"呼ぶ","start"),L("",230,164,"呼ぶ"),L("",482,100,"依頼","end"),L("",558,100,"結果","start"),L("",674,149,"呼ぶ"),L("go:f2",912,162,"↓ 図2へ","start")]},
+ n:{vb:[360,476],n:[
+  N("rpc",10,10,160,72,[["RPC","tt"],["ウォレットから","sm"],["Local","mono"]]),
+  N("p2p",190,10,160,72,[["P2P","tt"],["他のノードから","sm"],["External","mono"]]),
+  N("bat",10,120,160,56,[["tx-batcher","tt"],["まとめて渡す","sm"]]),
+  N("add",10,220,192,66,[["Pool","tt"],["add_transaction(s)","mono"]]),
+  N("val",242,220,108,66,[["Validation","tt"],["Task","tt"]]),
+  N("pool",10,360,160,66,[["TxPool","tt"],["add_transaction","mono"]])],
+ e:[E("M70 82 L70 118","e1"),E("M110 120 L110 84","e1"),E("M90 176 L90 218","e1"),E("M270 82 L270 200 L170 200 L170 218","e1"),E("M202 240 L240 240","e1"),E("M242 268 L204 268","e1"),E("M90 286 L90 358","e1")],
+ l:[L("",62,106,"依頼","end"),L("",118,106,"結果","start"),L("",82,202,"呼ぶ","end"),L("",280,150,"呼ぶ","start"),L("",222,230,"依頼"),L("",222,288,"結果"),L("",100,326,"呼ぶ","start"),L("go:f2",10,458,"↓ 図2へ（SubPool）","start")]}},
+f2:{
+ w:{vb:[1000,560],fr:[250,40,730,410,"TxPool の中の SubPool（4つ）"],n:[
+  N("pool",10,190,140,64,[["新しい取引","tt"],["図1から","sm"]]),
+  N("q",275,175,160,100,[["SubPool","cap"],["Queued","big"],["前の番号が未着・","sm"],["残高不足など","sm"]],"state"),
+  N("p",520,175,160,100,[["SubPool","cap"],["Pending","big"],["次のブロックに","sm"],["入れられる","sm"]],"state pend"),
+  N("bf",800,175,160,100,[["SubPool","cap"],["BaseFee","big"],["基本手数料が","sm"],["足りない","sm"]],"state"),
+  N("blob",800,320,160,104,[["SubPool","cap"],["Blob","big"],["このページでは","sm"],["扱わない","sm"]],"off"),
+  N("gone",250,486,290,56,[["プールから削除","tt"],["ブロックに入った・上書き・満杯・放置","sm"]]),
+  N("build",560,486,200,56,[["payload builder","tt"],["ブロックを作る","sm"]],"")],
+ e:[E("M150 222 L248 222","e1"),E("M355 175 L355 125 L600 125 L600 173","en"),E("M600 275 L600 330 L355 330 L355 277","en"),
+    E("M680 205 L798 205","e2"),E("M800 245 L682 245","e2"),E("M350 450 L350 484","en"),E("M650 275 L650 484","ed")],
+ l:[L("sub",200,194,"TxState で\n振り分け"),
+    L("t_gap",478,94,"①② 前の番号が揃った","middle","z"),L("t_bal",478,116,"①② 残高が足りた","middle","z"),
+    L("t_bal",478,350,"①② 残高不足に","middle","z"),
+    L("t_up",740,174,"② 基本手数料が\n上がった","middle","z"),
+    L("t_down",740,264,"② 基本手数料が\n下がった","middle","z"),
+    L("gone",360,472,"①②・タイマーで消える","start"),L("build",660,472,"主に Pending を読む","start")]},
+ n:{vb:[360,1000],fr:[10,100,340,690,"TxPool の中の SubPool（4つ）"],n:[
+  N("pool",100,10,160,56,[["新しい取引","tt"],["図1から","sm"]]),
+  N("q",30,140,300,80,[["SubPool","cap"],["Queued","big"],["前の番号が未着・残高不足など","sm"]],"state"),
+  N("p",30,330,300,80,[["SubPool","cap"],["Pending","big"],["次のブロックに入れられる","sm"]],"state pend"),
+  N("bf",30,520,300,80,[["SubPool","cap"],["BaseFee","big"],["基本手数料が足りない","sm"]],"state"),
+  N("blob",30,690,300,74,[["SubPool","cap"],["Blob","big"],["このページでは扱わない","sm"]],"off"),
+  N("gone",10,840,300,56,[["プールから削除","tt"],["ブロックに入った・上書き・満杯・放置","sm"]]),
+  N("build",190,930,160,56,[["payload builder","tt"],["ブロックを作る","sm"]],"")],
+ e:[E("M180 66 L180 98","e1"),E("M70 220 L70 328","en"),E("M290 330 L290 222","en"),E("M70 410 L70 518","e2"),E("M290 520 L290 412","e2"),
+    E("M95 790 L95 838","en"),E("M330 410 L340 410 L340 928","ed")],
+ l:[L("sub",190,87,"TxState で振り分け","start"),
+    L("t_gap",80,256,"↓ ①② 前の番号が揃った","start","z"),L("t_bal",80,278,"↓ ①② 残高が足りた","start","z"),
+    L("t_bal",280,312,"↑ ①② 残高不足に","end","z"),
+    L("t_up",80,450,"↓ ② 基本手数料が上がった","start","z"),
+    L("t_down",280,500,"↑ ② 基本手数料が下がった","end","z"),
+    L("gone",105,820,"①②・タイマーで消える","start"),L("build",332,912,"主に Pending を読む","end")]}},
+f3:{
+ w:{vb:[1000,490],n:[
+  N("cl",10,20,120,66,[["CL","tt"],["Reth の外","sm"]]),
+  N("api",290,20,170,66,[["Engine API","tt"],["Reth の RPC","sm"]]),
+  N("engine",620,20,170,66,[["engine tree","tt"],["ブロック管理","sm"]]),
+  N("maint",620,150,170,66,[["maintenance","tt"],["task","tt"]]),
+  N("pool3",290,150,240,66,[["Pool","tt"],["on_canonical_state_change","mono"]]),
+  N("update",290,280,240,66,[["TxPool","tt"],["on_canonical_state_change","mono"]]),
+  N("gone",30,410,270,66,[["1. ブロックに入った取引を削除","tt"],["→ 図2「削除」","sm"]]),
+  N("acct",360,410,280,66,[["2. 番号・残高・手数料を見直す","tt"],["→ 図2 の②の移動","sm"]]),
+  N("fee",750,410,240,66,[["3. apply_fee_updates","tt"],["→ Pending ⇄ BaseFee","sm"]])],
+ e:[E("M130 42 L288 42","e2"),E("M290 70 L132 70","e2"),E("M460 42 L618 42","e2"),E("M620 70 L462 70","e2"),
+    E("M705 86 L705 148","eo"),E("M620 183 L532 183","e2"),E("M410 216 L410 278","e2"),
+    E("M410 346 L410 380 L160 380 L160 408","e2"),E("M410 380 L870 380 L870 408","e2"),E("M500 380 L500 408","e2")],
+ l:[L("cl",210,34,"forkchoiceUpdated"),L("",210,88,"結果"),L("api",540,34,"依頼"),L("",540,88,"結果"),
+    L("engine",715,122,"通知","start"),L("maint",576,201,"呼ぶ"),L("pool3",420,252,"PoolInner が書き込みロックを取って呼ぶ","start"),
+    L("update",560,372,"順に呼ぶ（1 → 2 → 3）","start")]},
+ n:{vb:[360,1020],n:[
+  N("cl",60,10,240,56,[["CL","tt"],["Reth の外","sm"]]),
+  N("api",60,126,240,56,[["Engine API","tt"],["Reth の RPC","sm"]]),
+  N("engine",60,242,240,56,[["engine tree","tt"],["ブロック管理","sm"]]),
+  N("maint",60,358,240,56,[["maintenance task","tt"],["通知を待つ","sm"]]),
+  N("pool3",30,474,300,66,[["Pool","tt"],["on_canonical_state_change","mono"]]),
+  N("update",30,600,300,66,[["TxPool","tt"],["on_canonical_state_change","mono"]]),
+  N("gone",40,728,290,62,[["1. ブロックに入った取引を削除","tt"],["→ 図2「削除」","sm"]]),
+  N("acct",40,834,290,62,[["2. 番号・残高・手数料を見直す","tt"],["→ 図2 の②の移動","sm"]]),
+  N("fee",40,940,290,62,[["3. apply_fee_updates","tt"],["→ 図2 Pending ⇄ BaseFee","sm"]])],
+ e:[E("M150 66 L150 124","e2"),E("M210 126 L210 68","e2"),E("M150 182 L150 240","e2"),E("M210 242 L210 184","e2"),
+    E("M180 298 L180 356","eo"),E("M180 414 L180 472","e2"),E("M180 540 L180 598","e2"),
+    E("M30 633 L16 633 L16 971 L38 971","e2"),E("M16 759 L38 759","e2"),E("M16 865 L38 865","e2")],
+ l:[L("cl",140,92,"forkchoice\nUpdated","end"),L("",220,102,"結果","start"),L("api",140,216,"依頼","end"),L("",220,216,"結果","start"),
+    L("engine",190,332,"通知（返事なし）","start"),L("maint",190,448,"呼ぶ","start"),L("pool3",190,568,"PoolInner 経由で呼ぶ","start"),
+    L("update",26,700,"順に呼ぶ（1 → 2 → 3）","start")]}}
+};
+
+/* ---------- render ---------- */
+const NS="http://www.w3.org/2000/svg";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tag=t=>esc(t).replace(/①/g,'<tspan class="t1" style="fill:var(--co)">①</tspan>').replace(/②/g,'<tspan class="t2" style="fill:var(--or)">②</tspan>');
+const LH={tt:20,big:23,sm:17,mono:16,cap:15};
+function svgFor(id,v,spec){
+ const [W,H]=spec.vb,mid=`${id}${v}`;
+ let s=`<svg class="fig ${v}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(document.querySelector('#'+id+' h2').textContent)}"><defs>`;
+ for(const c of["en","e1","e2","ed","eo"])s+=`<marker id="ah-${mid}-${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk-${c}" d="M0 0L10 5L0 10z"/></marker>`;
+ s+="</defs>";
+ if(spec.fr){const[x,y,w,h,t]=spec.fr;s+=`<g data-k="sub" tabindex="0" role="button" aria-label="${esc(t)}"><rect class="frame" x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/><text class="ftitle" x="${x+16}" y="${y+26}">${esc(t)}</text></g>`}
+ for(const e of spec.e)s+=`<path class="e ${e.c}" d="${e.d}" marker-end="url(#ah-${mid}-${e.c})"/>`;
+ for(const n of spec.n){
+  const tot=n.lines.reduce((a,[,c])=>a+LH[c],0);let y=n.y+(n.h-tot)/2;
+  const tx=n.lines.map(([t,c])=>{y+=LH[c];return `<text class="${c}" x="${n.x+14}" y="${y-5}">${esc(t)}</text>`}).join("");
+  const a=n.k?` data-k="${n.k}" tabindex="0" role="button" aria-label="${esc(n.lines.map(l=>l[0]).join(" "))}"`:"";
+  s+=`<g class="nb ${n.cls}"${a}><rect class="bx" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10"/>${tx}</g>`;
+ }
+ for(const l of spec.l){
+  const a=l.k?` data-k="${l.k}" tabindex="${l.k.startsWith("go:")||!spec.n.some(n=>n.k===l.k)?0:-1}" role="button" aria-label="${esc(l.t.replace(/\n/g,""))}"`:"";
+  s+=`<g class="lb${l.z?" on-zone":""}"${a}><rect class="lbg" rx="4"/><text x="${l.x}" y="${l.y}" text-anchor="${l.a}">${l.t.split("\n").map((s,i)=>`<tspan x="${l.x}"${i?' dy="18"':""}${l.k?' class="u"':""}>${tag(s)}</tspan>`).join("")}</text></g>`;
+ }
+ return s+"</svg>";
+}
+for(const id in FIG){
+ const box=document.querySelector(`#${id} .svgs`);
+ box.innerHTML=svgFor(id,"w",FIG[id].w)+svgFor(id,"n",FIG[id].n);
+}
+function sizeLabels(){document.querySelectorAll(".lb").forEach(g=>{const t=g.querySelector("text"),r=g.querySelector(".lbg");let b;try{b=t.getBBox()}catch(e){return}if(!b.width)return;r.setAttribute("x",b.x-4);r.setAttribute("y",b.y-1);r.setAttribute("width",b.width+8);r.setAttribute("height",b.height+2)})}
+sizeLabels();document.fonts&&document.fonts.ready.then(sizeLabels);
+addEventListener("resize",sizeLabels);
+
+/* ---------- detail ---------- */
+const gh=(p,a,b)=>`https://github.com/paradigmxyz/reth/blob/${PIN}/${p}#L${a}${b>a?`-L${b}`:""}`;
+function dedent(parts){const ls=parts.flat().map(x=>x[1]).filter(l=>l.trim());const m=Math.min(...ls.map(l=>l.match(/^ */)[0].length));return parts.map(p=>p.map(([k,l])=>[k,l.slice(Math.min(m,l.match(/^ */)[0].length))]))}
+let last=null;
+function show(fig,k,el){
+ const [t,who,does,ref]=D[k];const det=fig.querySelector(".detail");
+ const code=(SRC[k]||[]).map(f=>f.parts.map(p=>dedent([p])[0]).map(p=>{const a=p[0][0],b=p[p.length-1][0];return `<a class="src" href="${gh(f.path,a,b)}" target="_blank" rel="noopener">${esc(f.path)} L${a}${b>a?`–L${b}`:""} を GitHub で開く ↗</a><div class="code">${p.map(([n,l])=>`<div class="ln"><em>L${n}</em><span style="padding-left:${l.match(/^ */)[0].length}ch">${esc(l.trimStart())}</span></div>`).join("")}</div>`}).join("")).join("");
+ det.innerHTML=`<h3>${esc(t)}</h3><p class="who">誰が：${esc(who)}</p><p class="does">${esc(does)}</p>${ref?`<p class="who">${esc(ref)}</p>`:""}${code}<button class="back" type="button">↑ 図に戻る</button>`;
+ det.hidden=false;document.querySelectorAll(".detail").forEach(d=>{if(d!==det)d.hidden=true});
+ document.querySelectorAll("[data-k].sel").forEach(x=>x.classList.remove("sel"));
+ fig.querySelectorAll(`svg [data-k="${k}"]`).forEach(x=>x.classList.add("sel"));
+ last=el;
+ det.querySelector(".back").onclick=()=>{(last||fig).scrollIntoView({block:"center",behavior:"smooth"});last&&last.focus({preventScroll:true})};
+ const r=det.getBoundingClientRect();if(r.top>innerHeight-120)scrollBy({top:r.top-innerHeight*0.5,behavior:"smooth"});
+}
+function act(fig,g){const k=g.dataset.k;if(k.startsWith("go:")){const f=document.getElementById(k.slice(3));f.scrollIntoView({block:"start",behavior:"smooth"});return}show(fig,k,g)}
+document.querySelectorAll("figure").forEach(fig=>{
+ fig.addEventListener("click",e=>{const g=e.target.closest("[data-k]");if(g&&fig.contains(g))act(fig,g)});
+ fig.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const g=e.target.closest&&e.target.closest("svg [data-k]");if(g){e.preventDefault();act(fig,g)}});
+});
+}
+</script>
