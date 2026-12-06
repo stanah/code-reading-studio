@@ -300,7 +300,12 @@ test('lines picked with the mouse can be asked about with an empty question, and
  await page.getByRole('textbox',{name:'質問（空のままでも送れます）'}).fill('長い質問。'.repeat(150));
  await drawer.getByRole('button',{name:'送信'}).click();
  await page.waitForFunction(()=>document.querySelector('.cp-ask-answer-text').textContent.endsWith('長い質問。'));
- assert.ok(await page.evaluate(()=>{const d=document.querySelector('.cp-ask'),a=document.querySelector('.cp-ask-answer').getBoundingClientRect(),r=d.getBoundingClientRect();return d.scrollHeight>d.clientHeight&&a.top>=r.top&&a.top-r.top<=24;}),'the answer starts at the top of the drawer');
+ const answerOnTop=()=>{const d=document.querySelector('.cp-ask'),a=document.querySelector('.cp-ask-answer').getBoundingClientRect(),r=d.getBoundingClientRect();return d.scrollHeight>d.clientHeight&&a.top>=r.top&&a.top-r.top<=24;};
+ assert.ok(await page.evaluate(answerOnTop),'the answer starts at the top of the drawer');
+ await page.getByRole('button',{name:'ファイル全体を開く'}).click();await page.waitForSelector('.cp-file-line');
+ assert.ok(await page.evaluate(answerOnTop),'and stays there beside the file');
+ await page.keyboard.press('Escape');await page.waitForSelector('.cp-viewer',{state:'detached'});
+ assert.ok(await page.evaluate(answerOnTop),'and back in the scene');
  assert.deepEqual(page.errors,[],'no script ran');
 });
 

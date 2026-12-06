@@ -227,10 +227,11 @@
  // the code, the picked lines or the navigation bar.
  function placeAsk(){
   const host=viewer?root.querySelector('.cp-viewer-main'):current&&root.querySelector('.cp-scene-code .cp-split'),show=ask.phase!=='closed'&&!!host;
-  if(show&&drawer.parentElement!==host)host.prepend(drawer);
-  drawer.hidden=!show;
   root.querySelector('.cp-viewer-main')?.classList.toggle('is-asking',show);
   const explain=root.querySelector('.cp-scene-code .cp-explain');if(explain)explain.hidden=show&&!viewer;
+  drawer.hidden=!show;
+  // Moving the drawer resets its scroll; keep the reader's place (the answer, usually).
+  if(show&&drawer.parentElement!==host){const top=drawer.scrollTop;host.prepend(drawer);drawer.scrollTop=top;}
  }
  function openAsk(){
   if(!selection||selection.end-selection.start>=MAX_ASK_LINES)return;
@@ -282,9 +283,9 @@
  }
  function closeFile(){
   const {returnTo}=viewer;viewer=null;
-  root.querySelector('.cp-viewer').remove();
   root.querySelector('.cp-scene').inert=false;
   setSelection(returnTo.selection);placeAsk();
+  root.querySelector('.cp-viewer').remove();
   root.querySelector('.cp-code-body').scrollTop=returnTo.scroll;
   returnTo.opener.focus({preventScroll:true});
  }
