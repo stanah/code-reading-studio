@@ -1469,7 +1469,7 @@
               "context": "txpool:update-txs",
               "via": {
                 "kind": "related",
-                "why": "別の関数 update_txs です（呼ぶのは流れ3の1段目）。"
+                "why": "別の関数で、流れ3の1段目が呼びます。"
               },
               "landmarks": [
                 {

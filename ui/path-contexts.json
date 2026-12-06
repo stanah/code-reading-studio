@@ -4429,7 +4429,7 @@
     "end": 1719,
     "hash": "847b088a227d05b92413d6a418be524fa3d996a03e905ea275c60f3359354f3b"
    },
-   "intro": "変わった口座（L1674）の最初の取引です。",
+   "intro": "update_txs は、送り主ごとに最初の取引から見ます。",
    "terms": [
     "lesson:txpool:0",
     "lesson:ethereum:0",
@@ -4440,7 +4440,7 @@
      "line": 1687,
      "match": "if ancestor.is_none() {",
      "label": "口座の次の取引になった",
-     "explanation": "口座の nonce（info.state_nonce）がこの取引の nonce と同じなら、抜けなしの旗（L1688）と、前の取引の旗（L1689）を立てます。"
+     "explanation": "口座がブロックで変わり（L1674）、口座の nonce（info.state_nonce）がこの取引の nonce と同じなら、抜けなしの旗（L1688）と、前の取引の旗（L1689）を立てます。"
     },
     {
      "line": 1691,
