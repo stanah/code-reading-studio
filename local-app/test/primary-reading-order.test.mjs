@@ -76,6 +76,10 @@ test('the build refuses excerpts, notes and terms that no longer match the pinne
   // txpool:pending-basefee repeats with while let only; txpool:subpool-from and txpool:pool-forward both implement a trait.
   [x=>{x.authored.contexts['txpool:pending-basefee'].terms.push('for-loop');},/Term for-loop names code that txpool:pending-basefee does not show/],
   [x=>{x.authored.terms['for-implementation'].example='ここではNetworkManagerがpollを実装します。';},/Term for-implementation says ここでは but is shown on/],
+  // A bare line number is a row of the excerpt on screen; one that names another scene is a row of that scene.
+  [x=>{x.authored.contexts['txpool:tx-fees'].intro+='（L1700）';},/Line numbers not on screen:\ntxpool txpool:tx-fees intro: L1700 is outside txpool.rs L1794–L1803/],
+  [x=>{x.authored.contexts['txpool:update-basefee'].lines[0].explanation+='（次の場面の L300）';},/txpool txpool:update-basefee L332: 次の場面の L300 is outside pending.rs L228–L261/],
+  [x=>{x.authored.contexts['txpool:tx-fees'].intro+='（流れ1の2段目の L194・L210）';},/流れ1の2段目の L194・L210 is outside state.rs L192–L205/],
   [x=>{x.authored.contexts['extra:unused']=structuredClone(x.authored.contexts[first]);},/not used by any lesson/],
   [x=>{x.orders.lessons=x.orders.lessons.filter(l=>l.lesson!=='send');},/No primary order for send/],
   [x=>{x.routes.commit='0'.repeat(40);},/Pinned commit differs/],
@@ -86,6 +90,8 @@ test('the build refuses excerpts, notes and terms that no longer match the pinne
   [x=>{x.routes.routes[0].rows[0].note=' ';},/Route row needs a role and a note/],
  ];
  for(const [mutate,error]of cases){const x=fresh();mutate(x);assert.throws(()=>buildData(x),error,String(error));}
+ // A number that says it is elsewhere in the file, or in another file, sends the reader to the whole file.
+ {const x=fresh();x.authored.contexts['txpool:tx-fees'].intro+='（このファイルの L1、maintain.rs L1）';assert.doesNotThrow(()=>buildData(x));}
  // A one-character change in the pinned file is caught by the content hash.
  const ctx=inputs.authored.contexts[first];
  const drifted=p=>{const text=require('node:child_process').execFileSync('git',['-C',root+'/targets/reth','show',inputs.target.commit+':'+p],{encoding:'utf8',maxBuffer:64<<20});if(p!==ctx.source.path)return text;const lines=text.split('\n');lines[ctx.source.start-1]+=' ';return lines.join('\n');};

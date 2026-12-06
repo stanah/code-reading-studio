@@ -69,6 +69,7 @@ function buildData({target,course,authored,orders,routes,figures},readSource=git
   }
  }
  checkFigures(figures.figures,course.lessons,checked,contexts);
+ checkLineRefs(checked,contexts);
  const lessons=course.lessons.map(l=>{
   const order=checked.find(p=>p.lesson===l.id);
   return {id:l.id,title:l.title,group:l.group,question:l.question,goal:l.goal,lead:l.lead,paragraphs:l.paragraphs,diagram:l.diagram,check:l.check,bridge:l.bridge,
@@ -114,6 +115,34 @@ function checkFigures(figs,lessons,orders,contexts){
  }
  const unused=Object.keys(figs).filter(id=>!used.has(id));
  if(unused.length)throw Error('Figures not used by any lesson: '+unused.join(', '));
+}
+
+// A line number in a scene's text (the excerpt's intro and notes, and the reason of the link into it) is a row the
+// reader can see: a row of the excerpt on screen. A number elsewhere says where it is: 「流れNのM段目の L…」,
+// 「次の場面の L…」 or 「前の場面の L…」 name a row of that scene's excerpt in every lesson that shows the text;
+// 「このファイルの L…」 and 「name.rs L…」 send the reader to the whole file. A number joined to the previous one by –, ・
+// or 、 shares its place.
+const LINE_REF=/(流れ(\d+)の(\d+)段目の|次の場面の|前の場面の|このファイルの|([\w.-]+\.rs)\s*)?\s*L(\d+)((?:\s*[–・、]\s*L\d+)*)/g;
+function lineRefErrors(text,where,here,scene){
+ const out=[];
+ for(const m of String(text||'').matchAll(LINE_REF)){
+  const lines=[Number(m[5]),...[...m[6].matchAll(/L(\d+)/g)].map(x=>Number(x[1]))];
+  if(m[4]&&m[4]!==here.source.path.split('/').pop()||m[1]==='このファイルの')continue;
+  const ctx=m[2]?scene(Number(m[2])-1,Number(m[3])-1):m[1]==='次の場面の'?scene(null,+1):m[1]==='前の場面の'?scene(null,-1):here;
+  const s=ctx?.source;
+  for(const l of lines)if(!s||l<s.start||l>s.end)out.push(where+': '+m[0].trim()+(s?' is outside '+s.path.split('/').pop()+' L'+s.start+'–L'+s.end:' names no scene'));
+ }
+ return out;
+}
+function checkLineRefs(orders,contexts){
+ const errors=new Set();
+ for(const o of orders)o.trails.forEach((t,ti)=>t.steps.forEach((step,si)=>{
+  const c=contexts[step.context],at=o.lesson+' '+step.context;
+  const scene=(trail,i)=>{const tr=trail==null?t:o.trails[trail],k=trail==null?si+i:i,st=tr?.steps[k];return st&&contexts[st.context];};
+  const texts=[['intro',c.intro],...c.lines.map(l=>['L'+l.line,l.explanation]),['link',step.via?.why]];
+  for(const [part,text] of texts)for(const e of lineRefErrors(text,at+' '+part,c,scene))errors.add(e);
+ }));
+ if(errors.size)throw Error('Line numbers not on screen:\n'+[...errors].join('\n'));
 }
 
 function writeBuild(out,data){
