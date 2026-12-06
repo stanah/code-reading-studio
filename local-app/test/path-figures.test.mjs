@@ -1,7 +1,9 @@
 // Drives the lessons that have figures in Chromium at the two shared-screen sizes. Every scene fits above the
 // navigation bar, and a code scene's explanation shows whole without scrolling its own column; each link in a full
-// figure lands on the code scene that marks its row, with that row in view; a code scene's small figure highlights
-// what the scene reads and holds no links. The local helpers are on, as in use: they add to the code header and hint.
+// figure lands on the code scene that marks its row, with that row and its notes whole in the code pane; a code scene's
+// small figure highlights what the scene reads and holds no links. The questions of docs/redesign/txpool-lesson.md are
+// answered from the lesson's first scene within its operation limit, each evidence row whole on arrival. The local
+// helpers are on, as in use: they add to the code header and hint.
 import{test,before,after}from'node:test';import assert from'node:assert/strict';import fs from'node:fs';import vm from'node:vm';import path from'node:path';import{createRequire}from'node:module';import{fileURLToPath}from'node:url';
 import{createServer}from'../server.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),require=createRequire(import.meta.url);
@@ -21,6 +23,15 @@ const fit=()=>{
  for(const e of document.querySelectorAll('.cp-scene *')){if(e.closest('.cp-code-body')||getComputedStyle(e).position==='absolute')continue;const b=e.getBoundingClientRect();if(b.height)bottom=Math.max(bottom,b.bottom);}
  const ex=document.querySelector('.cp-scene-code .cp-explain');
  return {nav:Math.round(nav),bottom:Math.round(bottom),wide:document.documentElement.scrollWidth>innerWidth,explainScrolls:!!ex&&ex.scrollHeight>ex.clientHeight};
+};
+
+// Which of rows a..b of the code pane on screen are not whole inside its visible area, together with the notes under them.
+const hiddenRows=([a,b])=>{
+ const p=document.querySelector('.cp-scene-code .cp-code-body'),r=p.getBoundingClientRect(),top=r.top+p.clientTop,bottom=top+p.clientHeight;
+ const whole=e=>{const x=e.getBoundingClientRect();return x.top>=top-0.5&&x.bottom<=bottom+0.5;};
+ const out=[];
+ for(let l=a;l<=b;l++){const row=p.querySelector(`.cp-line[data-cp-line="${l}"]`);if(!row||!whole(row)||[...p.querySelectorAll(`.cp-note[data-cp-note-for="${l}"]`)].some(n=>!whole(n)))out.push(l);}
+ return out;
 };
 
 test('the figure data covers a lesson',()=>{assert.ok(withFigures.length);});
@@ -52,14 +63,79 @@ for(const viewport of [{width:1920,height:1080},{width:1280,height:720}]){
      assert.equal(l.kind,'nav');
      await page.locator('.cp-fig:not(.cp-fig-mini) a[data-cp-fig-line]').nth(i).click();
      await page.waitForFunction(h=>location.hash===h&&document.querySelector('.cp-code-body'),l.href);
-     const row=await page.evaluate(line=>{const r=document.querySelector(`.cp-line[data-cp-line="${line}"]`),p=document.querySelector('.cp-code-body');if(!r)return null;const a=r.getBoundingClientRect(),b=p.getBoundingClientRect();return {marked:r.classList.contains('is-marked'),target:r.classList.contains('cp-fig-target'),inView:a.top>=b.top&&a.bottom<=b.bottom};},l.line);
+     const row=await page.evaluate(line=>{const r=document.querySelector(`.cp-line[data-cp-line="${line}"]`);return r&&{marked:r.classList.contains('is-marked'),target:r.classList.contains('cp-fig-target')};},l.line);
      assert.ok(row,`${where}: link ${l.href} L${l.line} lands on a scene without that row`);
-     assert.ok(row.marked&&row.target&&row.inView,`${where}: link ${l.href} L${l.line} ${JSON.stringify(row)}`);
+     assert.ok(row.marked&&row.target,`${where}: link ${l.href} L${l.line} ${JSON.stringify(row)}`);
+     assert.deepEqual(await page.evaluate(hiddenRows,[l.line,l.line]),[],`${where}: link ${l.href} L${l.line} lands with the row or its notes out of view`);
      await go(page,lesson.id,n);
     }
    }
   }
   assert.deepEqual(errors,[]);
+  await page.close();
+ });
+}
+
+// docs/redesign/txpool-lesson.md fixes four questions, the rows that answer each, and at most 15 operations from the
+// lesson's first scene. The facilitator moves with 次へ, a part of a full figure, or the browser's back; each listed row
+// must show whole, with its notes, as the scene opens: the pane is not scrolled.
+const TXPOOL='crates/transaction-pool/src/pool/txpool.rs';
+const QUESTIONS={
+ P1:[['next'],['part','subpool','queued'],['see','crates/transaction-pool/src/pool/state.rs',192,204]],
+ P2:[['next'],['part','subpool','e-gap-arrive'],['see',TXPOOL,2252,2252],['next'],['see',TXPOOL,1687,1688],['next'],['see',TXPOOL,1733,1735]],
+ P3:[['next'],['part','subpool','e-fee-up'],['see',TXPOOL,332,341]],
+ P4:[['next'],['next'],['next'],['next'],['part','block','e-notify'],['see','crates/engine/tree/src/tree/mod.rs',2907,2907],['back'],
+  ['part','block','e-call-pool'],['see','crates/transaction-pool/src/maintain.rs',508,508],['back'],
+  ['part','block','prune'],['see',TXPOOL,724,726],['back'],['part','block','fees'],['see',TXPOOL,741,741],['see',TXPOOL,745,745]],
+};
+const LIMIT=15;
+for(const viewport of [{width:1920,height:1080},{width:1280,height:720}]){
+ test(`txpool P1–P4 at ${viewport.width}×${viewport.height}: each evidence row shows whole with its notes on arrival, within ${LIMIT} operations`,{skip},async()=>{
+  const page=await browser.newPage({viewport});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const scene=()=>page.evaluate(()=>document.querySelector('.cp-progress').textContent);
+  for(const [id,plan] of Object.entries(QUESTIONS)){
+   await page.goto(base);await page.locator('.cp-lessons a[href="#/txpool/1"]').click();
+   await page.waitForFunction(()=>document.querySelector('.cp-progress')?.textContent.startsWith('場面 1 /'));
+   let ops=0;
+   for(const [kind,a,b,c] of plan){
+    const where=`${id} at ${viewport.width}×${viewport.height}, after ${ops} operations`,before=await scene();
+    if(kind==='see'){
+     assert.equal(await page.evaluate(()=>document.querySelector('.cp-code').getAttribute('aria-label').split(' ')[1]),a,`${where}: the code on screen is not ${a}`);
+     assert.deepEqual(await page.evaluate(hiddenRows,[b,c]),[],`${where}: rows of L${b}–L${c} out of view`);
+     continue;
+    }
+    ops++;
+    if(kind==='next')await page.getByRole('link',{name:'次へ →'}).click();
+    if(kind==='back')await page.goBack();
+    if(kind==='part'){const at=[...data.figures[a][data.figures[a].kind],...data.figures[a].edges].find(x=>x.id===b).at,link=page.locator(`.cp-fig:not(.cp-fig-mini) a[data-cp-fig-line="${at.line}"]`);assert.equal(await link.count(),1,`${where}: no single link for ${a}/${b}`);await link.click();}
+    await page.waitForFunction(t=>document.querySelector('.cp-progress')?.textContent!==t,before);
+   }
+   assert.ok(ops<=LIMIT,`${id}: ${ops} operations`);
+  }
+  assert.deepEqual(errors,[]);
+  await page.close();
+ });
+
+ // A scene opened by its address draws before the local helpers answer; their button then changes the code header.
+ // The pane must open as it does when the helpers are already known: the same marked rows whole, with their notes.
+ test(`code scenes opened by their address at ${viewport.width}×${viewport.height} open as they do when reached by 次へ`,{skip},async()=>{
+  const page=await browser.newPage({viewport});
+  const whole=()=>{const p=document.querySelector('.cp-scene-code .cp-code-body'),r=p.getBoundingClientRect(),top=r.top+p.clientTop,bottom=top+p.clientHeight,ok=e=>{const x=e.getBoundingClientRect();return x.top>=top-0.5&&x.bottom<=bottom+0.5;};
+   return [...p.querySelectorAll('.cp-line.is-marked')].filter(l=>{let e=l;const all=[l];while(e.nextElementSibling?.classList.contains('cp-note'))all.push(e=e.nextElementSibling);return all.every(ok);}).map(l=>Number(l.dataset.cpLine));};
+  for(const lesson of withFigures){
+   let n=1+lesson.paragraphs.length;
+   for(const t of lesson.order.trails){
+    for(const s of t.steps){
+     n++;
+     await page.goto('about:blank');await page.goto(`${base}#/${lesson.id}/${n}`);await page.waitForSelector('.cp-open-file');
+     const late=await page.evaluate(whole);
+     await go(page,lesson.id,n-1);await page.getByRole('link',{name:'次へ →'}).click();await page.waitForSelector(`.cp-code[aria-label$="L${data.contexts[s.context].source.start}–${data.contexts[s.context].source.end}"] .cp-open-file`);
+     assert.deepEqual(late,await page.evaluate(whole),`${lesson.id} scene ${n}: marked rows whole when the helpers arrive late`);
+    }
+    n+=(lesson.routes||[]).filter(r=>r.afterTrail===t.id).length;
+   }
+  }
   await page.close();
  });
 }

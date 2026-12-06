@@ -344,25 +344,48 @@
   return `<figure class="cp-fig cp-fig-${esc(f.kind)}${mini?' cp-fig-mini':''}"><figcaption class="${mini?'cp-fig-sr':'cp-fig-title'}">${mini?'図での位置：':''}${esc(f.title)}</figcaption>${body}`+
    (mini?(read.length?`<ul class="cp-fig-read">${read.map(e=>`<li>${esc(L.name(e.from))} → ${esc(L.name(e.to))}：${esc(e.when)}</li>`).join('')}</ul>`:''):`<p class="cp-fig-caption">${esc(f.caption)}<span class="cp-fig-hint">枠や矢印を押すと、根拠の行を示す場面へ進みます。</span></p>`)+'</figure>';
  }
- // Adds the figure a scene names: in full beside a point's text, or small under a code scene's title. After a
- // figure link, the code pane scrolls to the row the link named when that row is out of view.
+ // Adds the figure a scene names: in full beside a point's text, or small under a code scene's title. Returns the
+ // row a figure link named when the reader arrived by one, marked as the link's target.
  function drawFigures(lesson,list,n){
   const s=list[n-1],jump=figJump;figJump=null;
   if(s.kind==='point'){
    const ref=lesson.paragraphs[s.index][2],f=ref&&data.figures?.[ref.replace(/^figure:/,'')];
-   if(!f)return;
+   if(!f)return null;
    const scene=root.querySelector('.cp-scene');scene.classList.add('cp-scene-fig');scene.insertAdjacentHTML('beforeend',figureHtml(lesson,list,f,null));
   }
-  if(s.kind!=='code')return;
+  if(s.kind!=='code')return null;
   const m=lesson.order.trails[s.trail].steps[s.step].map,f=m&&data.figures?.[m.figure];
   if(f)root.querySelector('.cp-explain h2')?.insertAdjacentHTML('afterend',figureHtml(lesson,list,f,m.focus));
-  const pane=root.querySelector('.cp-code-body'),row=jump?.hash===location.hash&&pane?.querySelector(`.cp-line[data-cp-line="${jump.line}"]`);
-  if(!row)return;
+  const row=jump?.hash===location.hash&&root.querySelector(`.cp-code-body .cp-line[data-cp-line="${jump.line}"]`);
+  if(!row)return null;
   row.classList.add('cp-fig-target');
-  const top=row.offsetTop-pane.offsetTop;
-  if(top<pane.scrollTop||top+row.offsetHeight>pane.scrollTop+pane.clientHeight)pane.scrollTop=Math.max(0,top-Math.round(pane.clientHeight/3));
+  return jump.line;
  }
  root.addEventListener('click',e=>{const a=e.target.closest('[data-cp-fig-line]');if(a)figJump={hash:a.getAttribute('href'),line:Number(a.dataset.cpFigLine)};});
+
+ // Where the code pane opens. A marked row counts together with the notes under it. The pane shows one block whole:
+ // the row a figure link named, or else the first marked row. Among the positions that do, it takes the one that shows
+ // the most marked blocks whole, then the one that cuts the fewest at an edge, then the earliest. Without a link, a
+ // first marked row that fits under the excerpt's first lines leaves the pane at its start. Measured once the scene's
+ // layout is final.
+ function landingScroll(pane,line){
+  const H=pane.clientHeight,box=pane.getBoundingClientRect(),y=e=>e.getBoundingClientRect().top-box.top-pane.clientTop+pane.scrollTop;
+  const blocks=[...pane.querySelectorAll('.cp-line.is-marked')].map(l=>{let e=l;while(e.nextElementSibling?.classList.contains('cp-note'))e=e.nextElementSibling;return {line:Number(l.dataset.cpLine),top:y(l),row:l.offsetHeight,bottom:y(e)+e.offsetHeight};});
+  const focus=blocks.find(b=>b.line===line)||blocks[0];
+  if(!focus||line==null&&focus.top+focus.row<=H-24)return 0;
+  const max=pane.scrollHeight-H,hi=Math.min(max,focus.top),lo=Math.min(hi,Math.max(0,Math.ceil(focus.bottom-H)));
+  const whole=(b,s)=>b.top>=s-0.5&&b.bottom<=s+H+0.5,cut=(b,s)=>!whole(b,s)&&b.top<s+H-0.5&&b.bottom>s+0.5;
+  // A block turns whole at bottom-H and leaves the top at bottom, so the best positions start at one of these.
+  const rank=s=>[-blocks.filter(b=>whole(b,s)).length,blocks.filter(b=>cut(b,s)).length,s];
+  const better=(a,b)=>{const x=rank(a),z=rank(b);return x[0]-z[0]||x[1]-z[1]||x[2]-z[2];};
+  return [lo,...blocks.flatMap(b=>[Math.ceil(b.bottom-H),Math.ceil(b.bottom)])].filter(s=>s>=lo&&s<=hi).sort(better)[0];
+ }
+ let landing=null; // the code pane's opening position: {pane, line, scroll}, until the reader scrolls it
+ function land(line){
+  const pane=root.querySelector('.cp-scene-code .cp-code-body');
+  landing=null;if(!pane)return;
+  pane.scrollTop=landingScroll(pane,line);landing={pane,line,scroll:pane.scrollTop};
+ }
 
  function render(){
   if(!data){root.innerHTML='<p>データを読み込めませんでした。</p>';return;}
@@ -379,12 +402,10 @@
    root.innerHTML=`<article class="cp-scene">${sceneHtml(lesson,list,n)}</article>${navHtml(lesson,list,n)}`;
    remember({lesson:lesson.id,scene:n});
    if(s.kind==='code'){const ctx=data.contexts[lesson.order.trails[s.trail].steps[s.step].context];current={path:ctx.source.path,start:ctx.source.start,end:ctx.source.end,heading:ctx.title};}
-   const pane=root.querySelector('.cp-code-body'),first=pane?.querySelector('.cp-line.is-marked');
-   if(pane&&first){const top=first.offsetTop-pane.offsetTop;if(top+first.offsetHeight>pane.clientHeight-24)pane.scrollTop=Math.max(0,top-24);}
   }
   decorate();
-  // After decorate: its button in the code header changes the pane's height, and a figure link scrolls by that height.
-  if(!r.home)drawFigures(r.lesson,r.list,r.n);
+  // The code pane's height is final only after decorate (its button in the code header) and the small figure.
+  land(r.home?null:drawFigures(r.lesson,r.list,r.n));
   scrollTo(0,0);
   root.querySelector('.cp-focus')?.focus({preventScroll:true});
  }
@@ -429,5 +450,10 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
  if(data)fetch('/api/capabilities',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{
   if(c?.commit===data.commit)caps={source:c.source===true,ask:c.ask===true};
- }).catch(()=>{}).then(decorate);
+ }).catch(()=>{}).then(()=>{
+  // Helpers that arrive after the first scene change its code header, so the pane opens again unless the reader moved it.
+  const open=landing&&!viewer&&landing.pane.isConnected&&landing.pane.scrollTop===landing.scroll&&landing;
+  decorate();
+  if(open)land(open.line);
+ });
 })();
