@@ -1156,6 +1156,658 @@
       ]
     },
     {
+      "lesson": "txpool",
+      "question": "SubPool は TxState のどの旗で決まり、取引が届いたとき、base fee が上がったとき、ブロックが来たときに、どの行で旗と SubPool が変わるか",
+      "trails": [
+        {
+          "id": "subpool",
+          "title": "TxState を受け取り、SubPool を返す",
+          "steps": [
+            {
+              "context": "txpool:subpool-from",
+              "landmarks": [
+                {
+                  "line": 193,
+                  "match": "fn from(value: TxState) -> Self",
+                  "role": "input"
+                },
+                {
+                  "line": 194,
+                  "match": "if value.is_pending()",
+                  "role": "condition"
+                },
+                {
+                  "line": 195,
+                  "match": "Self::Pending",
+                  "role": "result"
+                },
+                {
+                  "line": 196,
+                  "match": "else if value.is_blob()",
+                  "role": "condition"
+                },
+                {
+                  "line": 198,
+                  "match": "Self::Blob",
+                  "role": "result"
+                },
+                {
+                  "line": 199,
+                  "match": "value.bits() < TxState::BASE_FEE_POOL_BITS.bits()",
+                  "role": "condition"
+                },
+                {
+                  "line": 200,
+                  "match": "Self::Queued",
+                  "role": "result"
+                },
+                {
+                  "line": 202,
+                  "match": "Self::BaseFee",
+                  "role": "result"
+                }
+              ],
+              "map": {
+                "figure": "subpool",
+                "focus": [
+                  "queued",
+                  "pending",
+                  "basefee",
+                  "blob"
+                ]
+              }
+            },
+            {
+              "context": "txpool:is-pending",
+              "via": {
+                "kind": "call",
+                "line": 194,
+                "match": "value.is_pending()"
+              },
+              "landmarks": [
+                {
+                  "line": 58,
+                  "match": "pub(crate) const fn is_pending(&self) -> bool",
+                  "role": "input"
+                },
+                {
+                  "line": 59,
+                  "match": "self.bits() >= Self::PENDING_POOL_BITS.bits()",
+                  "role": "result"
+                }
+              ],
+              "map": {
+                "figure": "subpool",
+                "focus": [
+                  "pending"
+                ]
+              }
+            },
+            {
+              "context": "txpool:txstate",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 18,
+                  "match": "const NO_PARKED_ANCESTORS",
+                  "role": "condition"
+                },
+                {
+                  "line": 20,
+                  "match": "const NO_NONCE_GAPS",
+                  "role": "condition"
+                },
+                {
+                  "line": 25,
+                  "match": "const ENOUGH_BALANCE",
+                  "role": "condition"
+                },
+                {
+                  "line": 27,
+                  "match": "const NOT_TOO_MUCH_GAS",
+                  "role": "condition"
+                },
+                {
+                  "line": 31,
+                  "match": "const ENOUGH_FEE_CAP_BLOCK",
+                  "role": "condition"
+                },
+                {
+                  "line": 41,
+                  "match": "const PENDING_POOL_BITS",
+                  "role": "condition"
+                },
+                {
+                  "line": 43,
+                  "match": "const BASE_FEE_POOL_BITS",
+                  "role": "condition"
+                }
+              ],
+              "map": {
+                "figure": "subpool",
+                "focus": [
+                  "queued",
+                  "pending",
+                  "basefee"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "nonce",
+          "title": "取引が届いたときと、ブロックが来たときに、nonce の抜けと残高で旗を付け直す",
+          "steps": [
+            {
+              "context": "txpool:insert-state",
+              "landmarks": [
+                {
+                  "line": 2128,
+                  "match": "state.insert(TxState::NOT_TOO_MUCH_GAS)",
+                  "role": "result"
+                },
+                {
+                  "line": 2132,
+                  "match": "TransactionId::ancestor(",
+                  "role": "condition"
+                },
+                {
+                  "line": 2157,
+                  "match": "if ancestor.is_none()",
+                  "role": "condition"
+                },
+                {
+                  "line": 2158,
+                  "match": "state.insert(TxState::NO_NONCE_GAPS)",
+                  "role": "result"
+                },
+                {
+                  "line": 2168,
+                  "match": "if fee_cap >= self.pending_fees.base_fee as u128",
+                  "role": "condition"
+                },
+                {
+                  "line": 2169,
+                  "match": "state.insert(TxState::ENOUGH_FEE_CAP_BLOCK)",
+                  "role": "result"
+                },
+                {
+                  "line": 2177,
+                  "match": "subpool: state.into()",
+                  "role": "result"
+                }
+              ],
+              "map": {
+                "figure": "subpool",
+                "focus": [
+                  "queued",
+                  "pending",
+                  "basefee",
+                  "blob"
+                ]
+              }
+            },
+            {
+              "context": "txpool:insert-loop",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 2243,
+                  "match": "for (id, tx) in self.descendant_txs_mut(&on_chain_id)",
+                  "role": "call"
+                },
+                {
+                  "line": 2247,
+                  "match": "if next_nonce != id.nonce",
+                  "role": "condition"
+                },
+                {
+                  "line": 2252,
+                  "match": "tx.state.insert(TxState::NO_NONCE_GAPS)",
+                  "role": "result"
+                },
+                {
+                  "line": 2260,
+                  "match": "if cumulative_cost > on_chain_balance",
+                  "role": "condition"
+                },
+                {
+                  "line": 2268,
+                  "match": "if has_parked_ancestor",
+                  "role": "condition"
+                },
+                {
+                  "line": 2274,
+                  "match": "Self::update_tx_fees(pending_fees, tx)",
+                  "role": "call"
+                },
+                {
+                  "line": 2277,
+                  "match": "tx.subpool = tx.state.into()",
+                  "role": "result"
+                },
+                {
+                  "line": 2285,
+                  "match": "if current_pool != tx.subpool",
+                  "role": "condition"
+                },
+                {
+                  "line": 2286,
+                  "match": "updates.push(PoolUpdate {",
+                  "role": "result"
+                }
+              ],
+              "map": {
+                "figure": "subpool",
+                "focus": [
+                  "e-gap-arrive"
+                ]
+              }
+            },
+            {
+              "context": "txpool:update-txs",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 1685,
+                  "match": "TransactionId::ancestor(id.nonce, info.state_nonce, id.sender)",
+                  "role": "condition"
+                },
+                {
+                  "line": 1687,
+                  "match": "if ancestor.is_none()",
+                  "role": "condition"
+                },
+                {
+                  "line": 1688,
+                  "match": "tx.state.insert(TxState::NO_NONCE_GAPS)",
+                  "role": "result"
+                },
+                {
+                  "line": 1691,
+                  "match": "if tx.transaction.cost() > &info.balance",
+                  "role": "condition"
+                },
+                {
+                  "line": 1693,
+                  "match": "tx.state.remove(TxState::ENOUGH_BALANCE)",
+                  "role": "result"
+                },
+                {
+                  "line": 1695,
+                  "match": "tx.state.insert(TxState::ENOUGH_BALANCE)",
+                  "role": "result"
+                },
+                {
+                  "line": 1705,
+                  "match": "if tx.state.has_nonce_gap()",
+                  "role": "condition"
+                },
+                {
+                  "line": 1714,
+                  "match": "Self::update_tx_fees(pending_fees, tx)",
+                  "role": "call"
+                },
+                {
+                  "line": 1716,
+                  "match": "Self::record_subpool_update(updates, tx)",
+                  "role": "call"
+                },
+                {
+                  "line": 1733,
+                  "match": "if tx.transaction.nonce() == next_nonce_in_line",
+                  "role": "condition"
+                },
+                {
+                  "line": 1735,
+                  "match": "tx.state.insert(TxState::NO_NONCE_GAPS)",
+                  "role": "result"
+                }
+              ],
+              "map": {
+                "figure": "subpool",
+                "focus": [
+                  "e-gap-block",
+                  "e-balance-up",
+                  "e-balance-down"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "basefee",
+          "title": "base fee が上がったとき、払えない取引を Pending から外す（旗を付け直す比較は3段目）",
+          "steps": [
+            {
+              "context": "txpool:update-basefee",
+              "landmarks": [
+                {
+                  "line": 327,
+                  "match": "match self.all_transactions.pending_fees.base_fee.cmp(&pending_basefee)",
+                  "role": "condition"
+                },
+                {
+                  "line": 332,
+                  "match": "Ordering::Greater => {",
+                  "role": "condition"
+                },
+                {
+                  "line": 335,
+                  "match": "self.pending_pool.update_base_fee(self.all_transactions.pending_fees.base_fee)",
+                  "role": "call"
+                },
+                {
+                  "line": 340,
+                  "match": "tx.state.remove(TxState::ENOUGH_FEE_CAP_BLOCK)",
+                  "role": "result"
+                },
+                {
+                  "line": 341,
+                  "match": "tx.subpool = tx.state.into()",
+                  "role": "result"
+                },
+                {
+                  "line": 344,
+                  "match": "self.add_transaction_to_subpool(to, tx)",
+                  "role": "call"
+                }
+              ],
+              "map": {
+                "figure": "subpool",
+                "focus": [
+                  "e-fee-up"
+                ]
+              }
+            },
+            {
+              "context": "txpool:pending-basefee",
+              "via": {
+                "kind": "call",
+                "line": 335,
+                "match": "self.pending_pool.update_base_fee("
+              },
+              "landmarks": [
+                {
+                  "line": 231,
+                  "match": "self.clear_transactions().into_iter().peekable()",
+                  "role": "call"
+                },
+                {
+                  "line": 235,
+                  "match": "if tx.transaction.max_fee_per_gas() < base_fee as u128",
+                  "role": "condition"
+                },
+                {
+                  "line": 238,
+                  "match": "removed.push(Arc::clone(&tx.transaction))",
+                  "role": "result"
+                },
+                {
+                  "line": 242,
+                  "match": "'this: while let Some((next_id, next_tx)) = transactions_iter.peek()",
+                  "role": "condition"
+                },
+                {
+                  "line": 246,
+                  "match": "removed.push(Arc::clone(&next_tx.transaction))",
+                  "role": "result"
+                },
+                {
+                  "line": 259,
+                  "match": "self.by_id.insert(id, tx)",
+                  "role": "result"
+                }
+              ],
+              "map": {
+                "figure": "subpool",
+                "focus": [
+                  "e-fee-up"
+                ]
+              }
+            },
+            {
+              "context": "txpool:tx-fees",
+              "via": {
+                "kind": "related"
+              },
+              "landmarks": [
+                {
+                  "line": 1795,
+                  "match": "fn update_tx_fees(pending_fees: PendingFees, tx: &mut PoolInternalTransaction<T>)",
+                  "role": "input"
+                },
+                {
+                  "line": 1796,
+                  "match": "tx.transaction.max_fee_per_gas().cmp(&(pending_fees.base_fee as u128))",
+                  "role": "condition"
+                },
+                {
+                  "line": 1798,
+                  "match": "tx.state.insert(TxState::ENOUGH_FEE_CAP_BLOCK)",
+                  "role": "result"
+                },
+                {
+                  "line": 1801,
+                  "match": "tx.state.remove(TxState::ENOUGH_FEE_CAP_BLOCK)",
+                  "role": "result"
+                }
+              ],
+              "map": {
+                "figure": "subpool",
+                "focus": [
+                  "e-fee-up",
+                  "e-fee-down"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "block",
+          "title": "ブロックが来たという通知から、TxPool の見直しまで",
+          "steps": [
+            {
+              "context": "area:journey-block-canonical-state",
+              "landmarks": [
+                {
+                  "line": 2899,
+                  "match": "self.canonical_in_memory_state.update_chain(chain_update);",
+                  "role": "result"
+                },
+                {
+                  "line": 2907,
+                  "match": "self.canonical_in_memory_state.notify_canon_state(notification);",
+                  "role": "request"
+                }
+              ],
+              "map": {
+                "figure": "block",
+                "focus": [
+                  "tree",
+                  "e-notify"
+                ]
+              }
+            },
+            {
+              "context": "txpool:maintain-commit",
+              "via": {
+                "kind": "request",
+                "line": 2907,
+                "match": "notify_canon_state(notification)"
+              },
+              "landmarks": [
+                {
+                  "line": 439,
+                  "match": "CanonStateNotification::Commit { new } =>",
+                  "role": "input"
+                },
+                {
+                  "line": 446,
+                  "match": ".next_block_base_fee(tip.header(), tip.timestamp())",
+                  "role": "result"
+                },
+                {
+                  "line": 464,
+                  "match": "if depth > max_update_depth",
+                  "role": "condition"
+                },
+                {
+                  "line": 474,
+                  "match": "pool.set_block_info(info)",
+                  "role": "call"
+                },
+                {
+                  "line": 486,
+                  "match": "changed_accounts.push(acc)",
+                  "role": "result"
+                },
+                {
+                  "line": 489,
+                  "match": "blocks.transaction_hashes_vec()",
+                  "role": "result"
+                },
+                {
+                  "line": 500,
+                  "match": "let update = CanonicalStateUpdate {",
+                  "role": "result"
+                },
+                {
+                  "line": 508,
+                  "match": "pool.on_canonical_state_change(update)",
+                  "role": "call"
+                }
+              ],
+              "map": {
+                "figure": "block",
+                "focus": [
+                  "maint",
+                  "e-call-pool"
+                ]
+              }
+            },
+            {
+              "context": "txpool:pool-forward",
+              "via": {
+                "kind": "call",
+                "line": 508,
+                "match": "pool.on_canonical_state_change(update)"
+              },
+              "landmarks": [
+                {
+                  "line": 859,
+                  "match": "fn on_canonical_state_change(&self, update: CanonicalStateUpdate",
+                  "role": "input"
+                },
+                {
+                  "line": 860,
+                  "match": "self.pool.on_canonical_state_change(update)",
+                  "role": "call"
+                }
+              ],
+              "map": {
+                "figure": "block",
+                "focus": [
+                  "pool"
+                ]
+              }
+            },
+            {
+              "context": "txpool:inner-forward",
+              "via": {
+                "kind": "call",
+                "line": 860,
+                "match": "self.pool.on_canonical_state_change(update)"
+              },
+              "landmarks": [
+                {
+                  "line": 532,
+                  "match": "pub fn on_canonical_state_change(&self, update: CanonicalStateUpdate",
+                  "role": "input"
+                },
+                {
+                  "line": 535,
+                  "match": "let block_info = update.block_info()",
+                  "role": "result"
+                },
+                {
+                  "line": 541,
+                  "match": "self.changed_senders(changed_accounts.into_iter())",
+                  "role": "result"
+                },
+                {
+                  "line": 544,
+                  "match": "self.pool.write().on_canonical_state_change(",
+                  "role": "call"
+                }
+              ],
+              "map": {
+                "figure": "block",
+                "focus": [
+                  "pool",
+                  "e-call-txpool"
+                ]
+              }
+            },
+            {
+              "context": "txpool:canonical-change",
+              "via": {
+                "kind": "call",
+                "line": 544,
+                "match": "self.pool.write().on_canonical_state_change("
+              },
+              "landmarks": [
+                {
+                  "line": 712,
+                  "match": "pub(crate) fn on_canonical_state_change(",
+                  "role": "input"
+                },
+                {
+                  "line": 724,
+                  "match": "for tx_hash in &mined_transactions",
+                  "role": "condition"
+                },
+                {
+                  "line": 725,
+                  "match": "self.prune_transaction_by_hash(tx_hash)",
+                  "role": "call"
+                },
+                {
+                  "line": 738,
+                  "match": "self.update_pending_fees_only(block_info.pending_basefee, block_info.pending_blob_fee)",
+                  "role": "call"
+                },
+                {
+                  "line": 741,
+                  "match": "self.update_accounts(changed_senders)",
+                  "role": "call"
+                },
+                {
+                  "line": 745,
+                  "match": "self.apply_fee_updates(prev_base_fee, prev_blob_fee, &mut outcome)",
+                  "role": "call"
+                }
+              ],
+              "map": {
+                "figure": "block",
+                "focus": [
+                  "prune",
+                  "accounts",
+                  "fees"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "lesson": "reading",
       "question": "短いRPC関数から始め、追加の依頼を送れた時点と、追加結果が返る時点はどこか",
       "trails": [
