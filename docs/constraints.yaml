@@ -1,0 +1,32 @@
+# 非機能の定量制約。達成条件の原本は docs/requirements.json。
+runtime:
+  node: ">=22"            # local-app/package.json engines
+  npm_dependencies: 0     # ADR 0002
+  python: "3, standard library only"
+target:
+  repository: paradigmxyz/reth
+  version: v2.7.0
+  commit: 3d592ece6de8c4559987416a544fc215fd6d6921   # reading-target.json
+  tracked_files: 1872
+  rust_files: 1283
+  rust_crate_groups: 146
+  modify_upstream: false
+local_server:
+  bind: 127.0.0.1
+  default_port: 4317
+  max_file_body_bytes: 2097152    # 2 MiB。超えると本文を返さない
+  file_view_window_lines: 400
+  evidence_range_max_lines: 240
+  ai_request_timeout_ms: 60000
+static_site:
+  remote_fetch_timeout_ms: 20000
+  remote_fetch_max_bytes: 2000000
+evaluation:                       # docs/requirements.json の evaluation が原本
+  personas: 3
+  tasks_per_persona: 22
+  max_operations_per_task: 8
+  required_facts: [role, input, output, boundary]
+  consecutive_passing_rounds: 2   # 同じ修正版で連続
+  unresolved_blockers_allowed: 0
+measurement:
+  strict_incomplete_exit_code: 2

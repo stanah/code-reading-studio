@@ -40,7 +40,7 @@ backfillとlive syncは排他的な同期モードである。backfill中もnetw
 
 旧pinは [`1a4dbbe11264fd52e6e9fbe768aa83f9a6b73607`](https://github.com/paradigmxyz/reth/commit/1a4dbbe11264fd52e6e9fbe768aa83f9a6b73607)、commit日時は `2026-10-10T03:08:17Z`。v2.7.0のcommit日時は `2026-09-28T11:49:29+01:00`。したがってこれは「より新しいリリースへ順方向に更新」とは限らず、旧pinより古いリリースcommitへの固定変更である。日付・subjectは各checkoutの `git show -s --format='%H%n%aI%n%s' HEAD` でも確認した。
 
-全tracked tree entryのmode/type/object IDを比較した結果、旧pin → v2.7.0の方向で **501 paths** に差がある。内訳は本文またはtree entryの変更478、旧pin側だけに存在22、v2.7.0側だけに存在1。ソース以外の設定・docs・test等も含む。renameは推定しないので、移動したファイルは存在先の差として数える。[全501件のpath・旧新blob ID](reth-v2.7.0-source-diff.json) が完全な比較一覧である。GitHubでも [v2.7.0から旧pinへの逆方向の比較](https://github.com/paradigmxyz/reth/compare/3d592ece6de8c4559987416a544fc215fd6d6921...1a4dbbe11264fd52e6e9fbe768aa83f9a6b73607) を参照できる。
+全tracked tree entryのmode/type/object IDを比較した結果、旧pin → v2.7.0の方向で **501 paths** に差がある。内訳は本文またはtree entryの変更478、旧pin側だけに存在22、v2.7.0側だけに存在1。ソース以外の設定・docs・test等も含む。renameは推定しないので、移動したファイルは存在先の差として数える。[全501件のpath・旧新blob ID](evaluations/legacy/reth-v2.7.0-source-diff.json) が完全な比較一覧である。GitHubでも [v2.7.0から旧pinへの逆方向の比較](https://github.com/paradigmxyz/reth/compare/3d592ece6de8c4559987416a544fc215fd6d6921...1a4dbbe11264fd52e6e9fbe768aa83f9a6b73607) を参照できる。
 
 起動ガイドに影響する主な違いは次のとおり。差分全体の振る舞いを検証した表ではなく、読解対象のsymbol・接続が変わる箇所を抽出したもの。
 
@@ -51,7 +51,7 @@ backfillとlive syncは排他的な同期モードである。backfill中もnetw
 | Engine launcher | generic backfill builderとrecovery hookを受け取る | `with_provider_factory`、`EngineOrchestratorBuilder::build` の標準経路 | [旧pin](https://github.com/paradigmxyz/reth/blob/1a4dbbe11264fd52e6e9fbe768aa83f9a6b73607/crates/node/builder/src/launch/engine.rs#L48-L137) / [v2.7.0](https://github.com/paradigmxyz/reth/blob/3d592ece6de8c4559987416a544fc215fd6d6921/crates/node/builder/src/launch/engine.rs#L47-L140) |
 | Engineの内部配線 | `build_with_backfill` でbackfillを差し替えられる | `build` 内で `PipelineSync::new` を作る | [旧pin](https://github.com/paradigmxyz/reth/blob/1a4dbbe11264fd52e6e9fbe768aa83f9a6b73607/crates/engine/tree/src/launch.rs#L109-L178) / [v2.7.0](https://github.com/paradigmxyz/reth/blob/3d592ece6de8c4559987416a544fc215fd6d6921/crates/engine/tree/src/launch.rs#L109-L159) |
 | BackfillAction | Start / UpdateTarget / UpdateFinalized | Startのみ。継続中target更新を前提に説明しない | [旧pin](https://github.com/paradigmxyz/reth/blob/1a4dbbe11264fd52e6e9fbe768aa83f9a6b73607/crates/engine/tree/src/backfill.rs#L63-L79) / [v2.7.0](https://github.com/paradigmxyz/reth/blob/3d592ece6de8c4559987416a544fc215fd6d6921/crates/engine/tree/src/backfill.rs#L63-L69) |
-| 主要な監視・部品・network処理 | runner、NodeCommand、ComponentsBuilder、NetworkManager、ChainOrchestrator | 5ファイルは全ファイルのblob IDが一致 | [全差分一覧の比較方法](reth-v2.7.0-source-diff.json) |
+| 主要な監視・部品・network処理 | runner、NodeCommand、ComponentsBuilder、NetworkManager、ChainOrchestrator | 5ファイルは全ファイルのblob IDが一致 | [全差分一覧の比較方法](evaluations/legacy/reth-v2.7.0-source-diff.json) |
 
 全差分一覧では、v2.7.0にだけあるpathは `crates/engine/tree/src/tree/precompile_cache.rs`。旧pinでは別の場所 `crates/engine/execution-cache/src/precompile_cache.rs` に存在する。旧pinにだけある22 pathsにはsnap用のnode配線、追加e2eテスト、builderの `sync.rs` 等が含まれる。これはpath存在の比較であり、v2.7.0のsnap関連機能全体の有無を断定するものではない。
 

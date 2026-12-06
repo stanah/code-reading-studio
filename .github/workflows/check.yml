@@ -1,0 +1,26 @@
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm --prefix local-app test
+      - run: node tests/smoke.cjs
+      - run: node tests/atlas.cjs
+      - run: node tests/zoom.cjs
+      - run: node scripts/check-reading-data.mjs
+      - name: Evaluation records are append-only
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --no-renames --diff-filter=MD --name-only "origin/${{ github.base_ref }}...HEAD" -- evaluations docs/evaluations)
+          if [ -n "$changed" ]; then echo "Existing evaluation records changed:"; echo "$changed"; exit 1; fi
