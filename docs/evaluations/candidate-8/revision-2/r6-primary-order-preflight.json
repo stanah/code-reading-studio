@@ -16,14 +16,14 @@
    "ui/lesson-primary-trails.json": "f4614e420649b98952cc54ec503f73a3d45bff168dbd6a439f3cb5f5fb114700"
   },
   "current": {
-   "note": "after review fixes (uncommitted at write time; see following commit)",
+   "note": "after re-review fixes",
    "sha256": {
     "ui/reading-help.js": "bd3bb197ef04328fb486632b6ec2776cdeaec5d3201c99d6326e04673ec80787",
     "dist/reading-help.js": "bd3bb197ef04328fb486632b6ec2776cdeaec5d3201c99d6326e04673ec80787",
     "local-app/public/reading-help.js": "bd3bb197ef04328fb486632b6ec2776cdeaec5d3201c99d6326e04673ec80787",
-    "dist/reading-help-data.js": "8fc89924144cf3c6f8e8ca3fbc393ea6d1acab0d45836ad340fceca99b8595e9",
-    "local-app/public/reading-help-data.js": "8fc89924144cf3c6f8e8ca3fbc393ea6d1acab0d45836ad340fceca99b8595e9",
-    "ui/lesson-primary-trails.json": "fec8a64c474e6e4af78abf8008766afc042a852baa54ca44be2fd6d88f37f0e0"
+    "dist/reading-help-data.js": "597ec8b11f1db8afbde43cf7954a2ed5a3d6d658dedaace908f756fb0f304248",
+    "local-app/public/reading-help-data.js": "597ec8b11f1db8afbde43cf7954a2ed5a3d6d658dedaace908f756fb0f304248",
+    "ui/lesson-primary-trails.json": "ec6dbb6e2e0a26995f74279f0db6e9617d113750787b8706f76ba4734b87342a"
    }
   }
  },
@@ -164,7 +164,26 @@
      "channel pairings outside excerpts: batcher core.rs L271-272/L312-314, task.rs L45-48/L85-91/L209-222, persistence.rs L316-328, engine.rs L312",
      "dyn FullConsensus concrete construction not shown"
     ],
-    "reReviewOfChanges": "not-measured"
+    "reReviewOfChanges": {
+     "reviewer": "second separate agent, given only the 8100734 diff and the pinned source",
+     "report": "r6-independent-rereview.md",
+     "result": "46 changed items: 44 ok, 2 needs-review, 0 fail",
+     "needsReview": [
+      "rpc send-raw and send rpc-to-request titles say the sender is recovered, but only the delegating call traits.rs L1451 was marked; the recovery itself (try_recover_with_cache L1407-1414) had no landmark"
+     ],
+     "gapsNoted": [
+      "startup running no longer marks where the consensus receiver goes (engine.rs L252 incoming_requests field)",
+      "reth pool trail had no input landmark (lib.rs L495)"
+     ],
+     "changesAfterReReview": [
+      "tx:recovery-hook: added L1407 input, L1411 call cache.recover, L1412 result, L1413 error",
+      "tx:pool: added L495 input"
+     ],
+     "stillOpen": [
+      "engine.rs L252 hand-off to the orchestrator is unmarked (no role describes passing a receiver; left as a gap)",
+      "the two added landmark sets have not been re-reviewed independently"
+     ]
+    }
    }
   },
   "unitTests": "local-app/test/primary-reading-order.test.mjs: 4/4 pass; full suite 123/123; legacy smoke/atlas/zoom pass",
@@ -209,9 +228,9 @@
   "r5gen new/other, known/rust": "not-measured (stopped because the renderer changed)"
  },
  "notDone": [
-  "Re-review of the post-review changes by an independent reviewer",
-  "Landmark probe, r5all and r5gen on the post-review runtime (running)",
-  "Open needs-review items listed under independentReview.stillNeedsReview",
+  "Independent check of the landmarks added after the re-review",
+  "Landmark probe, r5all and r5gen on the current runtime (running)",
+  "Open needs-review items under independentReview.stillNeedsReview and reReviewOfChanges.stillOpen",
   "Freeze, formal two-round matrix, AI persona reruns",
   "Human learning (0) and whole-code coverage remain unmet"
  ],

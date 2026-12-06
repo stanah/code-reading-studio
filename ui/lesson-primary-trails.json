@@ -382,6 +382,26 @@
                   "role": "error"
                 },
                 {
+                  "line": 1407,
+                  "match": "fn try_recover_with_cache(",
+                  "role": "input"
+                },
+                {
+                  "line": 1411,
+                  "match": "match cache.recover(&pooled)",
+                  "role": "call"
+                },
+                {
+                  "line": 1412,
+                  "match": "Ok(signer) => Ok(Self::from_pooled(Recovered::new_unchecked(pooled, signer)))",
+                  "role": "result"
+                },
+                {
+                  "line": 1413,
+                  "match": "Err(_) => Err(pooled)",
+                  "role": "error"
+                },
+                {
                   "line": 1459,
                   "match": "fn decode_raw_transaction(data: &[u8])",
                   "role": "input"
@@ -496,6 +516,26 @@
                 {
                   "line": 1452,
                   "match": "InvalidTransactionSignature",
+                  "role": "error"
+                },
+                {
+                  "line": 1407,
+                  "match": "fn try_recover_with_cache(",
+                  "role": "input"
+                },
+                {
+                  "line": 1411,
+                  "match": "match cache.recover(&pooled)",
+                  "role": "call"
+                },
+                {
+                  "line": 1412,
+                  "match": "Ok(signer) => Ok(Self::from_pooled(Recovered::new_unchecked(pooled, signer)))",
+                  "role": "result"
+                },
+                {
+                  "line": 1413,
+                  "match": "Err(_) => Err(pooled)",
                   "role": "error"
                 },
                 {
@@ -700,6 +740,11 @@
                 "match": "pool.add_transaction(origin, pool_tx)"
               },
               "landmarks": [
+                {
+                  "line": 495,
+                  "match": "async fn add_transaction(",
+                  "role": "input"
+                },
                 {
                   "line": 500,
                   "match": "self.validate(origin, transaction).await",
@@ -1347,6 +1392,11 @@
                 "match": "pool.add_transaction(origin, pool_tx)"
               },
               "landmarks": [
+                {
+                  "line": 495,
+                  "match": "async fn add_transaction(",
+                  "role": "input"
+                },
                 {
                   "line": 500,
                   "match": "self.validate(origin, transaction).await",
@@ -2210,6 +2260,11 @@
             {
               "context": "tx:pool",
               "landmarks": [
+                {
+                  "line": 495,
+                  "match": "async fn add_transaction(",
+                  "role": "input"
+                },
                 {
                   "line": 500,
                   "match": "self.validate(origin, transaction).await",
