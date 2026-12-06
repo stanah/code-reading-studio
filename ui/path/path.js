@@ -26,7 +26,10 @@
  function scenes(lesson){
   const list=[{kind:'intro'}];
   lesson.paragraphs.forEach((p,i)=>list.push({kind:'point',index:i}));
-  lesson.order.trails.forEach((t,ti)=>t.steps.forEach((s,si)=>list.push({kind:'code',trail:ti,step:si})));
+  lesson.order.trails.forEach((t,ti)=>{
+   t.steps.forEach((s,si)=>list.push({kind:'code',trail:ti,step:si}));
+   (lesson.routes||[]).forEach((r,ri)=>{if(r.afterTrail===t.id)list.push({kind:'route',route:ri});});
+  });
   if(lesson.check?.length)list.push({kind:'check'},{kind:'answer'});
   else list.push({kind:'answer'});
   return list;
@@ -86,6 +89,12 @@
    const trail=L.order.trails[s.trail],step=trail.steps[s.step],ctx=data.contexts[step.context];
    return `<p class="cp-kicker">コードで確かめる · 流れ${s.trail+1}（全${L.order.trails.length}）の${s.step+1}段目（全${trail.steps.length}段）</p><p class="cp-trail">${esc(trail.title)}</p><div class="cp-split"><div class="cp-explain"><h2 class="cp-focus" tabindex="-1">${esc(ctx.title)}</h2><p class="cp-via">${viaText(L,trail,step,s.step)}</p>${ctx.intro?`<p>${esc(ctx.intro)}</p>`:''}<p class="cp-hint">色の付いた行が、この場面で読む行です。札はその行の役割（受け取る、条件、呼び出す、結果、失敗など）です。説明が付いた行は、そのすぐ下に日本語の説明があります。</p>${termButtons(ctx.terms)}</div>${codeHtml(step,ctx)}</div>`;
   }
+  if(s.kind==='route'){
+   const r=L.routes[s.route];let file='';
+   const rows=r.rows.map(x=>{const head=x.path!==file?`<p class="cp-route-file">${esc(x.path)}</p>`:'';file=x.path;
+    return `<li class="cp-route-step">${head}<div class="cp-line is-marked" data-cp-line="${x.line}"><span class="cp-ln">${x.line}</span><span class="cp-tag-slot"><span class="cp-tag">${esc(ROLE[x.role]||x.role)}</span></span><code>${esc(x.code.trim())}</code></div><div class="cp-note" data-cp-note-for="${x.line}"><span class="cp-note-text">${esc(x.note)}</span></div></li>`;}).join('');
+   return `<p class="cp-kicker">コードで確かめる · 結果が戻る道</p><h2 class="cp-focus" tabindex="-1">${esc(r.title)}</h2><p class="cp-lead">${esc(r.lead)}</p><p class="cp-hint">上から下へ、結果が戻る順に並べています。各行は、前の場面で読んだ原文の一行です。</p><div class="cp-code cp-route" role="region" aria-label="${esc(r.title)}"><ol class="cp-route-list">${rows}</ol></div>`;
+  }
   if(s.kind==='check')return `<p class="cp-kicker">${esc(L.title)} · 自分の言葉で確かめる</p><h2 class="cp-focus" tabindex="-1">${esc(L.check[0])}</h2><p class="cp-hint">答えを考えてから「次へ」で確かめます。</p>`;
   const i=data.lessons.indexOf(L),next=data.lessons[i+1];
   return `<p class="cp-kicker">${esc(L.title)} · まとめ</p><h2 class="cp-focus" tabindex="-1">${L.check?.length?'答えの例':'このレッスンのまとめ'}</h2>${L.check?.length?`<p class="cp-point">${esc(L.check[1])}</p>`:''}<p>${esc(L.bridge)}</p>${L.sources.length?`<p class="cp-sources">参考資料（外部サイト）：${L.sources.map(x=>`<a data-cp-kind="nav" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join('、')}</p>`:''}${next?`<p class="cp-hint">次のレッスン：${esc(next.title)}</p>`:'<p class="cp-hint">これで全てのレッスンを読み終えました。</p>'}`;
@@ -100,7 +109,7 @@
 
  function homeHtml(){
   const last=recall(),cont=last&&lessonById(last.lesson);
-  const start=cont?`<a class="cp-btn cp-btn-main" data-cp-kind="nav" href="${href(last.lesson,last.scene)}">続きから読む：${esc(cont.title)} →</a>`:`<a class="cp-btn cp-btn-main" data-cp-kind="nav" href="${href(data.lessons[0].id,1)}">最初から読む →</a>`;
+  const start=cont?`<a class="cp-btn cp-btn-main" data-cp-kind="nav" href="${href(last.lesson,last.scene)}">続きから読む：${esc(cont.title)}（場面 ${last.scene}） →</a>`:`<a class="cp-btn cp-btn-main" data-cp-kind="nav" href="${href(data.lessons[0].id,1)}">最初から読む →</a>`;
   return `<h1 class="cp-focus" tabindex="-1">ブロックチェーンの基礎から、Rethのコードへ</h1><p class="cp-lead">「署名済みの取引を送ったあと、何が起きるか」を、Rethの実際のコードで説明できるようになることを目指します。ブロックチェーンもRustも知らなくて構いません。上から順に読みます。</p>${start}<ol class="cp-lessons">${data.lessons.map((l,i)=>`<li><a data-cp-kind="nav" href="${href(l.id,1)}"><span class="cp-lesson-num">${i+1}</span><span class="cp-lesson-text"><strong>${esc(l.title)}</strong><span>${esc(l.question)}</span></span></a></li>`).join('')}</ol><p class="cp-credit">コードの抜粋は <a data-cp-kind="nav" href="https://github.com/${esc(data.repository)}/tree/${esc(data.commit)}" target="_blank" rel="noopener">Reth</a>（コミット <code>${esc(data.commit.slice(0,12))}</code>）から引用しています。Rethのライセンス：<a data-cp-kind="nav" href="reth-LICENSE-MIT.txt" target="_blank" rel="noopener">MIT License</a></p>`;
  }
 

@@ -1,0 +1,29 @@
+{
+ "version": 1,
+ "commit": "3d592ece6de8c4559987416a544fc215fd6d6921",
+ "note": "一つの結果が、どの行を通って呼び出し元まで戻るかを、各段の要の行だけで示す場面。各行は、その段の抜粋（ui/path-contexts.json）の中の行で、scripts/build-path.cjs が固定コミットの字句と照合する。",
+ "routes": [
+  {
+   "id": "error-return",
+   "lesson": "send",
+   "afterTrail": "batch-to-pool",
+   "title": "検証に失敗した取引の結果が、RPCの呼び出し元へ戻る道",
+   "lead": "ここまでの二つの流れは、呼び出す向きに読みました。この場面では、検証に失敗した結果がどの行を通って戻るかを、逆の向きに一行ずつたどります。転送先のRPCを設定していない通常の経路の場合です。",
+   "rows": [
+    {"context": "tx:pool", "line": 500, "match": "let tx = self.validate(origin, transaction).await;", "role": "call", "note": "取引を検証し、その結果をtxとして受け取ります。結果は、有効か、不正（Invalid）か、検証できなかった（Error）かのどれかです。"},
+    {"context": "tx:pool", "line": 501, "match": "self.pool.add_transactions(origin, std::iter::once(tx))", "role": "call", "note": "検証の結果txを、そのまま内部プールへの追加に渡します。"},
+    {"context": "area:send-pool-add", "line": 629, "match": "TransactionValidationOutcome::Invalid(tx, err) => {", "role": "condition", "note": "検証の結果が不正（Invalid）の場合です。"},
+    {"context": "area:send-pool-add", "line": 631, "match": "(Err(PoolError::new(*tx.hash(), err)), None)", "role": "error", "note": "内部プールへは追加せず、検証のエラーを含むPoolErrorを、この取引の結果にします。"},
+    {"context": "area:send-pool-limit", "line": 687, "match": "let (result, meta) = self.add_transaction(&mut pool, origin, tx, timestamp);", "role": "call", "note": "その結果をresultとして受け取ります。"},
+    {"context": "area:send-pool-limit", "line": 741, "match": "results", "role": "result", "note": "取引ごとの結果を並べたものを返します。"},
+    {"context": "tx:pool", "line": 502, "match": "results.pop()", "role": "result", "note": "1件分の結果を取り出して返します。ここではエラーの結果です。"},
+    {"context": "tx:batch", "line": 71, "match": "let pool_result = pool.add_transaction(origin, pool_tx).await;", "role": "call", "note": "追加担当が、その結果をpool_resultとして受け取ります。"},
+    {"context": "tx:batch", "line": 72, "match": "let _ = response_tx.send(pool_result);", "role": "reply", "note": "依頼してきたRPC側の返答口へ、結果を送ります。"},
+    {"context": "tx:queue", "line": 503, "match": "Ok(response_rx.await??)", "role": "wait", "note": "RPC側が返答を受け取ります。1つ目の?は返答を受け取れなかった場合、2つ目の?は受け取った結果がエラーの場合に、この関数をエラーで終えます。"},
+    {"context": "tx:submit", "line": 111, "match": "self.inner.add_pool_transaction(origin, pool_transaction).await?;", "role": "error", "note": "?により、エラーならここで終わり、L113のOk(hash)には進みません。"},
+    {"context": "tx:recover", "line": 94, "match": ".await", "role": "result", "note": "待った結果（ここではエラー）が、そのままこの関数の結果になります。"},
+    {"context": "tx:rpc", "line": 923, "match": "Ok(EthTransactions::send_raw_transaction(self, tx).await?)", "role": "error", "note": "?により、エラーならここで終わります。eth_sendRawTransactionの呼び出し元には、取引のハッシュではなくエラーが返ります。"}
+   ]
+  }
+ ]
+}

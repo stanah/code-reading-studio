@@ -60,6 +60,12 @@ test('the build refuses excerpts, notes and terms that no longer match the pinne
   [x=>{x.authored.terms.extra={name:'ハッシュ',meaning:'別の言い方の定義'};},/Term defined twice: ハッシュ/],
   [x=>{x.authored.contexts['extra:unused']=structuredClone(x.authored.contexts[first]);},/not used by any lesson/],
   [x=>{x.orders.lessons=x.orders.lessons.filter(l=>l.lesson!=='send');},/No primary order for send/],
+  [x=>{x.routes.commit='0'.repeat(40);},/Pinned commit differs/],
+  [x=>{x.routes.routes[0].rows[0].match='self.validate_everything(';},/Route row no longer matches/],
+  [x=>{x.routes.routes[0].rows[0].line+=1;},/Route row no longer matches/],
+  [x=>{x.routes.routes[0].rows[0].context='startup:entry';},/Route row outside the lesson reading order/],
+  [x=>{x.routes.routes[0].afterTrail='no-such-trail';},/Route placed after unknown trail/],
+  [x=>{x.routes.routes[0].rows[0].note=' ';},/Route row needs a role and a note/],
  ];
  for(const [mutate,error]of cases){const x=fresh();mutate(x);assert.throws(()=>buildData(x),error,String(error));}
  // A one-character change in the pinned file is caught by the content hash.

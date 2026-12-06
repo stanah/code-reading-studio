@@ -10,7 +10,7 @@ let server,browser,base;
 before(async()=>{if(skip)return;({server}=await createServer({port:0}));base=`http://127.0.0.1:${server.address().port}/`;browser=await chromium.launch();});
 after(async()=>{await browser?.close();server?.close();});
 
-const sceneCount=l=>1+l.paragraphs.length+l.order.trails.reduce((n,t)=>n+t.steps.length,0)+(l.check?.length?2:1);
+const sceneCount=l=>1+l.paragraphs.length+l.order.trails.reduce((n,t)=>n+t.steps.length,0)+(l.routes||[]).length+(l.check?.length?2:1);
 const codeSteps=l=>l.order.trails.flatMap(t=>t.steps);
 
 // Everything a reader can click or tab to, and what kind it declares.
@@ -28,7 +28,7 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
   assert.deepEqual(home.filter(x=>x.kind!=='nav'),[],'home');
   assert.deepEqual(await page.evaluate(renderedTextContrast,MINIMUM_RATIO),[],'home contrast');
   for(const lesson of data.lessons){
-   const total=sceneCount(lesson),steps=codeSteps(lesson);let code=0;
+   const total=sceneCount(lesson),steps=codeSteps(lesson);let code=0,routes=0;
    for(let n=1;n<=total;n++){
     await page.evaluate(h=>{location.hash=h;},`#/${lesson.id}/${n}`);
     await page.waitForFunction(t=>document.querySelector('.cp-progress')?.textContent===t,`場面 ${n} / ${total}`);
@@ -37,6 +37,14 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
     assert.deepEqual(controls.filter(x=>x.kind!=='nav'&&x.kind!=='term'),[],where);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),where+' no horizontal page scroll');
     const scene=await page.evaluate(()=>document.getElementById('cp-root').className);
+    if(scene.includes('cp-scene-route')){
+     const route=lesson.routes[routes++];
+     const shown=await page.$$eval('.cp-route-step',ls=>ls.map(l=>[Number(l.querySelector('.cp-line').dataset.cpLine),l.querySelector('code').textContent,l.querySelector('.cp-note').textContent]));
+     assert.deepEqual(shown,JSON.parse(JSON.stringify(route.rows.map(r=>[r.line,r.code.trim(),r.note]))),where+' route rows');
+     // The route follows the trail it is placed after.
+     const before=lesson.order.trails.findIndex(t=>t.id===route.afterTrail);
+     assert.equal(code,lesson.order.trails.slice(0,before+1).reduce((n,t)=>n+t.steps.length,0),where+' route position');
+    }
     if(scene.includes('cp-scene-code')){
      const step=steps[code++],ctx=data.contexts[step.context];
      const marked=await page.$$eval('.cp-line.is-marked',ls=>ls.map(l=>Number(l.dataset.cpLine)));
@@ -61,6 +69,7 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
     assert.deepEqual(await page.evaluate(renderedTextContrast,MINIMUM_RATIO),[],where+' contrast');
    }
    assert.equal(code,steps.length,lesson.id+' code scenes');
+   assert.equal(routes,(lesson.routes||[]).length,lesson.id+' route scenes');
   }
   assert.deepEqual(errors,[]);
   await page.close();

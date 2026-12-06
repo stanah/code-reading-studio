@@ -10,14 +10,14 @@ const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 
 function loadInputs(){
  const course=(()=>{const c={window:{}};c.globalThis=c;vm.runInNewContext(read('ui/learning-content.js'),c);return c.window.READING_COURSE;})();
- return {target:JSON.parse(read('reading-target.json')),course,authored:JSON.parse(read('ui/path-contexts.json')),orders:JSON.parse(read('ui/lesson-primary-trails.json'))};
+ return {target:JSON.parse(read('reading-target.json')),course,authored:JSON.parse(read('ui/path-contexts.json')),orders:JSON.parse(read('ui/lesson-primary-trails.json')),routes:JSON.parse(read('ui/path-routes.json'))};
 }
 const gitSource=commit=>p=>cp.execFileSync('git',['-C',path.join(root,'targets/reth'),'show',commit+':'+p],{encoding:'utf8',maxBuffer:64<<20});
 
 // Returns the data the page reads, or throws when any excerpt, explained line, term or primary-order link
 // no longer matches the pinned source. readSource(path) returns a file's text at the pinned commit.
-function buildData({target,course,authored,orders},readSource=gitSource(target.commit)){
- if(authored.commit!==target.commit||orders.commit!==target.commit)throw Error('Pinned commit differs from reading-target.json');
+function buildData({target,course,authored,orders,routes},readSource=gitSource(target.commit)){
+ if(authored.commit!==target.commit||orders.commit!==target.commit||routes.commit!==target.commit)throw Error('Pinned commit differs from reading-target.json');
  // A term is either shared (authored.terms) or a lesson's own ("lesson:<id>:<n>"). Each name is defined once.
  const lessonTerm=key=>{const m=/^lesson:([a-z]+):(\d+)$/.exec(key);return m?course.lessons.find(l=>l.id===m[1])?.terms?.[Number(m[2])]:null;};
  const termExists=key=>!!(authored.terms[key]||lessonTerm(key));
@@ -44,10 +44,26 @@ function buildData({target,course,authored,orders},readSource=gitSource(target.c
  const unused=Object.keys(contexts).filter(id=>!used.has(id));
  if(unused.length)throw Error('Excerpts not used by any lesson: '+unused.join(', '));
 
+ // A route scene quotes one row from each step's excerpt, in the order a result travels back. Each row must be
+ // a row of an excerpt that the same lesson's primary order already shows.
+ const ROLES=['input','condition','call','channel','request','reply','wait','result','error'];
+ for(const r of routes.routes){
+  const order=checked.find(p=>p.lesson===r.lesson);if(!order)throw Error('Route for unknown lesson: '+r.id);
+  if(!order.trails.some(t=>t.id===r.afterTrail))throw Error('Route placed after unknown trail: '+r.id);
+  if(!r.title?.trim()||!r.lead?.trim()||!r.rows?.length)throw Error('Incomplete route: '+r.id);
+  const own=new Set(order.trails.flatMap(t=>t.steps.map(s=>s.context)));
+  for(const row of r.rows){
+   const c=contexts[row.context],where=r.id+':'+row.context+' L'+row.line;
+   if(!own.has(row.context))throw Error('Route row outside the lesson reading order: '+where);
+   if(row.line<c.source.start||row.line>c.source.end||!c.source.code.split('\n')[row.line-c.source.start].includes(row.match)||!row.match.trim())throw Error('Route row no longer matches: '+where);
+   if(!ROLES.includes(row.role)||!row.note?.trim())throw Error('Route row needs a role and a note: '+where);
+  }
+ }
  const lessons=course.lessons.map(l=>{
   const order=checked.find(p=>p.lesson===l.id);
   return {id:l.id,title:l.title,group:l.group,question:l.question,goal:l.goal,lead:l.lead,paragraphs:l.paragraphs,diagram:l.diagram,check:l.check,bridge:l.bridge,
    terms:(l.terms||[]).map(([name,meaning])=>({name,meaning})),sources:(l.sources||[]).map(([title,url])=>({title,url})),
+   routes:routes.routes.filter(r=>r.lesson===l.id).map(r=>({id:r.id,afterTrail:r.afterTrail,title:r.title,lead:r.lead,rows:r.rows.map(({context,line,role,note})=>{const c=contexts[context];return {context,path:c.source.path,line,role,note,code:c.source.code.split('\n')[line-c.source.start]};})})),
    order:{question:order.question,trails:order.trails.map(t=>({id:t.id,title:t.title,steps:t.steps.map(s=>({context:s.context,via:s.via||null,landmarks:s.landmarks.map(({line,match,role})=>({line,match,role}))}))}))}};
  });
  return {data:{commit:target.commit,version:target.version,repository:target.repository,lessons,contexts,terms:authored.terms},sourceFiles:files.size};
