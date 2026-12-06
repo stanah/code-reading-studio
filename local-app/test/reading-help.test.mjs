@@ -84,7 +84,7 @@ test('[FR-READ-002] every reading in each lesson links its pinned code, owner an
    assert.equal(p.get('crate'),owner.crate.id);assert.equal(p.get('lesson'),r.lesson);assert.ok(c.source.path.startsWith(owner.crate.id.replace('Cargo.toml','')));
    assert.ok(section.includes('data-reading-help="'+id+'"'));
   }
-  assert.match(html,/<details class="learn-core-code" open>/);assert.ok(html.includes(r.scope));
+  assert.match(html,/<details class="learn-core-code" data-reading-scope-key="[^"]+" open>/);assert.ok(html.includes(r.scope));
   const stat=help.lessonBridge(r.lesson,false);assert.equal((stat.match(/target="_blank"/g)||[]).length,2*readings.length);
  }
  assert.equal(help.lessonBridge('missing',true),'');

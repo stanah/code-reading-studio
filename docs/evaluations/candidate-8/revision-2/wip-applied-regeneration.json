@@ -1,0 +1,93 @@
+{
+  "candidate": 8,
+  "revision": 2,
+  "status": "WIP applied to canonical tree and regenerated; NOT FROZEN; NO ACCEPTANCE",
+  "recordedAt": "2026-12-06T03:46:11.409481+00:00",
+  "baseCommit": "84968ba",
+  "patch": {
+    "file": "implementation-wip.patch.gz",
+    "archiveSHA256": "7bf5dce2a656dfffcd5c518d3daa20764da88c08d66601b8258383f1710f5140",
+    "patchSHA256": "e3c52de5209100a6cbf0e6912d2a562075d94b3d238c7768239d89eab5ab7417",
+    "all12BaseHashesMatched": true,
+    "all12WipHashesMatchedAfterApply": true
+  },
+  "preexistingFailureAt84968ba": {
+    "observed": "7/111 tests failed: Consumer inventory requires independent review: sites",
+    "cause": "Checkpoint commit placed root-compact-browser-audit.mjs under docs/evaluations; productionFiles scanned it as a served consumer. docs/evaluations is never served (server.mjs serves only named docs files).",
+    "fix": "scripts/reading-consumer-inventory.cjs ignores docs/evaluations. No consumer baseline entry referred to that tree.",
+    "after": "111/111 on 84968ba code"
+  },
+  "regeneration": {
+    "steps": [
+      "build-atlas.py",
+      "build-drill.py",
+      "build-lenses.cjs",
+      "build-annotations.cjs",
+      "build-help.cjs",
+      "build-guide.py",
+      "build-design.py",
+      "check-reading-data.mjs"
+    ],
+    "orderDependency": "build-guide copies dist/reading-help.js to docs before build-design refreshes it, and build-help verifies HTML digests that embed the reading-help-data.js hash it writes. One bootstrap pass with baseline fileDigests temporarily set to current discovery was used only to emit data; the baseline file was then restored byte-for-byte to the WIP version.",
+    "consumerBaselineReproduced": "After regeneration, discovered sites, fileDigests and metadataFiles equal ui/reading-consumer-sites.json from the WIP patch exactly (no edits to the baseline).",
+    "twoPassFixedPoint": true,
+    "changedOrGeneratedFiles": {
+      "dist/atlas.js": "494e6a4706a835eecef81f0ebd91ece484f61f0326b621e0567061990c64d49a",
+      "dist/explore.html": "820d521a8d0cef584e7b0a549ae16a06e46ef6eb7920b0ee411c621c905919f8",
+      "dist/implementation.html": "f22637498d99dad733b5d1e4a07ad0b6a156615cb0b967c6b7459406e5ef565a",
+      "dist/index.html": "ffb981989ce43e1eee08f23696118a25e4e61a79b7faede2f2ed92ab494992f9",
+      "dist/lenses.html": "2e596ff4ea98f8fc7459230bd6513f759a31d5c7bda5e0266b4c704eb65e706d",
+      "dist/lenses.js": "351119b89db13ba845c16282b44f2619837314e769cd04f9503d88849a11cbee",
+      "dist/reader.html": "a5a42b33c4a98b45684857030dac55c5f7b42de4f809cf778da1548ef88ca4fa",
+      "dist/reading-help-data.js": "9ae3de2f39ee83b07f92c90c80be590c3ca82883f7b275e7b4d408bf7f385e83",
+      "dist/reading-help.js": "b9adaaba01340e1d1d3a933a3978f969c22e0b3a3bfb707aad97a8bea13de23c",
+      "dist/startup.html": "9f3154b3e6cff6ccd5023effc0e1f5303ac96a9285f08a3bd35bd07c46dbabc2",
+      "dist/studio.css": "8ae16f4c5e93ba45382feb536c65dc62d6e6540a9649472bc83ac2b11b7a2c2b",
+      "dist/zoom.html": "83cf274b7cb033560e93b1278f7574ef33d4ed9c17e1174e347f80d8aa90d047",
+      "dist/zoom.js": "ff61636b149b0087537805eafeb57ac73c4aa4cfeafc0fc055942626747107e0",
+      "docs/reading-guide.html": "9f3154b3e6cff6ccd5023effc0e1f5303ac96a9285f08a3bd35bd07c46dbabc2",
+      "docs/reading-help-data.js": "9ae3de2f39ee83b07f92c90c80be590c3ca82883f7b275e7b4d408bf7f385e83",
+      "docs/reading-help.js": "b9adaaba01340e1d1d3a933a3978f969c22e0b3a3bfb707aad97a8bea13de23c",
+      "docs/studio.css": "8ae16f4c5e93ba45382feb536c65dc62d6e6540a9649472bc83ac2b11b7a2c2b",
+      "local-app/public/app.js": "510eabecea7d803cf35012da8bffa5887fc30b0ec594fefc88c8d900023e6a7e",
+      "local-app/public/files.html": "809d659ddf9754b5019d8d5b9c72aa983cab9ed01f78a189b2ba58eca287ccdf",
+      "local-app/public/index.html": "e77166aedf385c4fa92c2006424845404430c7fd84cb5da2ab1d28371612e2d2",
+      "local-app/public/lenses.js": "351119b89db13ba845c16282b44f2619837314e769cd04f9503d88849a11cbee",
+      "local-app/public/reader.html": "9e112be7155944d388b9e44e7a78512d40435d810f435a088c3b6ed09dafdca1",
+      "local-app/public/reading-help-data.js": "9ae3de2f39ee83b07f92c90c80be590c3ca82883f7b275e7b4d408bf7f385e83",
+      "local-app/public/reading-help.js": "b9adaaba01340e1d1d3a933a3978f969c22e0b3a3bfb707aad97a8bea13de23c",
+      "local-app/public/startup.html": "278a477333a596b6f4421d668383cecd6a89158511baced96dfa93fb598df109",
+      "local-app/public/startup.js": "0a61be8ac93367efcd73a6c820db20d5f9eb6d8a0c24489666a432ff76163ad0",
+      "local-app/public/studio.css": "8ae16f4c5e93ba45382feb536c65dc62d6e6540a9649472bc83ac2b11b7a2c2b",
+      "local-app/test/atlas-reading-routes.test.mjs": "de189fb06c3e0ae3b1097286d3ba88887c5be9f690286c3919a72f527b7d5a69",
+      "local-app/test/reading-display-mode.test.mjs": "24fdcd29806055c62e3345a6a2da71d4c3cc6c4d42dd882d015e463c7b27060e",
+      "local-app/test/reading-help.test.mjs": "935f709ed61f3616503cea18f5edbbfcd091d15f84f688c58744b1239ca5648c",
+      "scripts/reading-consumer-inventory.cjs": "201f826932e6b0245a9d6adc2507db761b0d2dd15d101efd13320429f6076283",
+      "ui/reading-consumer-sites.json": "9c48cd812b440412086a79552738cbf3a626c21c026b9e5a61ba5c5259dd0fe4",
+      "ui/reading-help.js": "b9adaaba01340e1d1d3a933a3978f969c22e0b3a3bfb707aad97a8bea13de23c",
+      "ui/studio.css": "8ae16f4c5e93ba45382feb536c65dc62d6e6540a9649472bc83ac2b11b7a2c2b"
+    },
+    "checkReadingData": "PASS (148 contexts, 762 line hints)"
+  },
+  "tests": {
+    "file": "wip-applied-tests.tap",
+    "total": 119,
+    "pass": 119,
+    "fail": 0
+  },
+  "legacyHarnesses": {
+    "tests/smoke.cjs": "fail",
+    "tests/atlas.cjs": "fail",
+    "tests/zoom.cjs": "fail",
+    "note": "Already failing at 184088e (pass at 611563b). Stub DOM regressions, separate from revision2; not counted as pass."
+  },
+  "notDone": [
+    "R6 primary reading order/landmarks: not implemented (no data or renderer in WIP)",
+    "R5 actual browser geometry for the applied tree: not measured in this record",
+    "Independent source/UI review of the WIP renderer",
+    "Freeze, formal two-round matrix, AI persona reruns",
+    "Human learning (0) and whole-code coverage remain unmet"
+  ],
+  "functionalLoopComplete": false,
+  "humanParticipants": 0
+}

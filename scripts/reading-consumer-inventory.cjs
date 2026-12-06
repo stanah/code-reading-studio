@@ -53,7 +53,8 @@ function productionFiles(root){
  const result={};
  // Exclude explicit non-production trees, not a closed allow-list of current
  // output folders. A new HTML/JS consumer in a new served folder is discovered.
- const ignored=new Set(['.git','node_modules','targets','work','outputs','test','tests','local-app/test','scripts']);
+ // docs/evaluations holds recorded evaluation evidence and probes; it is never served.
+ const ignored=new Set(['.git','node_modules','targets','work','outputs','test','tests','local-app/test','scripts','docs/evaluations']);
  const visit=dir=>{for(const e of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const rel=dir?dir+'/'+e.name:e.name;if(e.isDirectory()){if(!ignored.has(rel)&&!['.git','node_modules'].includes(e.name))visit(rel);}else if(/\.(?:html|js|mjs)$/.test(rel))result[rel]=fs.readFileSync(path.join(root,rel),'utf8');}};
  // Includes portable docs/reading-guide.html and its own copied renderer.
  visit('');

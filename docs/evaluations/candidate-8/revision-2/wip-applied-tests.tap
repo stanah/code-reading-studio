@@ -1,0 +1,728 @@
+
+> code-reading-studio-local@0.2.0 test
+> node --test test/*.test.mjs
+
+TAP version 13
+# Subtest: generated pages cannot reuse stale local scripts or styles after their content changes
+ok 1 - generated pages cannot reuse stale local scripts or styles after their content changes
+  ---
+  duration_ms: 61.826721
+  type: 'test'
+  ...
+# Subtest: public availability covers every actual consumer, including scalar areas and all guide scopes
+ok 2 - public availability covers every actual consumer, including scalar areas and all guide scopes
+  ---
+  duration_ms: 7.937567
+  type: 'test'
+  ...
+# Subtest: file availability includes generic contexts but never implies whole-file explanation
+ok 3 - file availability includes generic contexts but never implies whole-file explanation
+  ---
+  duration_ms: 6.603145
+  type: 'test'
+  ...
+# Subtest: actual Atlas mounts same-page explanations before remote raw source completes
+ok 4 - actual Atlas mounts same-page explanations before remote raw source completes
+  ---
+  duration_ms: 31.293652
+  type: 'test'
+  ...
+# Subtest: every registered lesson, operation, role, component, area and guide route is reachable in the real Atlas adapter
+ok 5 - every registered lesson, operation, role, component, area and guide route is reachable in the real Atlas adapter
+  ---
+  duration_ms: 1066.899296
+  type: 'test'
+  ...
+# Subtest: a stale or mismatched help commit cannot label current files as explained
+ok 6 - a stale or mismatched help commit cannot label current files as explained
+  ---
+  duration_ms: 7.134342
+  type: 'test'
+  ...
+# Subtest: raw fetch failure and retry preserve the mounted route, question draft, selection and URL
+ok 7 - raw fetch failure and retry preserve the mounted route, question draft, selection and URL
+  ---
+  duration_ms: 8.798062
+  type: 'test'
+  ...
+# Subtest: late registry/API arrival updates availability and preview without resetting a manual raw panel or draft
+ok 8 - late registry/API arrival updates availability and preview without resetting a manual raw panel or draft
+  ---
+  duration_ms: 7.342052
+  type: 'test'
+  ...
+# Subtest: file changes and closing preserve per-file drafts; unrelated files are not claimed as explained
+ok 9 - file changes and closing preserve per-file drafts; unrelated files are not claimed as explained
+  ---
+  duration_ms: 15.319288
+  type: 'test'
+  ...
+# Subtest: an explicitly requested existing explanation range opens its own original, not the previous role
+ok 10 - an explicitly requested existing explanation range opens its own original, not the previous role
+  ---
+  duration_ms: 7.843762
+  type: 'test'
+  ...
+# Subtest: uncovered points and partially covered ranges keep the original open and explain why
+ok 11 - uncovered points and partially covered ranges keep the original open and explain why
+  ---
+  duration_ms: 12.828498
+  type: 'test'
+  ...
+# Subtest: route focus uses a displayed containing context instead of a smaller unrelated global excerpt
+ok 12 - route focus uses a displayed containing context instead of a smaller unrelated global excerpt
+  ---
+  duration_ms: 13.115129
+  type: 'test'
+  ...
+# Subtest: uncovered initial lines get raw row focus after fetch, and raw clicks refresh coverage without closing it
+ok 13 - uncovered initial lines get raw row focus after fetch, and raw clicks refresh coverage without closing it
+  ---
+  duration_ms: 9.190384
+  type: 'test'
+  ...
+# Subtest: Rust topic/start variants have distinct labels and show the selected starting original
+ok 14 - Rust topic/start variants have distinct labels and show the selected starting original
+  ---
+  duration_ms: 38.936175
+  type: 'test'
+  ...
+# Subtest: keyboard raw retry preserves raw ownership and focuses its replacement retry control
+ok 15 - keyboard raw retry preserves raw ownership and focuses its replacement retry control
+  ---
+  duration_ms: 6.393169
+  type: 'test'
+  ...
+# Subtest: late raw fetch completion does not steal focus from the question editor without a raw click
+ok 16 - late raw fetch completion does not steal focus from the question editor without a raw click
+  ---
+  duration_ms: 17.014991
+  type: 'test'
+  ...
+# Subtest: late help registry and API do not collapse raw code or focus preview while the question editor owns focus
+ok 17 - late help registry and API do not collapse raw code or focus preview while the question editor owns focus
+  ---
+  duration_ms: 5.855334
+  type: 'test'
+  ...
+# Subtest: a valid crate hash cannot make a continuation source belong to the wrong crate
+ok 18 - a valid crate hash cannot make a continuation source belong to the wrong crate
+  ---
+  duration_ms: 1667.662221
+  type: 'test'
+  ...
+# Subtest: a journey with matching authored metadata still fails when a required source is missing
+ok 19 - a journey with matching authored metadata still fails when a required source is missing
+  ---
+  duration_ms: 761.38429
+  type: 'test'
+  ...
+# Subtest: omitting a startup file role cannot shrink the actual merged role denominator
+ok 20 - omitting a startup file role cannot shrink the actual merged role denominator
+  ---
+  duration_ms: 822.588432
+  type: 'test'
+  ...
+# Subtest: a valid source outside the canonical send path cannot replace an operation continuation
+ok 21 - a valid source outside the canonical send path cannot replace an operation continuation
+  ---
+  duration_ms: 754.202516
+  type: 'test'
+  ...
+# Subtest: the explanation inventory includes every role actually merged into the application index
+ok 22 - the explanation inventory includes every role actually merged into the application index
+  ---
+  duration_ms: 10.646051
+  type: 'test'
+  ...
+# Subtest: all six operations share their canonical source readings, with both request and reply evidence
+ok 23 - all six operations share their canonical source readings, with both request and reply evidence
+  ---
+  duration_ms: 20.962452
+  type: 'test'
+  ...
+# Subtest: all authored RPC component boundaries have a source path on their detail page
+ok 24 - all authored RPC component boundaries have a source path on their detail page
+  ---
+  duration_ms: 0.509011
+  type: 'test'
+  ...
+# Subtest: shared reading paths cannot attach pinned Reth explanations to a different repository commit
+ok 25 - shared reading paths cannot attach pinned Reth explanations to a different repository commit
+  ---
+  duration_ms: 0.144647
+  type: 'test'
+  ...
+# Subtest: a source correction reaches every teaching view that makes the same startup, validation or recovery claim
+ok 26 - a source correction reaches every teaching view that makes the same startup, validation or recovery claim
+  ---
+  duration_ms: 7.119721
+  type: 'test'
+  ...
+# Subtest: a learner route cannot stay at the old narrow excerpt while its detailed guide is corrected
+ok 27 - a learner route cannot stay at the old narrow excerpt while its detailed guide is corrected
+  ---
+  duration_ms: 1.287236
+  type: 'test'
+  ...
+# Subtest: all Rust topics and 16 step variants bind their own claims to exact original source lines
+ok 28 - all Rust topics and 16 step variants bind their own claims to exact original source lines
+  ---
+  duration_ms: 5.217293
+  type: 'test'
+  ...
+# Subtest: startup waits through interactive state until deferred source data has arrived
+ok 29 - startup waits through interactive state until deferred source data has arrived
+  ---
+  duration_ms: 1.27103
+  type: 'test'
+  ...
+# Subtest: every startup step and runtime loop retains all of its purpose-bound original sources on the same page
+ok 30 - every startup step and runtime loop retains all of its purpose-bound original sources on the same page
+  ---
+  duration_ms: 3.71713
+  type: 'test'
+  ...
+# Subtest: local and static Rust renderers are identical
+ok 31 - local and static Rust renderers are identical
+  ---
+  duration_ms: 7.502338
+  type: 'test'
+  ...
+# Subtest: static startup uses the same scope metadata and pinned original source, sharing overlaps without duplicate code
+ok 32 - static startup uses the same scope metadata and pinned original source, sharing overlaps without duplicate code
+  ---
+  duration_ms: 11.720457
+  type: 'test'
+  ...
+# Subtest: standalone startup inline script remains compatible with the local guide CSP hash
+ok 33 - standalone startup inline script remains compatible with the local guide CSP hash
+  ---
+  duration_ms: 5.063096
+  type: 'test'
+  ...
+# Subtest: the startup claim ledger covers every authored field and binds it to real original lines
+ok 34 - the startup claim ledger covers every authored field and binds it to real original lines
+  ---
+  duration_ms: 9.720841
+  type: 'test'
+  ...
+# Subtest: returning from a support source resolves its actual startup scope and selected file range
+ok 35 - returning from a support source resolves its actual startup scope and selected file range
+  ---
+  duration_ms: 13.937055
+  type: 'test'
+  ...
+# Subtest: a runtime scope beginning with an existing reference still opens its first unique original
+ok 36 - a runtime scope beginning with an existing reference still opens its first unique original
+  ---
+  duration_ms: 0.370939
+  type: 'test'
+  ...
+# Subtest: network budget source reaches every startup claim producer and each unique original is a shared focus target
+ok 37 - network budget source reaches every startup claim producer and each unique original is a shared focus target
+  ---
+  duration_ms: 0.967423
+  type: 'test'
+  ...
+# Subtest: file viewer reads the committed blob, rejects unknown paths, and never follows symlinks
+ok 38 - file viewer reads the committed blob, rejects unknown paths, and never follows symlinks
+  ---
+  duration_ms: 167.406827
+  type: 'test'
+  ...
+# Subtest: tree, file and startup routes require auth and keep commit-specific explanations isolated
+ok 39 - tree, file and startup routes require auth and keep commit-specific explanations isolated
+  ---
+  duration_ms: 233.711123
+  type: 'test'
+  ...
+# Subtest: file navigation keeps full repository paths across unrelated directories and non-Rust files
+ok 40 - file navigation keeps full repository paths across unrelated directories and non-Rust files
+  ---
+  duration_ms: 7.532398
+  type: 'test'
+  ...
+# Subtest: file search matches all path terms with bounded results, including files outside Rust crates
+ok 41 - file search matches all path terms with bounded results, including files outside Rust crates
+  ---
+  duration_ms: 1.635103
+  type: 'test'
+  ...
+# Subtest: closed folders do not produce descendant DOM and selected branches remain directly navigable
+ok 42 - closed folders do not produce descendant DOM and selected branches remain directly navigable
+  ---
+  duration_ms: 9.944124
+  type: 'test'
+  ...
+# Subtest: every source line is reachable through bounded previous/next windows and direct line links
+ok 43 - every source line is reachable through bounded previous/next windows and direct line links
+  ---
+  duration_ms: 21.688615
+  type: 'test'
+  ...
+# Subtest: repository filenames and source are inert text, while path traversal entries are rejected
+ok 44 - repository filenames and source are inert text, while path traversal entries are rejected
+  ---
+  duration_ms: 0.330014
+  type: 'test'
+  ...
+# Subtest: every guide original binds to two independent shared controls; the actual previous panel is rejected
+ok 45 - every guide original binds to two independent shared controls; the actual previous panel is rejected
+  ---
+  duration_ms: 35.167333
+  type: 'test'
+  ...
+# Subtest: guide adapter rejects mismatched version, raw text or hash before replacing the original
+ok 46 - guide adapter rejects mismatched version, raw text or hash before replacing the original
+  ---
+  duration_ms: 0.618692
+  type: 'test'
+  ...
+# Subtest: portable/static/local guide dependencies are identical, revisioned, and allowed by local CSP
+ok 47 - portable/static/local guide dependencies are identical, revisioned, and allowed by local CSP
+  ---
+  duration_ms: 34.357291
+  type: 'test'
+  ...
+# Subtest: guide budget original is portable, shared-focusable, and retains its reviewed macro boundaries
+ok 48 - guide budget original is portable, shared-focusable, and retains its reviewed macro boundaries
+  ---
+  duration_ms: 26.777065
+  type: 'test'
+  ...
+# Subtest: macro repetition question marks never advertise Result error propagation
+ok 49 - macro repetition question marks never advertise Result error propagation
+  ---
+  duration_ms: 0.694051
+  type: 'test'
+  ...
+# Subtest: every explanation is attached to its actual source line, and the original code is preserved
+ok 50 - every explanation is attached to its actual source line, and the original code is preserved
+  ---
+  duration_ms: 93.611336
+  type: 'test'
+  ...
+# Subtest: supplemental comments are inert text and are distinct from upstream code
+ok 51 - supplemental comments are inert text and are distinct from upstream code
+  ---
+  duration_ms: 0.20526
+  type: 'test'
+  ...
+# Subtest: in-page implementation links are attached to reviewed call sites and preserve the source
+ok 52 - in-page implementation links are attached to reviewed call sites and preserve the source
+  ---
+  duration_ms: 8.269447
+  type: 'test'
+  ...
+# Subtest: reviewed call targets stay available on narrow operations and standalone excerpts
+ok 53 - reviewed call targets stay available on narrow operations and standalone excerpts
+  ---
+  duration_ms: 0.588326
+  type: 'test'
+  ...
+# Subtest: blockchain knowledge and code experience independently control the starting recommendation
+ok 54 - blockchain knowledge and code experience independently control the starting recommendation
+  ---
+  duration_ms: 2.556522
+  type: 'test'
+  ...
+# Subtest: changing assistance preserves the current lesson DOM, URL, last place and explicit read marks
+ok 55 - changing assistance preserves the current lesson DOM, URL, last place and explicit read marks
+  ---
+  duration_ms: 2.906932
+  type: 'test'
+  ...
+# Subtest: legacy settings migrate conservatively and unavailable or malformed storage cannot block reading
+ok 56 - legacy settings migrate conservatively and unavailable or malformed storage cannot block reading
+  ---
+  duration_ms: 1.669583
+  type: 'test'
+  ...
+# Subtest: legacy entry links retain source context, and static and local learning resources stay identical
+ok 57 - legacy entry links retain source context, and static and local learning resources stay identical
+  ---
+  duration_ms: 9.320643
+  type: 'test'
+  ...
+# Subtest: code and crate pages return to the originating lesson even when a different lesson was read later
+ok 58 - code and crate pages return to the originating lesson even when a different lesson was read later
+  ---
+  duration_ms: 1.223549
+  type: 'test'
+  ...
+# Subtest: lenses retain selected operation; flow expands before source; TS explanations distinguish Rust semantics
+ok 59 - lenses retain selected operation; flow expands before source; TS explanations distinguish Rust semantics
+  ---
+  duration_ms: 9.318359
+  type: 'test'
+  ...
+# Subtest: beginner explanations keep the same operation and evidence when switching to technical detail
+ok 60 - beginner explanations keep the same operation and evidence when switching to technical detail
+  ---
+  duration_ms: 3.840627
+  type: 'test'
+  ...
+# Subtest: [FR-COV-001] [FR-COV-002] [FR-COV-003] all files stay in the denominator and excerpts never count as full-file reviews
+ok 61 - [FR-COV-001] [FR-COV-002] [FR-COV-003] all files stay in the denominator and excerpts never count as full-file reviews
+  ---
+  duration_ms: 733.01565
+  type: 'test'
+  ...
+# Subtest: [FR-READ-001] [FR-READ-002] every area points to a source-backed operation and inert in-place hints
+ok 62 - [FR-READ-001] [FR-READ-002] every area points to a source-backed operation and inert in-place hints
+  ---
+  duration_ms: 724.895011
+  type: 'test'
+  ...
+# Subtest: [FR-EVAL-001] [FR-EVAL-002] missing tasks, self-declared success, duplicates, and stale builds cannot satisfy evaluation
+ok 63 - [FR-EVAL-001] [FR-EVAL-002] missing tasks, self-declared success, duplicates, and stale builds cannot satisfy evaluation
+  ---
+  duration_ms: 5989.993054
+  type: 'test'
+  ...
+# Subtest: [FR-EVAL-003] AI evidence labelled as simulation is never accepted as a human study
+ok 64 - [FR-EVAL-003] AI evidence labelled as simulation is never accepted as a human study
+  ---
+  duration_ms: 903.109982
+  type: 'test'
+  ...
+# Subtest: [FR-READ-002] a correct hash with a different displayed excerpt cannot count as valid teaching coverage
+ok 65 - [FR-READ-002] a correct hash with a different displayed excerpt cannot count as valid teaching coverage
+  ---
+  duration_ms: 1856.107185
+  type: 'test'
+  ...
+# Subtest: [FR-EVAL-003] automated success cannot mark human comprehension verified
+ok 66 - [FR-EVAL-003] automated success cannot mark human comprehension verified
+  ---
+  duration_ms: 908.105222
+  type: 'test'
+  ...
+# Subtest: [FR-EVAL-001] one successful round cannot satisfy the two-round stopping rule
+ok 67 - [FR-EVAL-001] one successful round cannot satisfy the two-round stopping rule
+  ---
+  duration_ms: 2874.997783
+  type: 'test'
+  ...
+# Subtest: [FR-READ-001] a cold entry waits for the shared reading UI rather than silently showing the older navigation
+ok 68 - [FR-READ-001] a cold entry waits for the shared reading UI rather than silently showing the older navigation
+  ---
+  duration_ms: 3.027918
+  type: 'test'
+  ...
+# Subtest: [FR-EVAL-001] the expanded denominator stays frozen and unobserved predictions cannot become passes
+ok 69 - [FR-EVAL-001] the expanded denominator stays frozen and unobserved predictions cannot become passes
+  ---
+  duration_ms: 6850.606698
+  type: 'test'
+  ...
+# Subtest: shared navigation retains the source step from hash, query and reader changes
+ok 70 - shared navigation retains the source step from hash, query and reader changes
+  ---
+  duration_ms: 8.018263
+  type: 'test'
+  ...
+# Subtest: static guide returns to its original Rust topic or flow group after viewing source
+ok 71 - static guide returns to its original Rust topic or flow group after viewing source
+  ---
+  duration_ms: 2.666849
+  type: 'test'
+  ...
+# Subtest: local guide carries its selected step and original view through source and module links
+ok 72 - local guide carries its selected step and original view through source and module links
+  ---
+  duration_ms: 6.763966
+  type: 'test'
+  ...
+# Subtest: outside-in footprint and reverse consumers close without declaring semantic/UI approval
+ok 73 - outside-in footprint and reverse consumers close without declaring semantic/UI approval
+  ---
+  duration_ms: 8.018992
+  type: 'test'
+  ...
+# Subtest: all Rust wording, TS contrast and context claims derive unchanged from one authoring module
+ok 74 - all Rust wording, TS contrast and context claims derive unchanged from one authoring module
+  ---
+  duration_ms: 1.648233
+  type: 'test'
+  ...
+# Subtest: legacy typed routes retain every original explanation field rather than only source bytes
+ok 75 - legacy typed routes retain every original explanation field rather than only source bytes
+  ---
+  duration_ms: 0.209889
+  type: 'test'
+  ...
+# Subtest: a new consumer in an unrelated production file fails before registry can exclude it
+ok 76 - a new consumer in an unrelated production file fails before registry can exclude it
+  ---
+  duration_ms: 54.801151
+  type: 'test'
+  ...
+# Subtest: discovery does not restrict itself to today's output folder names
+ok 77 - discovery does not restrict itself to today's output folder names
+  ---
+  duration_ms: 7.22067
+  type: 'test'
+  ...
+# Subtest: reusing an existing alias in the same file is detected by the content review boundary
+ok 78 - reusing an existing alias in the same file is detected by the content review boundary
+  ---
+  duration_ms: 90.176899
+  type: 'test'
+  ...
+# Subtest: an executable consumer named course-data.js is not excluded by its suffix
+ok 79 - an executable consumer named course-data.js is not excluded by its suffix
+  ---
+  duration_ms: 5.132264
+  type: 'test'
+  ...
+# Subtest: pure generated JSON validity is separate from consumer code and avoids a self-digest cycle
+ok 80 - pure generated JSON validity is separate from consumer code and avoids a self-digest cycle
+  ---
+  duration_ms: 0.250329
+  type: 'test'
+  ...
+# Subtest: an unknown literal context is distinct from a reviewed generic source and is rejected
+ok 81 - an unknown literal context is distinct from a reviewed generic source and is rejected
+  ---
+  duration_ms: 47.723865
+  type: 'test'
+  ...
+# Subtest: a new Rust purpose cannot silently inherit generic-source approval
+ok 82 - a new Rust purpose cannot silently inherit generic-source approval
+  ---
+  duration_ms: 4.802527
+  type: 'test'
+  ...
+# Subtest: a changed claim on an existing source requires review even when its line anchor still matches
+ok 83 - a changed claim on an existing source requires review even when its line anchor still matches
+  ---
+  duration_ms: 4.519197
+  type: 'test'
+  ...
+# Subtest: dropping one generic range, one legacy route, or one Rust start variant fails inverse coverage
+ok 84 - dropping one generic range, one legacy route, or one Rust start variant fails inverse coverage
+  ---
+  duration_ms: 21.508531
+  type: 'test'
+  ...
+# Subtest: a generic Rust route with lost topic claims fails even if source rows are identical
+ok 85 - a generic Rust route with lost topic claims fails even if source rows are identical
+  ---
+  duration_ms: 6.901998
+  type: 'test'
+  ...
+# Subtest: losing a purpose type or its language/TS metadata fails even with all original sources
+ok 86 - losing a purpose type or its language/TS metadata fails even with all original sources
+  ---
+  duration_ms: 18.061091
+  type: 'test'
+  ...
+# Subtest: old route goals and stage purposes cannot bypass the generated-metadata review boundary
+ok 87 - old route goals and stage purposes cannot bypass the generated-metadata review boundary
+  ---
+  duration_ms: 11.189588
+  type: 'test'
+  ...
+# Subtest: invalid source input rejection is separate from consumer completeness
+ok 88 - invalid source input rejection is separate from consumer completeness
+  ---
+  duration_ms: 0.361378
+  type: 'test'
+  ...
+# Subtest: processor Future/output and both Pending branches remain in every relevant source consumer
+ok 89 - processor Future/output and both Pending branches remain in every relevant source consumer
+  ---
+  duration_ms: 0.181626
+  type: 'test'
+  ...
+# Subtest: body fetching shows its Future alias, concrete Output and the distinct comparison impl
+ok 90 - body fetching shows its Future alias, concrete Output and the distinct comparison impl
+  ---
+  duration_ms: 0.069261
+  type: 'test'
+  ...
+# Subtest: first readers retain every route original but initially request at most one open source
+ok 91 - first readers retain every route original but initially request at most one open source
+  ---
+  duration_ms: 16.674758
+  type: 'test'
+  ...
+# Subtest: other and Rust readers retain authored parallel opening rules and all source choices
+ok 92 - other and Rust readers retain authored parallel opening rules and all source choices
+  ---
+  duration_ms: 4.903359
+  type: 'test'
+  ...
+# Subtest: every standalone generic range and the network macro remain on the same page
+ok 93 - every standalone generic range and the network macro remain on the same page
+  ---
+  duration_ms: 2.951869
+  type: 'test'
+  ...
+# Subtest: every display mode retains complete pinned original rows and adjacent comments
+ok 94 - every display mode retains complete pinned original rows and adjacent comments
+  ---
+  duration_ms: 120.526506
+  type: 'test'
+  ...
+# Subtest: Rust original selection preserves all purpose claims and distinct topic/start scope identity
+ok 95 - Rust original selection preserves all purpose claims and distinct topic/start scope identity
+  ---
+  duration_ms: 2.496518
+  type: 'test'
+  ...
+# Subtest: every authored line hint is tied to the pinned excerpt, exact line and source hash
+ok 96 - every authored line hint is tied to the pinned excerpt, exact line and source hash
+  ---
+  duration_ms: 6.264198
+  type: 'test'
+  ...
+# Subtest: RPC hint explains its one question mark, and the two-error explanation is specific to queue code
+ok 97 - RPC hint explains its one question mark, and the two-error explanation is specific to queue code
+  ---
+  duration_ms: 1.61444
+  type: 'test'
+  ...
+# Subtest: word hints do not label comments, string contents or tracing ?field as error propagation
+ok 98 - word hints do not label comments, string contents or tracing ?field as error propagation
+  ---
+  duration_ms: 0.233717
+  type: 'test'
+  ...
+# Subtest: source remains the same while assistance defaults can be varied independently
+ok 99 - source remains the same while assistance defaults can be varied independently
+  ---
+  duration_ms: 1.27033
+  type: 'test'
+  ...
+# Subtest: shared hint assets are identical in local and static versions
+ok 100 - shared hint assets are identical in local and static versions
+  ---
+  duration_ms: 18.08905
+  type: 'test'
+  ...
+# Subtest: the backfill Option question mark is explained as absence, not an error
+ok 101 - the backfill Option question mark is explained as absence, not an error
+  ---
+  duration_ms: 0.500203
+  type: 'test'
+  ...
+# Subtest: [FR-READ-002] the for in a Future implementation is not described as an iteration
+ok 102 - [FR-READ-002] the for in a Future implementation is not described as an iteration
+  ---
+  duration_ms: 0.488634
+  type: 'test'
+  ...
+# Subtest: [FR-READ-002] every reading in each lesson links its pinned code, owner and originating lesson
+ok 103 - [FR-READ-002] every reading in each lesson links its pinned code, owner and originating lesson
+  ---
+  duration_ms: 9.006282
+  type: 'test'
+  ...
+# Subtest: major paths retain every original and divide coherent reading flows without hiding required implementations
+ok 104 - major paths retain every original and divide coherent reading flows without hiding required implementations
+  ---
+  duration_ms: 6.603081
+  type: 'test'
+  ...
+# Subtest: registry preview and standalone contexts use the same pinned code and ownership
+ok 105 - registry preview and standalone contexts use the same pinned code and ownership
+  ---
+  duration_ms: 0.911858
+  type: 'test'
+  ...
+# Subtest: macro optional repetition never uses the Result error propagation explanation
+ok 106 - macro optional repetition never uses the Result error propagation explanation
+  ---
+  duration_ms: 0.484652
+  type: 'test'
+  ...
+# Subtest: startup overview leads through stage and explanation before opening code
+ok 107 - startup overview leads through stage and explanation before opening code
+  ---
+  duration_ms: 5.10045
+  type: 'test'
+  ...
+# Subtest: source-to-guide return selects the correct range within a shared file and identifies nearest matches
+ok 108 - source-to-guide return selects the correct range within a shared file and identifies nearest matches
+  ---
+  duration_ms: 0.589023
+  type: 'test'
+  ...
+# Subtest: call, task start, channel and exit wait are distinguished from the reading order
+ok 109 - call, task start, channel and exit wait are distinguished from the reading order
+  ---
+  duration_ms: 0.324133
+  type: 'test'
+  ...
+# Subtest: guide text, paths, connection labels and identifiers remain inert HTML
+ok 110 - guide text, paths, connection labels and identifiers remain inert HTML
+  ---
+  duration_ms: 0.699553
+  type: 'test'
+  ...
+# Subtest: browser navigation and popstate render the selected overview, stage or step without losing URL state
+ok 111 - browser navigation and popstate render the selected overview, stage or step without losing URL state
+  ---
+  duration_ms: 0.94604
+  type: 'test'
+  ...
+# Subtest: shared runtime source references open ancestor loops and return without rebuilding source or selection
+ok 112 - shared runtime source references open ancestor loops and return without rebuilding source or selection
+  ---
+  duration_ms: 0.758434
+  type: 'test'
+  ...
+# Subtest: static and local role producers expose the same 19 descriptions at the same commit
+ok 113 - static and local role producers expose the same 19 descriptions at the same commit
+  ---
+  duration_ms: 11.584897
+  type: 'test'
+  ...
+# Subtest: every published static role mounts its reading path before an optional source fetch completes
+ok 114 - every published static role mounts its reading path before an optional source fetch completes
+  ---
+  duration_ms: 25.757193
+  type: 'test'
+  ...
+# Subtest: failure of the optional static function catalog does not replace the authored source path
+ok 115 - failure of the optional static function catalog does not replace the authored source path
+  ---
+  duration_ms: 1.495784
+  type: 'test'
+  ...
+# Subtest: Git snapshot, path allowlist, exact evidence, function candidates
+ok 116 - Git snapshot, path allowlist, exact evidence, function candidates
+  ---
+  duration_ms: 111.45063
+  type: 'test'
+  ...
+# Subtest: HTTP auth, source, durable notes, deletion and restart
+ok 117 - HTTP auth, source, durable notes, deletion and restart
+  ---
+  duration_ms: 174.74156
+  type: 'test'
+  ...
+# Subtest: AI adapter sends selected source, preserves anchor and unreviewed status
+ok 118 - AI adapter sends selected source, preserves anchor and unreviewed status
+  ---
+  duration_ms: 4.976063
+  type: 'test'
+  ...
+# Subtest: annotated functions retain their explanation and source bridge, and repository text stays inert
+ok 119 - annotated functions retain their explanation and source bridge, and repository text stays inert
+  ---
+  duration_ms: 5.382756
+  type: 'test'
+  ...
+1..119
+# tests 119
+# suites 0
+# pass 119
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22260.420934

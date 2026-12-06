@@ -170,10 +170,12 @@ export async function mount({document, location, fetch, history, addEventListene
         const section = document.getElementById(sourceJump.dataset.startupRead);
         const source = section?.querySelector('.rh-source');
         if (source) {
-          openAncestors(section); source.open = true;
+          const contextId = section.querySelector('[data-reading-help]')?.dataset.readingHelp;
+          const focused = contextId && globalThis.ReadingHelp?.focusContext?.(contextId, undefined, section.closest('[data-reading-navigation-scope]') || section);
+          if (!focused) { openAncestors(section); source.open = true; }
           const back = section.querySelector('[data-startup-back]');
           if (back && sourceJump.dataset.startupRefOrigin) { back.dataset.startupBack = sourceJump.dataset.startupRefOrigin; back.hidden = false; }
-          section.scrollIntoView({block:'start'}); section.querySelector('.rh-source > summary')?.focus({preventScroll:true});
+          if (!focused) { section.scrollIntoView({block:'start'}); section.querySelector('.rh-source > summary')?.focus({preventScroll:true}); }
         }
         return;
       }

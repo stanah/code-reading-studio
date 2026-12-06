@@ -159,6 +159,12 @@
       "count": 3
     },
     {
+      "file": "dist/explore.html",
+      "type": "attribute",
+      "value": "data-reading-viewport-owner",
+      "count": 1
+    },
+    {
       "file": "dist/guide-reading.js",
       "type": "attribute",
       "value": "data-guide-context",
@@ -299,6 +305,12 @@
     {
       "file": "dist/lenses.js",
       "type": "attribute",
+      "value": "data-help-parallel-open",
+      "count": 1
+    },
+    {
+      "file": "dist/lenses.js",
+      "type": "attribute",
       "value": "data-help-rust-topic",
       "count": 1
     },
@@ -330,6 +342,12 @@
       "file": "dist/lenses.js",
       "type": "dataset",
       "value": "readingNavigationScope",
+      "count": 1
+    },
+    {
+      "file": "dist/lenses.js",
+      "type": "dataset",
+      "value": "readingScopeKey",
       "count": 1
     },
     {
@@ -419,6 +437,12 @@
     {
       "file": "dist/reading-help.js",
       "type": "attribute",
+      "value": "data-help-parallel-open",
+      "count": 1
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "attribute",
       "value": "data-help-rust-topic",
       "count": 2
     },
@@ -456,13 +480,13 @@
       "file": "dist/reading-help.js",
       "type": "attribute",
       "value": "data-reading-group",
-      "count": 5
+      "count": 7
     },
     {
       "file": "dist/reading-help.js",
       "type": "attribute",
       "value": "data-reading-help",
-      "count": 13
+      "count": 27
     },
     {
       "file": "dist/reading-help.js",
@@ -479,8 +503,26 @@
     {
       "file": "dist/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-layout-controls",
+      "count": 3
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-layout-mode",
+      "count": 4
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-navigation-scope",
-      "count": 1
+      "count": 3
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-next",
+      "count": 3
     },
     {
       "file": "dist/reading-help.js",
@@ -492,6 +534,18 @@
       "file": "dist/reading-help.js",
       "type": "attribute",
       "value": "data-reading-phase",
+      "count": 4
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-position",
+      "count": 2
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-previous",
       "count": 3
     },
     {
@@ -509,7 +563,19 @@
     {
       "file": "dist/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-scope-key",
+      "count": 1
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-select-jump",
+      "count": 3
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-source-choice",
       "count": 3
     },
     {
@@ -522,6 +588,12 @@
       "file": "dist/reading-help.js",
       "type": "attribute",
       "value": "data-reading-target-line",
+      "count": 1
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-viewport-owner",
       "count": 1
     },
     {
@@ -582,7 +654,7 @@
       "file": "dist/reading-help.js",
       "type": "dataset",
       "value": "helpCommit",
-      "count": 4
+      "count": 5
     },
     {
       "file": "dist/reading-help.js",
@@ -618,13 +690,13 @@
       "file": "dist/reading-help.js",
       "type": "dataset",
       "value": "helpLine",
-      "count": 1
+      "count": 3
     },
     {
       "file": "dist/reading-help.js",
       "type": "dataset",
       "value": "helpOpen",
-      "count": 1
+      "count": 2
     },
     {
       "file": "dist/reading-help.js",
@@ -635,8 +707,14 @@
     {
       "file": "dist/reading-help.js",
       "type": "dataset",
+      "value": "helpParallelOpen",
+      "count": 2
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "dataset",
       "value": "helpPath",
-      "count": 1
+      "count": 3
     },
     {
       "file": "dist/reading-help.js",
@@ -659,6 +737,24 @@
     {
       "file": "dist/reading-help.js",
       "type": "dataset",
+      "value": "readingActive",
+      "count": 2
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "dataset",
+      "value": "readingDestinationContext",
+      "count": 3
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "dataset",
+      "value": "readingEntryContext",
+      "count": 2
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "dataset",
       "value": "readingEssential",
       "count": 1
     },
@@ -666,13 +762,25 @@
       "file": "dist/reading-help.js",
       "type": "dataset",
       "value": "readingGroup",
-      "count": 1
+      "count": 2
     },
     {
       "file": "dist/reading-help.js",
       "type": "dataset",
       "value": "readingHelp",
-      "count": 4
+      "count": 41
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "dataset",
+      "value": "readingInitialFocus",
+      "count": 2
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "dataset",
+      "value": "readingInitialFocusApplied",
+      "count": 1
     },
     {
       "file": "dist/reading-help.js",
@@ -685,6 +793,18 @@
       "type": "dataset",
       "value": "readingKind",
       "count": 2
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "dataset",
+      "value": "readingLayoutMode",
+      "count": 2
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "dataset",
+      "value": "readingMode",
+      "count": 1
     },
     {
       "file": "dist/reading-help.js",
@@ -702,7 +822,7 @@
       "file": "dist/reading-help.js",
       "type": "dataset",
       "value": "readingPhase",
-      "count": 2
+      "count": 3
     },
     {
       "file": "dist/reading-help.js",
@@ -725,8 +845,14 @@
     {
       "file": "dist/reading-help.js",
       "type": "dataset",
+      "value": "readingTargetFit",
+      "count": 1
+    },
+    {
+      "file": "dist/reading-help.js",
+      "type": "dataset",
       "value": "readingTargetLine",
-      "count": 2
+      "count": 5
     },
     {
       "file": "dist/reading-help.js",
@@ -845,7 +971,19 @@
     {
       "file": "dist/zoom.js",
       "type": "dataset",
+      "value": "readingInitialFocus",
+      "count": 1
+    },
+    {
+      "file": "dist/zoom.js",
+      "type": "dataset",
       "value": "readingReference",
+      "count": 1
+    },
+    {
+      "file": "dist/zoom.js",
+      "type": "dataset",
+      "value": "readingTargetLine",
       "count": 1
     },
     {
@@ -1073,6 +1211,12 @@
     {
       "file": "docs/reading-help.js",
       "type": "attribute",
+      "value": "data-help-parallel-open",
+      "count": 1
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "attribute",
       "value": "data-help-rust-topic",
       "count": 2
     },
@@ -1110,13 +1254,13 @@
       "file": "docs/reading-help.js",
       "type": "attribute",
       "value": "data-reading-group",
-      "count": 5
+      "count": 7
     },
     {
       "file": "docs/reading-help.js",
       "type": "attribute",
       "value": "data-reading-help",
-      "count": 13
+      "count": 27
     },
     {
       "file": "docs/reading-help.js",
@@ -1133,8 +1277,26 @@
     {
       "file": "docs/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-layout-controls",
+      "count": 3
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-layout-mode",
+      "count": 4
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-navigation-scope",
-      "count": 1
+      "count": 3
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-next",
+      "count": 3
     },
     {
       "file": "docs/reading-help.js",
@@ -1146,6 +1308,18 @@
       "file": "docs/reading-help.js",
       "type": "attribute",
       "value": "data-reading-phase",
+      "count": 4
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-position",
+      "count": 2
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-previous",
       "count": 3
     },
     {
@@ -1163,7 +1337,19 @@
     {
       "file": "docs/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-scope-key",
+      "count": 1
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-select-jump",
+      "count": 3
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-source-choice",
       "count": 3
     },
     {
@@ -1176,6 +1362,12 @@
       "file": "docs/reading-help.js",
       "type": "attribute",
       "value": "data-reading-target-line",
+      "count": 1
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-viewport-owner",
       "count": 1
     },
     {
@@ -1236,7 +1428,7 @@
       "file": "docs/reading-help.js",
       "type": "dataset",
       "value": "helpCommit",
-      "count": 4
+      "count": 5
     },
     {
       "file": "docs/reading-help.js",
@@ -1272,13 +1464,13 @@
       "file": "docs/reading-help.js",
       "type": "dataset",
       "value": "helpLine",
-      "count": 1
+      "count": 3
     },
     {
       "file": "docs/reading-help.js",
       "type": "dataset",
       "value": "helpOpen",
-      "count": 1
+      "count": 2
     },
     {
       "file": "docs/reading-help.js",
@@ -1289,8 +1481,14 @@
     {
       "file": "docs/reading-help.js",
       "type": "dataset",
+      "value": "helpParallelOpen",
+      "count": 2
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "dataset",
       "value": "helpPath",
-      "count": 1
+      "count": 3
     },
     {
       "file": "docs/reading-help.js",
@@ -1313,6 +1511,24 @@
     {
       "file": "docs/reading-help.js",
       "type": "dataset",
+      "value": "readingActive",
+      "count": 2
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "dataset",
+      "value": "readingDestinationContext",
+      "count": 3
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "dataset",
+      "value": "readingEntryContext",
+      "count": 2
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "dataset",
       "value": "readingEssential",
       "count": 1
     },
@@ -1320,13 +1536,25 @@
       "file": "docs/reading-help.js",
       "type": "dataset",
       "value": "readingGroup",
-      "count": 1
+      "count": 2
     },
     {
       "file": "docs/reading-help.js",
       "type": "dataset",
       "value": "readingHelp",
-      "count": 4
+      "count": 41
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "dataset",
+      "value": "readingInitialFocus",
+      "count": 2
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "dataset",
+      "value": "readingInitialFocusApplied",
+      "count": 1
     },
     {
       "file": "docs/reading-help.js",
@@ -1339,6 +1567,18 @@
       "type": "dataset",
       "value": "readingKind",
       "count": 2
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "dataset",
+      "value": "readingLayoutMode",
+      "count": 2
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "dataset",
+      "value": "readingMode",
+      "count": 1
     },
     {
       "file": "docs/reading-help.js",
@@ -1356,7 +1596,7 @@
       "file": "docs/reading-help.js",
       "type": "dataset",
       "value": "readingPhase",
-      "count": 2
+      "count": 3
     },
     {
       "file": "docs/reading-help.js",
@@ -1379,8 +1619,14 @@
     {
       "file": "docs/reading-help.js",
       "type": "dataset",
+      "value": "readingTargetFit",
+      "count": 1
+    },
+    {
+      "file": "docs/reading-help.js",
+      "type": "dataset",
       "value": "readingTargetLine",
-      "count": 2
+      "count": 5
     },
     {
       "file": "docs/reading-help.js",
@@ -1433,6 +1679,12 @@
     {
       "file": "local-app/public/app.js",
       "type": "attribute",
+      "value": "data-reading-entry-context",
+      "count": 1
+    },
+    {
+      "file": "local-app/public/app.js",
+      "type": "attribute",
       "value": "data-reading-help",
       "count": 1
     },
@@ -1440,6 +1692,12 @@
       "file": "local-app/public/app.js",
       "type": "attribute",
       "value": "data-reading-operation",
+      "count": 1
+    },
+    {
+      "file": "local-app/public/app.js",
+      "type": "attribute",
+      "value": "data-reading-target-line",
       "count": 1
     },
     {
@@ -1727,6 +1985,12 @@
     {
       "file": "local-app/public/lenses.js",
       "type": "attribute",
+      "value": "data-help-parallel-open",
+      "count": 1
+    },
+    {
+      "file": "local-app/public/lenses.js",
+      "type": "attribute",
       "value": "data-help-rust-topic",
       "count": 1
     },
@@ -1758,6 +2022,12 @@
       "file": "local-app/public/lenses.js",
       "type": "dataset",
       "value": "readingNavigationScope",
+      "count": 1
+    },
+    {
+      "file": "local-app/public/lenses.js",
+      "type": "dataset",
+      "value": "readingScopeKey",
       "count": 1
     },
     {
@@ -1847,6 +2117,12 @@
     {
       "file": "local-app/public/reading-help.js",
       "type": "attribute",
+      "value": "data-help-parallel-open",
+      "count": 1
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "attribute",
       "value": "data-help-rust-topic",
       "count": 2
     },
@@ -1884,13 +2160,13 @@
       "file": "local-app/public/reading-help.js",
       "type": "attribute",
       "value": "data-reading-group",
-      "count": 5
+      "count": 7
     },
     {
       "file": "local-app/public/reading-help.js",
       "type": "attribute",
       "value": "data-reading-help",
-      "count": 13
+      "count": 27
     },
     {
       "file": "local-app/public/reading-help.js",
@@ -1907,8 +2183,26 @@
     {
       "file": "local-app/public/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-layout-controls",
+      "count": 3
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-layout-mode",
+      "count": 4
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-navigation-scope",
-      "count": 1
+      "count": 3
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-next",
+      "count": 3
     },
     {
       "file": "local-app/public/reading-help.js",
@@ -1920,6 +2214,18 @@
       "file": "local-app/public/reading-help.js",
       "type": "attribute",
       "value": "data-reading-phase",
+      "count": 4
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-position",
+      "count": 2
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-previous",
       "count": 3
     },
     {
@@ -1937,7 +2243,19 @@
     {
       "file": "local-app/public/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-scope-key",
+      "count": 1
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-select-jump",
+      "count": 3
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-source-choice",
       "count": 3
     },
     {
@@ -1950,6 +2268,12 @@
       "file": "local-app/public/reading-help.js",
       "type": "attribute",
       "value": "data-reading-target-line",
+      "count": 1
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-viewport-owner",
       "count": 1
     },
     {
@@ -2010,7 +2334,7 @@
       "file": "local-app/public/reading-help.js",
       "type": "dataset",
       "value": "helpCommit",
-      "count": 4
+      "count": 5
     },
     {
       "file": "local-app/public/reading-help.js",
@@ -2046,13 +2370,13 @@
       "file": "local-app/public/reading-help.js",
       "type": "dataset",
       "value": "helpLine",
-      "count": 1
+      "count": 3
     },
     {
       "file": "local-app/public/reading-help.js",
       "type": "dataset",
       "value": "helpOpen",
-      "count": 1
+      "count": 2
     },
     {
       "file": "local-app/public/reading-help.js",
@@ -2063,8 +2387,14 @@
     {
       "file": "local-app/public/reading-help.js",
       "type": "dataset",
+      "value": "helpParallelOpen",
+      "count": 2
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "dataset",
       "value": "helpPath",
-      "count": 1
+      "count": 3
     },
     {
       "file": "local-app/public/reading-help.js",
@@ -2087,6 +2417,24 @@
     {
       "file": "local-app/public/reading-help.js",
       "type": "dataset",
+      "value": "readingActive",
+      "count": 2
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "dataset",
+      "value": "readingDestinationContext",
+      "count": 3
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "dataset",
+      "value": "readingEntryContext",
+      "count": 2
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "dataset",
       "value": "readingEssential",
       "count": 1
     },
@@ -2094,13 +2442,25 @@
       "file": "local-app/public/reading-help.js",
       "type": "dataset",
       "value": "readingGroup",
-      "count": 1
+      "count": 2
     },
     {
       "file": "local-app/public/reading-help.js",
       "type": "dataset",
       "value": "readingHelp",
-      "count": 4
+      "count": 41
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "dataset",
+      "value": "readingInitialFocus",
+      "count": 2
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "dataset",
+      "value": "readingInitialFocusApplied",
+      "count": 1
     },
     {
       "file": "local-app/public/reading-help.js",
@@ -2113,6 +2473,18 @@
       "type": "dataset",
       "value": "readingKind",
       "count": 2
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "dataset",
+      "value": "readingLayoutMode",
+      "count": 2
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "dataset",
+      "value": "readingMode",
+      "count": 1
     },
     {
       "file": "local-app/public/reading-help.js",
@@ -2130,7 +2502,7 @@
       "file": "local-app/public/reading-help.js",
       "type": "dataset",
       "value": "readingPhase",
-      "count": 2
+      "count": 3
     },
     {
       "file": "local-app/public/reading-help.js",
@@ -2153,8 +2525,14 @@
     {
       "file": "local-app/public/reading-help.js",
       "type": "dataset",
+      "value": "readingTargetFit",
+      "count": 1
+    },
+    {
+      "file": "local-app/public/reading-help.js",
+      "type": "dataset",
       "value": "readingTargetLine",
-      "count": 2
+      "count": 5
     },
     {
       "file": "local-app/public/reading-help.js",
@@ -2196,13 +2574,13 @@
       "file": "local-app/public/startup.js",
       "type": "attribute",
       "value": "data-reading-help",
-      "count": 2
+      "count": 3
     },
     {
       "file": "local-app/public/startup.js",
       "type": "attribute",
       "value": "data-reading-navigation-scope",
-      "count": 2
+      "count": 3
     },
     {
       "file": "local-app/public/startup.js",
@@ -2214,12 +2592,24 @@
       "file": "local-app/public/startup.js",
       "type": "consumer-symbol",
       "value": "ReadingHelp",
-      "count": 2
+      "count": 3
+    },
+    {
+      "file": "local-app/public/startup.js",
+      "type": "dataset",
+      "value": "readingHelp",
+      "count": 1
     },
     {
       "file": "local-app/public/startup.js",
       "type": "help-api",
       "value": "context",
+      "count": 1
+    },
+    {
+      "file": "local-app/public/startup.js",
+      "type": "help-api",
+      "value": "focusContext",
       "count": 1
     },
     {
@@ -2411,6 +2801,12 @@
     {
       "file": "ui/reading-help.js",
       "type": "attribute",
+      "value": "data-help-parallel-open",
+      "count": 1
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "attribute",
       "value": "data-help-rust-topic",
       "count": 2
     },
@@ -2448,13 +2844,13 @@
       "file": "ui/reading-help.js",
       "type": "attribute",
       "value": "data-reading-group",
-      "count": 5
+      "count": 7
     },
     {
       "file": "ui/reading-help.js",
       "type": "attribute",
       "value": "data-reading-help",
-      "count": 13
+      "count": 27
     },
     {
       "file": "ui/reading-help.js",
@@ -2471,8 +2867,26 @@
     {
       "file": "ui/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-layout-controls",
+      "count": 3
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-layout-mode",
+      "count": 4
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-navigation-scope",
-      "count": 1
+      "count": 3
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-next",
+      "count": 3
     },
     {
       "file": "ui/reading-help.js",
@@ -2484,6 +2898,18 @@
       "file": "ui/reading-help.js",
       "type": "attribute",
       "value": "data-reading-phase",
+      "count": 4
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-position",
+      "count": 2
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-previous",
       "count": 3
     },
     {
@@ -2501,7 +2927,19 @@
     {
       "file": "ui/reading-help.js",
       "type": "attribute",
+      "value": "data-reading-scope-key",
+      "count": 1
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "attribute",
       "value": "data-reading-select-jump",
+      "count": 3
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-source-choice",
       "count": 3
     },
     {
@@ -2514,6 +2952,12 @@
       "file": "ui/reading-help.js",
       "type": "attribute",
       "value": "data-reading-target-line",
+      "count": 1
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "attribute",
+      "value": "data-reading-viewport-owner",
       "count": 1
     },
     {
@@ -2574,7 +3018,7 @@
       "file": "ui/reading-help.js",
       "type": "dataset",
       "value": "helpCommit",
-      "count": 4
+      "count": 5
     },
     {
       "file": "ui/reading-help.js",
@@ -2610,13 +3054,13 @@
       "file": "ui/reading-help.js",
       "type": "dataset",
       "value": "helpLine",
-      "count": 1
+      "count": 3
     },
     {
       "file": "ui/reading-help.js",
       "type": "dataset",
       "value": "helpOpen",
-      "count": 1
+      "count": 2
     },
     {
       "file": "ui/reading-help.js",
@@ -2627,8 +3071,14 @@
     {
       "file": "ui/reading-help.js",
       "type": "dataset",
+      "value": "helpParallelOpen",
+      "count": 2
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "dataset",
       "value": "helpPath",
-      "count": 1
+      "count": 3
     },
     {
       "file": "ui/reading-help.js",
@@ -2651,6 +3101,24 @@
     {
       "file": "ui/reading-help.js",
       "type": "dataset",
+      "value": "readingActive",
+      "count": 2
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "dataset",
+      "value": "readingDestinationContext",
+      "count": 3
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "dataset",
+      "value": "readingEntryContext",
+      "count": 2
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "dataset",
       "value": "readingEssential",
       "count": 1
     },
@@ -2658,13 +3126,25 @@
       "file": "ui/reading-help.js",
       "type": "dataset",
       "value": "readingGroup",
-      "count": 1
+      "count": 2
     },
     {
       "file": "ui/reading-help.js",
       "type": "dataset",
       "value": "readingHelp",
-      "count": 4
+      "count": 41
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "dataset",
+      "value": "readingInitialFocus",
+      "count": 2
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "dataset",
+      "value": "readingInitialFocusApplied",
+      "count": 1
     },
     {
       "file": "ui/reading-help.js",
@@ -2677,6 +3157,18 @@
       "type": "dataset",
       "value": "readingKind",
       "count": 2
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "dataset",
+      "value": "readingLayoutMode",
+      "count": 2
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "dataset",
+      "value": "readingMode",
+      "count": 1
     },
     {
       "file": "ui/reading-help.js",
@@ -2694,7 +3186,7 @@
       "file": "ui/reading-help.js",
       "type": "dataset",
       "value": "readingPhase",
-      "count": 2
+      "count": 3
     },
     {
       "file": "ui/reading-help.js",
@@ -2717,8 +3209,14 @@
     {
       "file": "ui/reading-help.js",
       "type": "dataset",
+      "value": "readingTargetFit",
+      "count": 1
+    },
+    {
+      "file": "ui/reading-help.js",
+      "type": "dataset",
       "value": "readingTargetLine",
-      "count": 2
+      "count": 5
     },
     {
       "file": "ui/reading-help.js",
@@ -2754,39 +3252,39 @@
   "fileDigests": {
     "dist/app.js": "82ca031f8d8f680e43e2730262d953b2f51de1897051bb8681a6c4d41b433668",
     "dist/area-reading.js": "7b55586b98bd06d92985e32bf901459cf81ca42ba286166cdc0802b6f18add68",
-    "dist/atlas.js": "58fbdd017c37e0c6033936a6b4ba79935beaac75e7884495637860ede45501a2",
-    "dist/explore.html": "a96c8b85460f4cec2b366360b6bb359fa944e2ea3a5e4b93eaed6ec261552ed8",
+    "dist/atlas.js": "494e6a4706a835eecef81f0ebd91ece484f61f0326b621e0567061990c64d49a",
+    "dist/explore.html": "820d521a8d0cef584e7b0a549ae16a06e46ef6eb7920b0ee411c621c905919f8",
     "dist/guide-reading.js": "4bac2bb7b8d9397fd11eb254283589214fccbcb7539436e7fe26e3dca53950ce",
-    "dist/implementation.html": "2d3bd7562c5194a0535c99d1a0c19f8f221a402e05eca9083b8772f0d7987cbe",
-    "dist/index.html": "096b91ecf7009dadfb729de68fb26e972b4c0273f3ea8713761de4333a765af5",
+    "dist/implementation.html": "f22637498d99dad733b5d1e4a07ad0b6a156615cb0b967c6b7459406e5ef565a",
+    "dist/index.html": "ffb981989ce43e1eee08f23696118a25e4e61a79b7faede2f2ed92ab494992f9",
     "dist/learning-content.js": "3fc8778066c0b439f76884c623f65e5e1b33a49b60f2f1810b40d2972dff1c1b",
     "dist/learning.js": "207f4f1e673368fa06215305f229a0fe92364351dac32e168478684cae0886ec",
     "dist/lenses-page.js": "cc3e8c2e3a1aa4c70a89fea2cf3dd12864e5e49237b533b1374c98adc7fcd852",
-    "dist/lenses.html": "9bd7ca594868fe8ec71598395bdf5ee33cb240e1ebd46ea6b9e8b1a51ff82bcb",
-    "dist/lenses.js": "8e137ad6d82276c84b2dc2cdb0c4fdd7b0f30a51358c68da5fbf27f24b25bacb",
-    "dist/reader.html": "9b914dfeaa5ad064600cc2f629230fad1fba73bff4c71a9cfef41542a73e7218",
-    "dist/reading-help.js": "2003ab6b06af0506c7e9de16ad93a934aed98a76aae1e5dd7a7c5219a805f6db",
-    "dist/startup.html": "d5b43672792f12c9a8c533115a3aa6f76c8bf75e4461e4cab6a2174d47556f04",
+    "dist/lenses.html": "2e596ff4ea98f8fc7459230bd6513f759a31d5c7bda5e0266b4c704eb65e706d",
+    "dist/lenses.js": "351119b89db13ba845c16282b44f2619837314e769cd04f9503d88849a11cbee",
+    "dist/reader.html": "a5a42b33c4a98b45684857030dac55c5f7b42de4f809cf778da1548ef88ca4fa",
+    "dist/reading-help.js": "b9adaaba01340e1d1d3a933a3978f969c22e0b3a3bfb707aad97a8bea13de23c",
+    "dist/startup.html": "9f3154b3e6cff6ccd5023effc0e1f5303ac96a9285f08a3bd35bd07c46dbabc2",
     "dist/studio.js": "bd9d2c3455390910722cb1939c4f37cdf4cba182801dcabaa1211d3e22a9543f",
-    "dist/zoom.html": "137351af476c87c64e18bd3cf86e499cf055ed33befaa02ae091682badfd8cbb",
-    "dist/zoom.js": "dae0f921b76d8f01487c5c612040fe029837b58a457067317664b76a5386b5c4",
+    "dist/zoom.html": "83cf274b7cb033560e93b1278f7574ef33d4ed9c17e1174e347f80d8aa90d047",
+    "dist/zoom.js": "ff61636b149b0087537805eafeb57ac73c4aa4cfeafc0fc055942626747107e0",
     "docs/guide-reading.js": "4bac2bb7b8d9397fd11eb254283589214fccbcb7539436e7fe26e3dca53950ce",
-    "docs/reading-guide.html": "d5b43672792f12c9a8c533115a3aa6f76c8bf75e4461e4cab6a2174d47556f04",
-    "docs/reading-help.js": "2003ab6b06af0506c7e9de16ad93a934aed98a76aae1e5dd7a7c5219a805f6db",
+    "docs/reading-guide.html": "9f3154b3e6cff6ccd5023effc0e1f5303ac96a9285f08a3bd35bd07c46dbabc2",
+    "docs/reading-help.js": "b9adaaba01340e1d1d3a933a3978f969c22e0b3a3bfb707aad97a8bea13de23c",
     "local-app/core.mjs": "0a1024f2568cf9db183209b74bfb382ffa7ce8f55091c69e9d3de42cc4037614",
-    "local-app/public/app.js": "d7cacdbe1e7b370a0c981e5f806f41903bf6017d4b5828ac953dbb24a2b09e20",
+    "local-app/public/app.js": "510eabecea7d803cf35012da8bffa5887fc30b0ec594fefc88c8d900023e6a7e",
     "local-app/public/area-reading.js": "7b55586b98bd06d92985e32bf901459cf81ca42ba286166cdc0802b6f18add68",
-    "local-app/public/files.html": "b0bd63b9128124a098616a6be0b45682b4a855f0e29d241e89ba05df92cb6867",
+    "local-app/public/files.html": "809d659ddf9754b5019d8d5b9c72aa983cab9ed01f78a189b2ba58eca287ccdf",
     "local-app/public/files.js": "e1fe65e71e39241df20c04f4f0aafcff2b178a4d8939b0dbc180e8b5280eca2b",
     "local-app/public/guide-reading.js": "4bac2bb7b8d9397fd11eb254283589214fccbcb7539436e7fe26e3dca53950ce",
-    "local-app/public/index.html": "1dd3965552339f77549a25d583f55bcc4e273f44c7d1edade999990c1d2f6d11",
+    "local-app/public/index.html": "e77166aedf385c4fa92c2006424845404430c7fd84cb5da2ab1d28371612e2d2",
     "local-app/public/learning-content.js": "3fc8778066c0b439f76884c623f65e5e1b33a49b60f2f1810b40d2972dff1c1b",
     "local-app/public/learning.js": "207f4f1e673368fa06215305f229a0fe92364351dac32e168478684cae0886ec",
-    "local-app/public/lenses.js": "8e137ad6d82276c84b2dc2cdb0c4fdd7b0f30a51358c68da5fbf27f24b25bacb",
-    "local-app/public/reader.html": "6072fe3479b2e878a4da828f260f808cc64a5207ef4e26db821c5210e0a42d2b",
-    "local-app/public/reading-help.js": "2003ab6b06af0506c7e9de16ad93a934aed98a76aae1e5dd7a7c5219a805f6db",
-    "local-app/public/startup.html": "d14e83ced27efc7468c282a78725372ce41e4fe177c9faa853922f153c612e6f",
-    "local-app/public/startup.js": "7e6f628ceaa6d57f7f387dec11382c2839a131c673c0c6cb9834e5c6a47fbe38",
+    "local-app/public/lenses.js": "351119b89db13ba845c16282b44f2619837314e769cd04f9503d88849a11cbee",
+    "local-app/public/reader.html": "9e112be7155944d388b9e44e7a78512d40435d810f435a088c3b6ed09dafdca1",
+    "local-app/public/reading-help.js": "b9adaaba01340e1d1d3a933a3978f969c22e0b3a3bfb707aad97a8bea13de23c",
+    "local-app/public/startup.html": "278a477333a596b6f4421d668383cecd6a89158511baced96dfa93fb598df109",
+    "local-app/public/startup.js": "0a61be8ac93367efcd73a6c820db20d5f9eb6d8a0c24489666a432ff76163ad0",
     "local-app/public/studio.js": "bd9d2c3455390910722cb1939c4f37cdf4cba182801dcabaa1211d3e22a9543f",
     "local-app/server.mjs": "0ed0e236d026af52a642b6b234d9024ad1a91598a2767086608b63c7ac3282dc",
     "ui/area-reading.js": "7b55586b98bd06d92985e32bf901459cf81ca42ba286166cdc0802b6f18add68",
@@ -2794,7 +3292,7 @@
     "ui/learning-page.html": "a10cb35a875827f58685770949ef2fe8ef65a789204cc72980413f0a9c13c7a0",
     "ui/learning.js": "207f4f1e673368fa06215305f229a0fe92364351dac32e168478684cae0886ec",
     "ui/lenses-page.js": "cc3e8c2e3a1aa4c70a89fea2cf3dd12864e5e49237b533b1374c98adc7fcd852",
-    "ui/reading-help.js": "2003ab6b06af0506c7e9de16ad93a934aed98a76aae1e5dd7a7c5219a805f6db",
+    "ui/reading-help.js": "b9adaaba01340e1d1d3a933a3978f969c22e0b3a3bfb707aad97a8bea13de23c",
     "ui/studio.js": "bd9d2c3455390910722cb1939c4f37cdf4cba182801dcabaa1211d3e22a9543f"
   },
   "metadataFiles": [
@@ -3599,6 +4097,5 @@
     "batch-runner": "daa346c8af7c7178fbe2fff1e0b5525a019a9d3b6348c61b19e3475664addb7e",
     "pool-test": "274f32313b66652824a198c699a4c0171afbf15cb980a824f995bf5ae83bdba4"
   },
-  "reviewStatus": "PROPOSED combined source/data + root/C UI content boundary; independent review required",
-  "sourceReviewProvenance": "Pinned bytes and purpose-specific authoring are checked mechanically; no source-meaning, consumer-fit or display approval is inferred"
+  "reviewStatus": "C8 proposed source-preserving layout boundary, independent source/consumer/UI review pending"
 }
