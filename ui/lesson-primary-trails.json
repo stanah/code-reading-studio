@@ -4,7 +4,7 @@
   "lessons": [
     {
       "lesson": "blockchain",
-      "question": "届いたブロックを、ノードはどの条件で確かめるか",
+      "question": "ブロックの見出しが親とつながっているかを、どの条件で確かめるか。通信の出来事はどこで受け取り、どこへ渡すか",
       "trails": [
         {
           "id": "parent-link",
@@ -62,7 +62,7 @@
         },
         {
           "id": "network-events",
-          "title": "ノードが通信の出来事を受け取り、処理する",
+          "title": "ノードが通信の出来事を受け取り、担当の関数へ渡す（担当の関数の中身はここでは読みません）",
           "steps": [
             {
               "context": "startup:network",
@@ -144,7 +144,7 @@
       "trails": [
         {
           "id": "account-state",
-          "title": "アドレスを受け取り、口座の現在の状態を読む",
+          "title": "アドレスを受け取り、データベースに保存済みの最新の口座状態を読む",
           "steps": [
             {
               "context": "area:storage-account",
@@ -246,7 +246,7 @@
     },
     {
       "lesson": "rpc",
-      "question": "残高の問い合わせと取引の送信は、それぞれ何を受け取り、どこへ渡し、何を返すか",
+      "question": "残高の問い合わせと取引の送信は、それぞれ何を受け取り、どこへ渡すか。残高はどこで返すか",
       "trails": [
         {
           "id": "balance",
@@ -301,7 +301,7 @@
         },
         {
           "id": "send-raw",
-          "title": "eth_sendRawTransaction：署名済みのバイト列を受け取り、送信者を復元する",
+          "title": "eth_sendRawTransaction：署名済みのバイト列を受け取り、送信者を復元する（復元キャッシュが有効な既定の設定ではL102の分岐を通ります。プールへの追加はsendのレッスンで読みます）",
           "steps": [
             {
               "context": "tx:rpc",
@@ -342,8 +342,13 @@
                   "role": "condition"
                 },
                 {
+                  "line": 102,
+                  "match": "recover_raw_transaction_with_cache(",
+                  "role": "call"
+                },
+                {
                   "line": 106,
-                  "match": "<PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx)",
+                  "match": "None => <PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx),",
                   "role": "call"
                 },
                 {
@@ -357,24 +362,29 @@
               "context": "tx:recovery-hook",
               "via": {
                 "kind": "call",
-                "line": 106,
-                "match": "<PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx)"
+                "line": 102,
+                "match": "recover_raw_transaction_with_cache("
               },
               "landmarks": [
                 {
-                  "line": 1436,
-                  "match": "fn recover_raw_transaction(data: &[u8]) -> Result<Self, RawPoolTransactionError>",
+                  "line": 1447,
+                  "match": "fn recover_raw_transaction_with_cache(",
                   "role": "input"
                 },
                 {
-                  "line": 1437,
-                  "match": "Self::decode_raw_transaction(data)?",
+                  "line": 1451,
+                  "match": "Self::try_recover_with_cache(Self::decode_raw_transaction(data)?, cache)",
                   "role": "call"
                 },
                 {
-                  "line": 1438,
+                  "line": 1452,
                   "match": "InvalidTransactionSignature",
                   "role": "error"
+                },
+                {
+                  "line": 1459,
+                  "match": "fn decode_raw_transaction(data: &[u8])",
+                  "role": "input"
                 },
                 {
                   "line": 1460,
@@ -390,6 +400,11 @@
                   "line": 1464,
                   "match": "Self::Pooled::decode_2718_exact(data)",
                   "role": "call"
+                },
+                {
+                  "line": 1465,
+                  "match": "FailedToDecodeSignedTransaction",
+                  "role": "error"
                 }
               ]
             }
@@ -403,7 +418,7 @@
       "trails": [
         {
           "id": "rpc-to-request",
-          "title": "RPCが署名済みのバイト列を受け取り、プールへの追加を依頼して返答を待つ",
+          "title": "RPCが署名済みのバイト列を受け取り、送信者を復元して（既定ではL102の分岐）、プールへの追加を依頼して返答を待つ",
           "steps": [
             {
               "context": "tx:rpc",
@@ -444,8 +459,13 @@
                   "role": "condition"
                 },
                 {
+                  "line": 102,
+                  "match": "recover_raw_transaction_with_cache(",
+                  "role": "call"
+                },
+                {
                   "line": 106,
-                  "match": "<PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx)",
+                  "match": "None => <PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx),",
                   "role": "call"
                 },
                 {
@@ -459,24 +479,29 @@
               "context": "tx:recovery-hook",
               "via": {
                 "kind": "call",
-                "line": 106,
-                "match": "<PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx)"
+                "line": 102,
+                "match": "recover_raw_transaction_with_cache("
               },
               "landmarks": [
                 {
-                  "line": 1436,
-                  "match": "fn recover_raw_transaction(data: &[u8]) -> Result<Self, RawPoolTransactionError>",
+                  "line": 1447,
+                  "match": "fn recover_raw_transaction_with_cache(",
                   "role": "input"
                 },
                 {
-                  "line": 1437,
-                  "match": "Self::decode_raw_transaction(data)?",
+                  "line": 1451,
+                  "match": "Self::try_recover_with_cache(Self::decode_raw_transaction(data)?, cache)",
                   "role": "call"
                 },
                 {
-                  "line": 1438,
+                  "line": 1452,
                   "match": "InvalidTransactionSignature",
                   "role": "error"
+                },
+                {
+                  "line": 1459,
+                  "match": "fn decode_raw_transaction(data: &[u8])",
+                  "role": "input"
                 },
                 {
                   "line": 1460,
@@ -492,6 +517,11 @@
                   "line": 1464,
                   "match": "Self::Pooled::decode_2718_exact(data)",
                   "role": "call"
+                },
+                {
+                  "line": 1465,
+                  "match": "FailedToDecodeSignedTransaction",
+                  "role": "error"
                 }
               ]
             },
@@ -552,7 +582,12 @@
                 {
                   "line": 496,
                   "match": "let (response_tx, response_rx) = tokio::sync::oneshot::channel();",
-                  "role": "reply"
+                  "role": "channel"
+                },
+                {
+                  "line": 497,
+                  "match": "BatchTxRequest::new(origin, transaction, response_tx)",
+                  "role": "call"
                 },
                 {
                   "line": 500,
@@ -591,6 +626,11 @@
                   "role": "condition"
                 },
                 {
+                  "line": 124,
+                  "match": "tokio::spawn(async move {",
+                  "role": "call"
+                },
+                {
                   "line": 125,
                   "match": "Self::process_batch(&pool, batch).await",
                   "role": "call"
@@ -619,6 +659,11 @@
                   "line": 77,
                   "match": "if batch.len() == 1",
                   "role": "condition"
+                },
+                {
+                  "line": 78,
+                  "match": "Self::process_request(pool, batch.into_iter().next().expect(\"batch is not empty\"))",
+                  "role": "call"
                 },
                 {
                   "line": 71,
@@ -799,7 +844,7 @@
                 {
                   "line": 239,
                   "match": "let (tx, rx) = oneshot::channel();",
-                  "role": "reply"
+                  "role": "channel"
                 },
                 {
                   "line": 244,
@@ -1112,8 +1157,13 @@
                   "role": "condition"
                 },
                 {
+                  "line": 102,
+                  "match": "recover_raw_transaction_with_cache(",
+                  "role": "call"
+                },
+                {
                   "line": 106,
-                  "match": "<PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx)",
+                  "match": "None => <PoolTx<Self::Pool> as PoolTransaction>::recover_raw_transaction(tx),",
                   "role": "call"
                 },
                 {
@@ -1179,7 +1229,12 @@
                 {
                   "line": 496,
                   "match": "let (response_tx, response_rx) = tokio::sync::oneshot::channel();",
-                  "role": "reply"
+                  "role": "channel"
+                },
+                {
+                  "line": 497,
+                  "match": "BatchTxRequest::new(origin, transaction, response_tx)",
+                  "role": "call"
                 },
                 {
                   "line": 500,
@@ -1218,6 +1273,11 @@
                   "role": "condition"
                 },
                 {
+                  "line": 124,
+                  "match": "tokio::spawn(async move {",
+                  "role": "call"
+                },
+                {
                   "line": 125,
                   "match": "Self::process_batch(&pool, batch).await",
                   "role": "call"
@@ -1246,6 +1306,11 @@
                   "line": 77,
                   "match": "if batch.len() == 1",
                   "role": "condition"
+                },
+                {
+                  "line": 78,
+                  "match": "Self::process_request(pool, batch.into_iter().next().expect(\"batch is not empty\"))",
+                  "role": "call"
                 },
                 {
                   "line": 71,
@@ -1327,7 +1392,7 @@
                 {
                   "line": 47,
                   "match": "std::process::exit(1);",
-                  "role": "result"
+                  "role": "error"
                 }
               ]
             },
@@ -1916,7 +1981,7 @@
                 {
                   "line": 148,
                   "match": "let (consensus_engine_tx, consensus_engine_rx) = unbounded_channel();",
-                  "role": "request"
+                  "role": "channel"
                 },
                 {
                   "line": 163,
@@ -1926,22 +1991,12 @@
                 {
                   "line": 195,
                   "match": "ConsensusEngineHandle::new(consensus_engine_tx.clone())",
-                  "role": "request"
-                },
-                {
-                  "line": 218,
-                  "match": "UnboundedReceiverStream::from(consensus_engine_rx)",
-                  "role": "wait"
+                  "role": "call"
                 },
                 {
                   "line": 248,
                   "match": "let mut orchestrator = EngineOrchestratorBuilder {",
                   "role": "result"
-                },
-                {
-                  "line": 252,
-                  "match": "incoming_requests: Box::pin(consensus_engine_stream),",
-                  "role": "wait"
                 }
               ]
             },
@@ -2146,7 +2201,7 @@
     },
     {
       "lesson": "reth",
-      "question": "取引と、外部の合意側から届くNewPayload・ForkchoiceUpdatedを、Rethのどこが受け、どの条件で検証・採用・保存し、どこで返答するか",
+      "question": "取引と、外部の合意側から届くNewPayload・ForkchoiceUpdatedを、Rethのどこが受け、どの条件で検証・採用・保存するか。NewPayloadの結果はどこで要求元へ返すか",
       "trails": [
         {
           "id": "pool",
@@ -2203,7 +2258,7 @@
                 {
                   "line": 239,
                   "match": "let (tx, rx) = oneshot::channel();",
-                  "role": "reply"
+                  "role": "channel"
                 },
                 {
                   "line": 244,
@@ -2987,14 +3042,9 @@
                   "role": "call"
                 },
                 {
-                  "line": 1281,
-                  "match": "loop {",
-                  "role": "wait"
-                },
-                {
                   "line": 1285,
                   "match": "let Some(tx_result) = transactions.next() else { break };",
-                  "role": "condition"
+                  "role": "wait"
                 },
                 {
                   "line": 1306,
@@ -3193,7 +3243,7 @@
         },
         {
           "id": "forkchoice",
-          "title": "ForkchoiceUpdatedの指示を送り、treeが先頭の採用を判定・反映する",
+          "title": "ForkchoiceUpdatedの指示を送る側と、treeが先頭の採用を判定・反映する処理（その間の受け渡しと返答はここでは示しません）",
           "steps": [
             {
               "context": "area:journey-block-forkchoice-message",
@@ -3206,7 +3256,7 @@
                 {
                   "line": 398,
                   "match": "let (tx, rx) = oneshot::channel();",
-                  "role": "reply"
+                  "role": "channel"
                 },
                 {
                   "line": 399,
@@ -3442,7 +3492,7 @@
                 {
                   "line": 546,
                   "match": "match self.try_poll_persistence()",
-                  "role": "condition"
+                  "role": "call"
                 },
                 {
                   "line": 561,
@@ -3528,7 +3578,7 @@
                 {
                   "line": 1429,
                   "match": "let (tx, rx) = crossbeam_channel::bounded(1);",
-                  "role": "reply"
+                  "role": "channel"
                 },
                 {
                   "line": 1430,

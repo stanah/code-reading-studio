@@ -151,7 +151,7 @@ if(style.position==='fixed'&&r.top<=1&&r.bottom>0)safeTop=Math.max(safeTop,r.bot
 
   // Meaning-based order over the lesson's existing sources. Each trail starts
   // from its own input; landmarks only name pinned lines and their code text.
-  const landmarkLabels={input:'入力',condition:'条件',call:'呼び出し',request:'依頼',reply:'返答',wait:'待ち',result:'結果',error:'失敗'};
+  const landmarkLabels={input:'入力',condition:'条件',call:'呼び出し',channel:'通り道を作る',request:'依頼',reply:'返答',wait:'待ち',result:'結果',error:'失敗'};
   const viaLabels={call:'呼び出し先',macro:'マクロの定義',request:'依頼の受け手',reply:'返答の受け手',related:'読む順番（呼び出しではありません）'};
   function primaryOrder(p,readings){
     const title=id=>readings.find(r=>r.context===id)?.title||context(id,data().commit)?.title||id;

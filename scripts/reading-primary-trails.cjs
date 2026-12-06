@@ -1,6 +1,6 @@
 // Validates each lesson's primary reading order against the pinned source excerpts.
 // A landmark must quote its pinned row; a typed link must quote the caller/sender row in an earlier step.
-const landmarkRoles=['input','condition','call','request','reply','wait','result','error'],viaKinds=['call','macro','request','reply','related'];
+const landmarkRoles=['input','condition','call','channel','request','reply','wait','result','error'],viaKinds=['call','macro','request','reply','related'];
 function validatePrimaryTrails(config,{commit,lessonLinks,contexts}){
  const sourceLine=(id,line,match)=>{const s=contexts[id]?.source;return Boolean(s)&&Number.isInteger(line)&&line>=s.start&&line<=s.end&&typeof match==='string'&&Boolean(match.trim())&&s.code.split('\n')[line-s.start].includes(match);};
  if(config?.version!==1||config.commit!==commit)throw Error('Primary trails need the pinned commit');

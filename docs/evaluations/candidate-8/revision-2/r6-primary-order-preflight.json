@@ -14,6 +14,17 @@
    "dist/reading-help-data.js": "fa2ece1a5d4f552d7f47930c3e786e70e5ab1232ddc519632cd58730d3a4a92f",
    "local-app/public/reading-help-data.js": "fa2ece1a5d4f552d7f47930c3e786e70e5ab1232ddc519632cd58730d3a4a92f",
    "ui/lesson-primary-trails.json": "f4614e420649b98952cc54ec503f73a3d45bff168dbd6a439f3cb5f5fb114700"
+  },
+  "current": {
+   "note": "after review fixes (uncommitted at write time; see following commit)",
+   "sha256": {
+    "ui/reading-help.js": "bd3bb197ef04328fb486632b6ec2776cdeaec5d3201c99d6326e04673ec80787",
+    "dist/reading-help.js": "bd3bb197ef04328fb486632b6ec2776cdeaec5d3201c99d6326e04673ec80787",
+    "local-app/public/reading-help.js": "bd3bb197ef04328fb486632b6ec2776cdeaec5d3201c99d6326e04673ec80787",
+    "dist/reading-help-data.js": "8fc89924144cf3c6f8e8ca3fbc393ea6d1acab0d45836ad340fceca99b8595e9",
+    "local-app/public/reading-help-data.js": "8fc89924144cf3c6f8e8ca3fbc393ea6d1acab0d45836ad340fceca99b8595e9",
+    "ui/lesson-primary-trails.json": "fec8a64c474e6e4af78abf8008766afc042a852baa54ca44be2fd6d88f37f0e0"
+   }
   }
  },
  "r6": {
@@ -113,7 +124,48 @@
     "reth forkchoice trail: the tree arm that calls on_forkchoice_updated (tree/mod.rs L1647-1651) is outside the excerpts, so the link from the sender is typed 'related' (not a call/request)",
     "reth persistence: send_action -> PersistenceService.incoming pairing (persistence.rs L320-335) is outside the save-queue/save-worker excerpts; typed 'request' on the matching SaveBlocks variant"
    ],
-   "independentReview": "not-measured (agent review started, result not yet recorded)"
+   "independentReview": {
+    "reviewer": "separate agent given the data and pinned source only (not the author's conclusions); report: r6-independent-source-review.md",
+    "runtime": "ui/lesson-primary-trails.json as committed in 57c7f17",
+    "coverage": "87 vias and 522 landmark roles reviewed; literal text not re-checked (machine-checked)",
+    "firstResult": {
+     "fail": 3,
+     "needsReview": 13,
+     "failItems": {
+      "F1": "send rpc-to-request followed recover_raw_transaction (L106), but the default config enables the sender recovery cache, so L102 recover_raw_transaction_with_cache is taken",
+      "F3": "payload-validation L1281 'loop {' labelled wait; the blocking receive is L1285 transactions.next()",
+      "F4": "startup running L218/L252 labelled wait; neither line awaits or receives"
+     }
+    },
+    "authorReverification": {
+     "F1": "confirmed: engine.rs L282 sender_recovery_cache_enabled: true and test L910-912; builder/mod.rs L793-797 creates the cache when enabled; only test_utils/mock.rs overrides the hook, so EthPooledTransaction uses traits.rs L1447-1453",
+     "F3": "confirmed: payload_processor/mod.rs L73 IndexedTxReceiver = CrossbeamReceiver, L568 field, L614-615 iter_transactions iterates it",
+     "F4": "confirmed by reading services L218/L252"
+    },
+    "changesAfterReview": [
+     "F1/F2: tx:recover/recovery-hook now follow L102 -> traits.rs L1447/L1451 with L106 kept as the cache-disabled call; rpc/send titles state the default branch; rpc question no longer asks what send returns (that is in the send lesson)",
+     "F3: L1281 removed, L1285 is wait",
+     "F4/F5: L218/L252 removed; new landmark role 'channel' (通り道を作る) for channel creation lines (L148, tx:queue L496, task L239, forkchoice L398, save-start L1429); L195 is call",
+     "exit(1) L47 relabelled error",
+     "F10: tx:batch L78 and send-receive L124 added",
+     "F11: tx:queue L497 added",
+     "F12: startup:tree L546 relabelled call (try_poll_persistence)",
+     "F13/F14: blockchain question and network-events title narrowed to what the steps show",
+     "F15: account-state title says database-saved latest state",
+     "F9: reth question narrowed to the NewPayload reply; forkchoice title says the hand-off and reply are not shown"
+    ],
+    "stillNeedsReview": [
+     "F6 launch: debug-adapter step mixes launch_node (via L287) and into_future (triggered by main.rs L42 .await)",
+     "F7 canonical excerpt starts at L1346; apply_chain_update starts at L1285",
+     "F8/F9 receiver of the NewPayload reply and the ForkchoiceUpdated tree arm/reply are outside excerpts",
+     "F12 try_poll_persistence body (mod.rs L1509-1528) outside excerpts",
+     "F16 build_receipt indirect call inside external alloy-evm",
+     "L3108 closure labelled call (invoked at L3222)",
+     "channel pairings outside excerpts: batcher core.rs L271-272/L312-314, task.rs L45-48/L85-91/L209-222, persistence.rs L316-328, engine.rs L312",
+     "dyn FullConsensus concrete construction not shown"
+    ],
+    "reReviewOfChanges": "not-measured"
+   }
   },
   "unitTests": "local-app/test/primary-reading-order.test.mjs: 4/4 pass; full suite 123/123; legacy smoke/atlas/zoom pass",
   "fixedPoint": "pass: pipeline run twice, byte-identical; consumer baseline changed only for new attributes data-reading-landmark/primary/via, data-reading-target-line and readingTargetLine counts, reviewInputs (new ui/lesson-primary-trails.json) and file digests"
@@ -157,11 +209,18 @@
   "r5gen new/other, known/rust": "not-measured (stopped because the renderer changed)"
  },
  "notDone": [
-  "Independent source-fidelity review of the trails",
-  "Full R5 rerun (r5all + r5gen) on this runtime",
+  "Re-review of the post-review changes by an independent reviewer",
+  "Landmark probe, r5all and r5gen on the post-review runtime (running)",
+  "Open needs-review items listed under independentReview.stillNeedsReview",
   "Freeze, formal two-round matrix, AI persona reruns",
   "Human learning (0) and whole-code coverage remain unmet"
  ],
  "functionalLoopComplete": false,
- "humanParticipants": 0
+ "humanParticipants": 0,
+ "r5On57c7f17": {
+  "probe": "probes/r5all.cjs",
+  "result": "7 lessons x 3 profiles x static/local: all navigation records pass (cold entries recorded separately)",
+  "log": "r5all-57c7f17.log",
+  "r5gen": "not-measured on 57c7f17 (stopped when the review fixes changed the runtime)"
+ }
 }
