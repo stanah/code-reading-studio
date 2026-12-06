@@ -22,7 +22,8 @@ const fit=()=>{
  const nav=document.querySelector('.cp-nav').getBoundingClientRect().top;let bottom=0;
  for(const e of document.querySelectorAll('.cp-scene *')){if(e.closest('.cp-code-body')||getComputedStyle(e).position==='absolute')continue;const b=e.getBoundingClientRect();if(b.height)bottom=Math.max(bottom,b.bottom);}
  const ex=document.querySelector('.cp-scene-code .cp-explain');
- return {nav:Math.round(nav),bottom:Math.round(bottom),wide:document.documentElement.scrollWidth>innerWidth,explainScrolls:!!ex&&ex.scrollHeight>ex.clientHeight};
+ const page=document.scrollingElement;
+ return {nav:Math.round(nav),bottom:Math.round(bottom),wide:page.scrollWidth>innerWidth,scrolls:page.scrollHeight>page.clientHeight,explainScrolls:!!ex&&ex.scrollHeight>ex.clientHeight};
 };
 
 // Which of rows a..b of the code pane on screen are not whole inside its visible area, together with the notes under them.
@@ -48,6 +49,7 @@ for(const viewport of [{width:1920,height:1080},{width:1280,height:720}]){
     const where=`${lesson.id} scene ${n}`,f=await page.evaluate(fit);
     assert.ok(f.bottom<=f.nav,`${where}: content ends at ${f.bottom}, under the navigation bar at ${f.nav}`);
     assert.ok(!f.wide,`${where}: horizontal scroll`);
+    assert.ok(!f.scrolls,`${where}: the page scrolls`);
     assert.ok(!f.explainScrolls,`${where}: the explanation scrolls inside its column`);
     const mini=await page.evaluate(()=>{const m=document.querySelector('.cp-fig-mini');return m&&{on:m.querySelectorAll('.cp-fig-on').length,links:m.querySelectorAll('a,button').length};});
     const step=await page.evaluate(()=>document.querySelector('.cp-code')?.getAttribute('aria-label')||null);
@@ -75,6 +77,28 @@ for(const viewport of [{width:1920,height:1080},{width:1280,height:720}]){
   await page.close();
  });
 }
+
+// A shared 1920×1080 screen is read from across a room, so the page grows with the window: text, code and figures are
+// at least 1.25 times their size at 1280×720, which keeps the size it was designed at (a 16px root).
+test('text, code and figures at 1920×1080 are at least 1.25 times their size at 1280×720',{skip},async()=>{
+ const parts={'本文':'.cp-point','図の枠':'.cp-fig:not(.cp-fig-mini) .cp-fig-name','図の矢印':'.cp-fig:not(.cp-fig-mini) .cp-fig-when','コード':'.cp-code-body .cp-line code','行の説明':'.cp-note-text','小さい図':'.cp-fig-mini .cp-fig-name','次へ':'.cp-nav .cp-btn-main'};
+ const lesson=withFigures[0],point=2+lesson.paragraphs.findIndex(p=>p[2]),code=2+lesson.paragraphs.length;
+ const sizes={};
+ for(const viewport of [{width:1280,height:720},{width:1920,height:1080}]){
+  const page=await browser.newPage({viewport});await page.goto(base);await page.waitForSelector('.cp-lessons');
+  const at={root:await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize))};
+  for(const n of [point,code]){
+   await go(page,lesson.id,n);
+   Object.assign(at,await page.evaluate(parts=>Object.fromEntries(Object.entries(parts).map(([k,q])=>[k,document.querySelector(q)]).filter(([,e])=>e).map(([k,e])=>[k,parseFloat(getComputedStyle(e).fontSize)])),parts));
+  }
+  sizes[viewport.width]=at;await page.close();
+ }
+ assert.equal(sizes[1280].root,16,'1280×720 keeps the 16px root');
+ for(const k of Object.keys(parts)){
+  assert.ok(sizes[1280][k]&&sizes[1920][k],`${k}: not on screen`);
+  assert.ok(sizes[1920][k]>=1.25*sizes[1280][k],`${k}: ${sizes[1920][k]}px at 1920×1080 against ${sizes[1280][k]}px at 1280×720`);
+ }
+});
 
 // docs/redesign/txpool-lesson.md fixes four questions, the rows that answer each, and at most 15 operations from the
 // lesson's first scene. The facilitator moves with 次へ, a part of a full figure, or the browser's back; each listed row
