@@ -76,6 +76,7 @@ test('the build refuses excerpts, notes and terms that no longer match the pinne
   // txpool:pending-basefee repeats with while let only; txpool:subpool-from and txpool:pool-forward both implement a trait.
   [x=>{x.authored.contexts['txpool:pending-basefee'].terms.push('for-loop');},/Term for-loop names code that txpool:pending-basefee does not show/],
   [x=>{x.authored.terms['for-implementation'].example='ここではNetworkManagerがpollを実装します。';},/Term for-implementation says ここでは but is shown on/],
+  [x=>{x.authored.terms.block.example='この読解では、その中のトランザクションを順に実行する箇所も確認します。';},/Term block says この読解では but is shown on .*txpool:tree-notify/],
   // A bare line number is a row of the excerpt on screen; one that names another scene is a row of that scene.
   [x=>{x.authored.contexts['txpool:tx-fees'].intro+='（L1700）';},/Line numbers not on screen:\ntxpool txpool:tx-fees intro: L1700 is outside txpool.rs L1794–L1803/],
   [x=>{x.authored.contexts['txpool:update-basefee'].lines[0].explanation+='（次の場面の L300）';},/txpool txpool:update-basefee L332: 次の場面の L300 is outside pending.rs L228–L261/],

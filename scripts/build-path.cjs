@@ -40,10 +40,12 @@ function buildData({target,course,authored,orders,routes,figures},readSource=git
   contexts[id]={title:c.title,intro:c.intro,terms:c.terms,lines:c.lines.map(({line,label,explanation})=>({line,label,explanation})),note:c.note,source:{path:s.path,start:s.start,end:s.end,hash:s.hash,code,fn:enclosingFn(all,s.start,s.end)}};
  }
 
- // A shared term's example that says ここでは (here) describes one scene, so only one excerpt may offer it.
+ // A shared term's example that says ここでは (here) or この読解では (in this reading) describes one scene or lesson,
+ // so only one excerpt may offer it.
  for(const [key,t] of Object.entries(authored.terms)){
   const users=Object.keys(authored.contexts).filter(id=>authored.contexts[id].terms.includes(key));
-  if(/ここでは/.test(t.example||'')&&users.length>1)throw Error('Term '+key+' says ここでは but is shown on '+users.join(', '));
+  const here=/ここでは|この読解では|このレッスンでは/.exec(t.example||'');
+  if(here&&users.length>1)throw Error('Term '+key+' says '+here[0]+' but is shown on '+users.join(', '));
  }
 
  // Each lesson's own readings are the contexts its primary order uses; validation then checks the

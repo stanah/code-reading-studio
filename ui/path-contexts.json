@@ -15,7 +15,7 @@
   "block": {
    "name": "ブロック",
    "meaning": "複数の処理の要求と、それらをまとめる情報を持つ記録の単位です。",
-   "example": "この読解では、その中のトランザクションを順に実行する箇所も確認します。"
+   "example": "ブロックは、順に並んだ取引と、前のブロックを指す値を持ちます。"
   },
   "boolean": {
    "name": "true・false",
@@ -521,7 +521,7 @@
      "line": 2887,
      "match": "if let NewCanonicalChain::Reorg",
      "label": "履歴の差し替えなら新旧を扱う",
-     "explanation": "reorgでは採用した側と外した側のブロックを保持し、必要な状態を整えます。"
+     "explanation": "reorg（採用する履歴の差し替え）では、新旧どちらの側のブロックも、tree に残っていなければ入れ直します（L2894–L2895）。"
     },
     {
      "line": 2899,
@@ -4880,7 +4880,7 @@
      "line": 724,
      "match": "for tx_hash in &mined_transactions {",
      "label": "1. ブロックに入った取引を消す",
-     "explanation": "ブロックに入った取引を、プールから消します（L722）。"
+     "explanation": "ブロックに入った取引を、どの SubPool にあってもプールから消します（L722、このファイルの L1209–L1214）。"
     }
    ]
   },
