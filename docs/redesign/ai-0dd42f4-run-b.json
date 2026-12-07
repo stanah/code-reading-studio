@@ -1,0 +1,269 @@
+{
+  "runtime": "wt-review at 0dd42f4 (dataSha256 77f323b4…), local server with helpers",
+  "viewport": "1920x1080",
+  "run": "ai-0dd42f4-b",
+  "note": "AIによる模擬。人間の理解の証拠ではない。",
+  "environment": {
+    "worktree": "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b",
+    "commit": "0dd42f423a15f340b669e5e0d0774fb121e179ce",
+    "reth": "3d592ece6de8c4559987416a544fc215fd6d6921 (画面表示 Reth v2.7.0)",
+    "serverLog": "コードを開く: 使える  Claude に聞く: 使える",
+    "browser": "headless Chromium 158 (verify-studio の browser コマンドのみで操作)",
+    "evidenceDir": "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/",
+    "counting": "各問いはホームの URL から開始し、一覧の「プールの中で取引はどう動く？」（完全一致）を押して場面1を開いた後から数えた。数えたのは 次へ/前へ、図や本文のリンク、用語、ファイル全体を開く、質問の送信。数えていないのは、コード欄のスクロール、行の選択、「この部分の意味を聞く」で引き出しを開く操作、引き出しを閉じる操作、「← 場面に戻る」。数えていない操作は各問いの operationSequence に括弧で書いた。",
+    "keyExposure": "txpool-lesson.md は指示どおり先に読んだので、採点用の「根拠として示す行」の列は目に入っている。画面の移動は、場面の本文と図に出ているリンクだけで決めた。"
+  },
+  "tasks": [
+    {
+      "id": "P1",
+      "operations": 4,
+      "limit": 15,
+      "selfReported": "answered",
+      "operationSequence": [
+        "1 次へ（場面1→2）",
+        "2 図の枠「Pending 条件の旗がすべてそろっている state.rs L194」（→場面7）",
+        "3 行の下の説明のリンク「前の場面（場面6）の L43」（→場面6、L43 まで自動で送られた）",
+        "4 次へ（場面6→7）"
+      ],
+      "answerableAt": "2回目の操作の後（場面7）。3・4回目は BASE_FEE_POOL_BITS の中身を確かめるための寄り道。",
+      "answer": "取引には TxState という6つの旗の組が付いていて、どの SubPool に入るかは、その旗だけで決まります。画面の state.rs L193 の from が、旗を受け取って SubPool を返す所です。上から順に調べます。6つの条件の旗が全部立っていれば Pending です（L194–L195）。そうでなくて blob 取引なら Blob です（L196–L198）。残りは、上位4つの旗（前の取引がすべて Pending、nonce の抜けがない、残高で払える、ガスの上限に収まる）をまとめた BASE_FEE_POOL_BITS と比べて、小さければ Queued（L199–L200）、そうでなければ BaseFee（L201–L202）です。つまり、上位4つのどれかが欠けていれば Queued、上位4つはそろっていて手数料の旗だけ欠けていれば BaseFee です。",
+      "evidenceOnScreen": "crates/transaction-pool/src/pool/state.rs L192–L205（場面7。ページのスクロールなしで全行が見えた）。寄り道で state.rs L36–L43（場面6）。",
+      "evidenceReachedOnOwn": "場面2の図の枠に出ている「state.rs L194」のリンクで着いた。採点用の列は移動に使っていない。",
+      "screenshot": [
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p1-answer-scene7.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p1-scene6.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p1-scene2.png"
+      ],
+      "usedAsk": false,
+      "notes": "分からなかった点：L199 は旗を数として「小さい」かで比べている。説明は「上位4つのどれかが欠ければ Queued」と書くが、なぜ「小さい」が「どれかが欠けている」になるのかは、場面7にも場面6にも文としては無い。場面6の「上に書かれた旗ほど、2進数の上位の桁」から自分で推し量った（上位4つが全部1なら 0b11110000 以上になる、という推論）。勉強会で聞かれたら、画面の文だけでは説明しきれない。場面7の L197（コメント）は右端が「sub-p…」で切れている。"
+    },
+    {
+      "id": "P2",
+      "operations": 5,
+      "limit": 15,
+      "selfReported": "answered",
+      "operationSequence": [
+        "1 次へ（場面1→2）",
+        "2 次へ（場面2→3）",
+        "3 本文のリンク「流れ2の2段目（場面10）の L2252」（→場面10、L2252 まで自動で送られた）",
+        "4 次へ（場面10→11）",
+        "5 次へ（場面11→12）"
+      ],
+      "answer": "nonce が抜けている取引は、「nonce の抜けがない」の旗が立たないので、Queued で待ちます。抜けが埋まる道は二つあります。一つ目は、抜けていた nonce の取引が届いたときです。プールは口座の nonce の取引から、同じ送り主の取引を nonce の順にたどります（txpool.rs L2243）。nonce が続いている間は「抜けなし」の旗を立て（L2252）、続いていなければそこで止めます（L2247–L2248）。同じ周回で、残高の旗（L2260–L2264）、前の取引が Pending かの旗（L2268–L2271）、手数料の旗（L2274）も付け直し、旗から SubPool を決め直します（L2277）。旗が全部そろえば Pending へ移ります。前の取引が Pending にならなければ、後ろの取引は Queued のままです。二つ目は、ブロックが来て口座の nonce が進んだときです。送り主の最初の取引に前の取引（ancestor）が無ければ、「抜けなし」と「前の取引」の旗を立てます（L1687–L1689）。続く取引も、nonce が直前の nonce+1 で続いている間は「抜けなし」の旗を立てます（L1733–L1735）。まだ抜けがあれば、その送り主はそこで打ち切ります（L1705–L1707、L1738–L1739）。",
+      "evidenceOnScreen": "crates/transaction-pool/src/pool/txpool.rs L2251–L2264（場面10、3回目の操作の後）、L1674–L1689（場面11、4回目の後）、L1723–L1738（場面12、5回目の後）。三つは別々の場面で、同時には画面に出ない。",
+      "evidenceReachedOnOwn": "場面3の本文のリンクと「次へ」で着いた。採点用の列は移動に使っていない。",
+      "screenshot": [
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p2-scene10.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p2-scene11.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p2-scene12.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p2-scene3.png"
+      ],
+      "usedAsk": false,
+      "notes": "場面11の L1685（let ancestor = TransactionId::ancestor(id.nonce, info.st…）は、コードの行なのに右端が「…」で切れている。L1687 の説明は ancestor に頼っているが、ancestor を作る式の引数が画面では読めない。同じ場面の L1675・L1686（コメント）と場面10の L2261（コメント）も切れている。一方、場面12の L1724 や場面11の L1674 は折り返して全部見える。どの行が折り返され、どの行が切られるのかは画面からは分からなかった。「ブロックの後、抜けが埋まった」は、実際には抜けていた nonce の取引がブロックに入って口座の nonce が進むこと、と場面3の本文で分かった。"
+    },
+    {
+      "id": "P3",
+      "operations": 8,
+      "limit": 15,
+      "selfReported": "answered",
+      "operationSequence": [
+        "1 次へ（場面1→2）",
+        "2 次へ（場面2→3）",
+        "3 次へ（場面3→4）",
+        "4 本文のリンク「流れ3の2段目（場面14）の L1801」（→場面14）",
+        "5 次へ（場面14→15）",
+        "6 次へ（場面15→16）",
+        "7 ファイル全体を開く（txpool.rs。場面の範囲 L332–L348 の位置で開いた）",
+        "（数えない：開いたファイルで L326–L327 を選ぶ、「この部分の意味を聞く」で引き出しを開く、質問欄に入力）",
+        "8 質問の送信（「この2行は何と何を比べていますか。L332 の Greater になるのはどんなときですか。」）",
+        "（数えない：引き出しを閉じる、「← 場面に戻る」。場面16の同じ表示に戻った）"
+      ],
+      "answerableAt": "4回目の操作の後（場面14、L1801）で一つ目の道を答えられる。6回目の後（場面16、L332–L341）で二つ目の道も答えられる。7・8回目は L332 の Greater が何と何の比較かを確かめるための寄り道。",
+      "answer": "取引には、ガス1単位に払ってよい手数料の上限 maxFeePerGas があります。プールはこれを次のブロックの base fee と比べます（txpool.rs L1796）。base fee が上がって上限が届かなくなると、「手数料の上限が base fee に届く」の旗が外れます（L1800–L1801）。ほかの旗が変わらず、blob 取引でもなければ、その取引は Pending から BaseFee へ移ります。ブロックが来たときは、旗を付け直す流れの中でこの update_tx_fees が取引ごとに呼ばれます。もう一つ、base fee だけを見直す道があります。set_block_info が update_basefee を呼び（L404）、base fee が上がったときの分岐（L332）で、Pending から外す取引を受け取り（L335）、その全部の手数料の旗を外して（L340）、旗から SubPool を決め直して入れます（L341、L344）。同じ送り主の後ろの nonce の取引は、付け直す道では前の取引が Pending でなくなるので Queued へ、手数料だけを見直す道ではいっしょに BaseFee へ移る、と場面4の本文にあります。ただし、その根拠の行（場面12の L1761–L1762、場面17の L242–L246）は、この問いでは画面に出していません。",
+      "evidenceOnScreen": "crates/transaction-pool/src/pool/txpool.rs L1794–L1803（場面14、4回目の後。L1800–L1801 を含む）、L395–L416（場面15、5回目の後）、L332–L342（場面16、6回目の後。L332–L341 を含む）。7・8回目の後は、開いたファイルの L326–L344 が AI の回答と並んで見えた。",
+      "evidenceReachedOnOwn": "場面4の本文のリンクと「次へ」で着いた。採点用の列は移動に使っていない。",
+      "screenshot": [
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p3-scene14.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p3-scene16.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p3-ask-answer.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p3-scene4.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p3-scene15.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p3-file.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p3-back-scene16.png"
+      ],
+      "usedAsk": true,
+      "askReliance": "L326–L327 の swap と比較の向き（新しい base fee と直前の base fee を比べ、新しい方が大きいと Greater）は、AI の回答（未検証）に頼った。場面16の本文は「base fee が上がったときの分岐です（L333 のコメント）」と書いていて結論は同じだが、何と何を比べた Greater かは場面16の抜粋（L332 から）には無い。上の answer の本体は場面の本文と行の下の説明だけで言える。",
+      "notes": "場面4の本文は一段落にリンクが9個あり、「ブロックの後に旗を付け直す道」と「手数料だけを見直す道」の二つを続けて説明する。読み上げながら二つの道を聞き分けてもらうのは難しいと感じた。ブロックが来たとき、付け直し（2.）で base fee が違えばすべての取引を見直す（場面26の L741 の説明）のなら、その後の update_basefee（3.）で実際に移る取引がどんな場合に残るのかは、見た場面からは具体的には分からなかった（場面13は開いていない）。場面16の L339 はコードの行だが右端が「.e…」で切れている。開いたファイルでは全部見える。"
+    },
+    {
+      "id": "P4",
+      "operations": 13,
+      "limit": 15,
+      "selfReported": "answered",
+      "operationSequence": [
+        "1 次へ（場面1→2）",
+        "2 次へ（場面2→3）",
+        "3 次へ（場面3→4）",
+        "4 次へ（場面4→5）",
+        "5 図の矢印「通知（返事を待たない） tree/mod.rs L2907」（→場面18）",
+        "6 次へ（場面18→19）",
+        "7 次へ（場面19→20）",
+        "8 次へ（場面20→21）",
+        "9 次へ（場面21→22）",
+        "10 次へ（場面22→23）",
+        "11 次へ（場面23→24）",
+        "12 次へ（場面24→25）",
+        "13 次へ（場面25→26）"
+      ],
+      "answer": "「ブロックが来た」とは、Reth が採用中の履歴（採用したブロックの並び）の先端を、新しいブロックへ進めることです。どのブロックを採用するかは、Reth の外の合意側のソフトウェアが決めて伝えます。履歴を進める部品（engine tree）が、メモリー上の履歴を進めて先端を記録し（tree/mod.rs L2899–L2900）、購読している部品に通知を送ります（L2907）。送るだけで、返事は待ちません。プールの見直し役（txpool maintenance task。pool.rs L281–L283 で起動）が、履歴が延びたという Commit の通知を受け取ります（maintain.rs L439）。先端のヘッダーから次のブロックの base fee を計算し（L445–L446）、変わった口座（L483–L486）とブロックに入った取引のハッシュ（L489）を集め、一つにまとめてプールを呼びます（L500–L508）。呼び出しは Pool から PoolInner へそのまま渡り（lib.rs L860）、PoolInner が書き換える権利を取って TxPool を呼びます（pool/mod.rs L544）。TxPool の中では、一つの関数の中で順に、1. ブロックに入った取引をプールから消す（txpool.rs L724–L725）、新しい base fee などを先に記録する（L737–L738）、2. 変わった口座の取引の旗を付け直して移す（L741）、3. 前の base fee と比べ、違えば update_basefee などを呼ぶ（L745）、です。",
+      "evidenceOnScreen": "crates/engine/tree/src/tree/mod.rs L2898–L2907（場面18、5回目の後）、crates/transaction-pool/src/maintain.rs L499–L508（場面22、9回目の後）、crates/transaction-pool/src/pool/txpool.rs L712–L728（場面25、12回目の後。L724–L726 を含む）、txpool.rs L737–L746（場面26、13回目の後。L741・L745 を含む）。四つは別々の場面で、同時には画面に出ない。",
+      "evidenceReachedOnOwn": "場面5の図の矢印と「次へ」で着いた。採点用の列は移動に使っていない。ただし P3 でファイル全体を開いたとき、AI の回答に出た L671 を確かめるために txpool.rs の L655–L675 と L720–L750 を先に読んでいる。P4 の txpool.rs の行は初見ではない。",
+      "screenshot": [
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p4-scene18.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p4-scene22.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p4-scene25.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p4-scene26.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p4-scene5.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p4-scene19.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p4-scene20.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p4-scene21.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p4-scene23.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p4-scene24.png"
+      ],
+      "usedAsk": false,
+      "notes": "上限まで残り2回。場面5の図からは一度に一か所へしか飛べず、コードの場面の小さい図は押せないので、四か所の根拠を出すには場面18から26まで「次へ」で歩いた。途中で用語を一つ開き、ファイルを開き、質問を一つ送ると上限を超える。場面1の「流れ4の1段目（場面18）」のリンクを使えば場面18までは1回で着き、全部で9回になるが、要点の場面5を飛ばすことになる。場面5の図と本文は「3つの順」と書くが、場面26では L738（新しい base fee などを先に記録する）にも「呼び出す」の札が付いていて、番号の無い手順が 1. と 2. の間にある。3つなのか4つなのかを聞かれたら、場面26の本文の一文（L737–L738）で答えることになる。場面26の L744（コメント）は右端が切れている。"
+    }
+  ],
+  "repeat1280x720": {
+    "task": "P3",
+    "viewport": "1280x720",
+    "operations": 8,
+    "operationSequence": "1920x1080 の P3 と同じ8回（次へ×3、場面4のリンク→場面14、次へ→15、次へ→16、ファイル全体を開く、L326–L327 を選んで同じ質問を送信）。",
+    "selfReported": "answered",
+    "evidenceOnScreen": "txpool.rs L1794–L1802（場面14。L1803 の閉じ括弧はコード欄の下端で半分隠れ、欄の中のスクロールで見える）、L332–L342（場面16）、開いたファイルと引き出しを並べた画面で L326–L344。",
+    "screenshot": [
+      "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/scene14.png",
+      "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/scene16.png",
+      "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/ask-answer.png",
+      "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/scene2.png",
+      "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/scene4.png",
+      "/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/file.png"
+    ],
+    "usedAsk": true,
+    "notes": "場面2の図、場面4の本文、場面14・15・16は、ページのスクロールなしで図の現在地・要点・読む行が見えた。AI の回答は 1920 のときと同じ趣旨だった（文言は違う。最後に「set_block_info を誰が呼ぶかは読んでいません…推測です」と自分で断っていた）。場面16の L339 は 1280 でも右端が切れている。"
+  },
+  "extraAskChecks": {
+    "note": "問いの回数には入れていない。1280x720 の P3 の後、開いたファイルのまま追加で確かめた。",
+    "draftPersists": "引き出しを閉じて別の行（L340–L341）を選び直し、引き出しを開いて、入力なしのつもりで「送信」を押したら、前の質問文（「この2行は…L332 の Greater…」）が質問欄に残っていて、そのまま送られた。回答の上に「送った質問：」として表示されるので気づけるが、気づいたのは回答が返った後だった。証拠：/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/ask2-answer.png、/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/ask2.aria.txt",
+    "emptyInput": "質問欄を空にして送ると「送った質問：（入力なし）」と表示され、選んだ L340–L341 の意味の回答が返った。証拠：/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/ask3-answer.png、/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/ask3.aria.txt",
+    "waitingState": "送信の直後は「Claude が答えています…（最大 3 分） 0 秒」と出て、「送信」「閉じる」「この部分の意味を聞く」が薄い表示になる。その状態で browser contrast を実行し、lowContrast は 0 件だった。証拠：/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/ask-waiting.png",
+    "escape": "ファイルと引き出しの両方が開いた状態で Esc を押すと、先にファイルが閉じ、引き出し（ファイルの L340–L341 への回答）は場面16の抜粋の横に残った。もう一度 Esc で引き出しが閉じ、場面16に戻った。証拠：/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/after-esc.png、/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool-720/after-esc2.png"
+  },
+  "issues": [
+    {
+      "kind": "隠れた内容（行の切れ）",
+      "where": "場面7 L197、場面6 L38、場面10 L2261、場面11 L1675・L1685・L1686、場面16 L339、場面26 L744",
+      "detail": "場面の抜粋で、長い行の右端が「…」で切れる。コメント行だけでなく、コードの行（場面11 L1685 の ancestor を作る式、場面16 L339）も切れる。同じ抜粋の中で折り返される行もある（場面11 L1674、場面12 L1724、場面16 L333・L335）。「ファイル全体を開く」（1回）で全文は読めた。抜粋の欄の中で横に送れるかは試していない。"
+    },
+    {
+      "kind": "説明が足りない",
+      "where": "場面7 L199（場面6 L43）",
+      "detail": "value.bits() < BASE_FEE_POOL_BITS.bits() の「小さい」が、なぜ「上位4つの旗のどれかが欠けている」になるのかを述べる文が無い。"
+    },
+    {
+      "kind": "説明が足りない",
+      "where": "場面16 L332",
+      "detail": "抜粋が Ordering::Greater の分岐から始まり、何と何を比べた結果かを決める行（L326–L327）が抜粋に無い。本文は L333 のコメントを根拠にしている。ファイル全体を開いて L326–L327 を読み、AI に聞いて確かめた。"
+    },
+    {
+      "kind": "数え方が合わない",
+      "where": "場面5（図・見出し「3つの順」）と場面26（L738）",
+      "detail": "場面26の L738 に札と本文の説明があるが、場面5の図の 1・2・3 には入っていない。"
+    },
+    {
+      "kind": "説明の前に使われる言葉",
+      "where": "場面19「Stream」、場面20「Reorg」「ヘッダー」、場面21「ハッシュ」、場面5「書き換える権利を取って呼ぶ」",
+      "detail": "その場面の用語欄に無い。「書き換える権利」は場面24の用語「RwLock・write()」と L544 の説明で初めて中身が分かる。前のレッスンで説明済みかどうかは、このレッスンだけを開いた進行役には分からない。用語のボタンは今回一度も開いていないので、用語の説明の中身は見ていない。"
+    },
+    {
+      "kind": "図の見分け",
+      "where": "場面5の図",
+      "detail": "「実線は呼び出し、点線は通知」と凡例にあるが、縦の矢印が短く（1920 幅で約35px）、点線と実線の違いは見分けにくかった。矢印の横の「通知（返事を待たない）」の文字で区別できた。コードの場面の小さい図（場面25・26）では横向きで点線が見分けられた。"
+    },
+    {
+      "kind": "移動",
+      "where": "コードの場面全般",
+      "detail": "コードの場面の小さい図は押せない。要点の図（場面2・5）へ戻る直接のリンクは見つけられなかった。別の枠の根拠へ行くには「次へ／前へ」で歩くか、ホームからやり直す。"
+    },
+    {
+      "kind": "質問欄",
+      "where": "「この部分の意味を聞く」の引き出し",
+      "detail": "質問の下書きが、引き出しを閉じて別の行を選んだ後も残る。入力なしで聞くつもりで、前の質問がそのまま送られた（extraAskChecks.draftPersists）。"
+    },
+    {
+      "kind": "補助技術向けの表示",
+      "where": "ファイル全体を開いた状態",
+      "detail": "ARIA スナップショットには、開いたファイルの領域と一緒に、隠れている場面の本文と抜粋も出ていた（/tmp/claude-0/s/530114318493/scratchpad/wt-r6b/outputs/verify-studio/ai-0dd42f4-b/evidence/txpool/p3-file.aria.txt の先頭）。画面の見た目では場面は隠れている。"
+    },
+    {
+      "kind": "AI の回答",
+      "where": "P3 の質問への回答",
+      "detail": "回答は「L671 からも呼ばれます」と書いた。レッスンは L745 を示す。開いたファイルで L745 が apply_fee_updates を呼び、その中の L671 が update_basefee を呼ぶことを読んで、食い違いではないと確かめた。2回目の回答（入力なし）には、レッスンに出てこない「EIP-1559」が説明なしで出た。"
+    }
+  ],
+  "contrast": {
+    "command": "browser contrast（最小比 3）",
+    "result": "実行したすべての画面で lowContrast は 0 件",
+    "1920x1080": [
+      "ホーム",
+      "場面1",
+      "場面2",
+      "場面3",
+      "場面4",
+      "場面5",
+      "場面6",
+      "場面7",
+      "場面10",
+      "場面11",
+      "場面12",
+      "場面14",
+      "場面15",
+      "場面16",
+      "場面16でファイルを開き引き出しに回答が出た状態",
+      "場面18",
+      "場面19",
+      "場面20",
+      "場面21",
+      "場面22",
+      "場面23",
+      "場面24",
+      "場面25",
+      "場面26"
+    ],
+    "1280x720": [
+      "場面1",
+      "場面2",
+      "場面3",
+      "場面4",
+      "場面14",
+      "場面15",
+      "場面16",
+      "場面16でファイルを開いた状態",
+      "引き出しを開いた状態（送信前）",
+      "送信直後の待機中",
+      "回答が出た状態"
+    ],
+    "notMeasured": [
+      "場面8・9・13・17・27・28（開いていない）",
+      "用語の説明を開いた状態（開いていない）",
+      "1280x720 のホーム、場面5〜12、場面18〜26"
+    ]
+  },
+  "notDone": [
+    "用語のボタンは一度も開いていない。",
+    "場面8・9・13・17・27・28 は開いていない。",
+    "キーボードでの行の選択（↓、Shift+↓、Enter）は試していない。",
+    "AI の回答が返るまでの秒数は測っていない。",
+    "静的版（dist だけの配信）は見ていない。"
+  ]
+}
