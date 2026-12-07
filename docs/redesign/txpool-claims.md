@@ -1,8 +1,8 @@
 # ホームの6番目のレッスン（`txpool`）の主張と原文の対応
 
 ホームの6番目のレッスン「プールの中で取引はどう動く？」（`txpool`）の本文、図、コードの場面の説明が、固定コミットのどの行に基づくかを並べる。
-この文書は、第3回評価（候補版 `240f318`）の指摘を直した版に合わせて書き直した。
-対象のデータは、コミット `734283d` の `dist/path-data.js`（`dataSha256` `690bc2d042780c538d4065ce4c074b09b37f8cf309e75cfcd969f074ff4d41c7`）である。
+この文書は、第4回・第5回評価（候補版 `985e30d`）の指摘を直した版に合わせて書き直した。
+対象のデータは、コミット `fb27281` の `dist/path-data.js`（`dataSha256` `77f323b4ceb2f9865b56aadfd8ab7e0de283f7dc370fd37601be531ac735af4b`）である。
 固定コミットは `3d592ece6de8c4559987416a544fc215fd6d6921`（Reth v2.7.0）で、行はすべてこのコミットで読み直した。
 読み直したのは作業者自身で、この版の独立したレビューは未実施である。
 この表は原文との整合の記録で、画面の動作、AI による模擬、人間による理解の確認とは別に扱う。
@@ -26,11 +26,12 @@
 
 ## 本文と図（ui/learning-content.js、ui/path-figures.json）
 
-本文と図の各文の根拠は、「第3回評価の指摘への対応」の「文と根拠の行」の表に書いた。
+本文と図の各文の根拠は、「第4回・第5回評価の指摘への対応」の「文と根拠の行」の表に書いた。
 図の各部分は `at` に根拠の行を持ち、`scripts/build-path.cjs` がその行の字句を固定コミットと照合する。
 押すと、その行を強調するコードの場面へ移る。
 `at` の行は、移った先の場面で強調する行（landmark）でなければならず、build がそれも確かめる。
 第3回評価の版（`240f318`）の本文と図の表は、コミット `240f318` のこの文書にある。
+第4回・第5回評価の版（`985e30d`）の表は、コミット `985e30d` のこの文書にある。
 
 ## コードの場面（ui/path-contexts.json、ui/lesson-primary-trails.json）
 
@@ -40,7 +41,7 @@
 場所を言わない番号は、その場面の抜粋の中の行でなければならない。
 「流れNのM段目の」「次の場面の」「前の場面の」を付けた番号は、その場面の抜粋の中の行でなければならない。
 「このファイルの」や `crates/` からのパスを付けた番号は、ファイル全体を開いて読む行である。
-要点と確かめの答えにある番号は、どの場面の中でもないので、「流れNのM段目の」を付けなければならない。
+最初の場面の導入、要点、確かめの答えにある番号は、どの場面の中でもないので、「流れNのM段目の」を付けなければならない。
 画面は、場面の名前（「流れNのM段目」「前の場面」「次の場面」）を、その場面へ移るリンクにする。
 build は、名前がレッスンの場面を指すことも確かめる。
 
@@ -59,12 +60,12 @@ build は、名前がレッスンの場面を指すことも確かめる。
 | 11 ブロックの後に、旗を付け直す | `pool/txpool.rs` L1674–L1719 | 関連。このファイルの L1609・L1616 の AllTransactions::update が呼びます。 | L1674 条件、L1676 条件、L1687 条件、L1688 結果、L1689 結果、L1691 条件、L1693 結果、L1695 結果、L1705 条件、L1714 呼び出す、L1716 呼び出す、L1719 結果 |
 | 12 後ろの nonce の取引を付け直す | `pool/txpool.rs` L1723–L1774 | 続き（同じ `update_txs`） | L1727 条件、L1733 条件、L1735 結果、L1751 条件、L1754 結果、L1756 結果、L1761 条件、L1762 結果、L1768 呼び出す、L1769 呼び出す、L1770 結果 |
 | 13 どの取引を付け直すか | `pool/txpool.rs` L1598–L1623 | 流れ3の出発点 | L1600 受け取る、L1603 受け取る、L1605 条件、L1609 呼び出す、L1610 結果、L1616 呼び出す |
-| 14 update_tx_fees：手数料の旗 | `pool/txpool.rs` L1794–L1803 | 関連。update_txs が、取引ごとに呼びます（流れ2の3段目の L1714、流れ2の4段目の L1768）。 | L1795 受け取る、L1796 条件、L1798 結果、L1801 結果 |
+| 14 update_tx_fees：手数料の旗 | `pool/txpool.rs` L1794–L1803 | 関連。前の場面からは直接呼ばず、update_txs が取引ごとに呼びます（流れ2の3段目の L1714、流れ2の4段目の L1768）。 | L1795 受け取る、L1796 条件、L1798 結果、L1801 結果 |
 | 15 手数料とブロックの情報を変える | `pool/txpool.rs` L395–L416 | 関連。手数料だけを見直す道です。 | L400 受け取る、L404 呼び出す、L407 条件、L408 呼び出す、L413 呼び出す |
 | 16 base fee が上がったとき | `pool/txpool.rs` L332–L348 | 呼び出し：L404 `self.update_basefee` | L332 条件、L335 呼び出す、L340 結果、L341 結果、L344 呼び出す |
 | 17 Pending から外す取引を選ぶ | `pool/pending.rs` L228–L261 | 呼び出し：L335 `self.pending_pool.update_base_fee` | L231 呼び出す、L235 条件、L238 結果、L242 条件、L246 結果、L251 結果、L259 結果 |
 | 18 採用中の履歴を進め、通知する | `crates/engine/tree/src/tree/mod.rs` L2898–L2907 | 流れ4の出発点 | L2899 呼び出す、L2900 呼び出す、L2907 通知する |
-| 19 見直し役を起動し、通知の受け口を渡す | `crates/node/builder/src/components/pool.rs` L278–L294 | 関連。前の場面の L2907 が送る種類の通知（CanonStateNotification）を、見直し役へ渡す場所です。 | L278 通り道を作る、L281 呼び出す、L283 呼び出す |
+| 19 見直し役を起動し、通知の受け口を渡す | `crates/node/builder/src/components/pool.rs` L278–L294 | 関連。前の場面の L2907 が送る種類の通知の受け口を、見直し役へ渡します。 | L278 呼び出す、L281 呼び出す、L283 呼び出す |
 | 20 見直し役が通知を受け取る | `maintain.rs` L439–L447 | 通知：L2907 `notify_canon_state(notification)` | L439 受け取る、L441 受け取る、L446 呼び出す |
 | 21 口座と取引を集める | `maintain.rs` L461–L489 | 続き（同じ `maintain_transaction_pool`） | L464 条件、L474 呼び出す、L483 受け取る、L486 結果、L489 結果 |
 | 22 集めた材料で、プールを呼ぶ | `maintain.rs` L499–L508 | 続き（同じ `maintain_transaction_pool`） | L500 結果、L508 呼び出す |
@@ -84,7 +85,8 @@ L508 から `lib.rs` L859 への呼び出しは、この具体型を経た呼び
   テストを除くと、この旗を立てる行は L2128 だけで、外す行はない。
   ブロックの gas limit が変わっても、L1568 は値を記録するだけである。
   場面6の L27 は、コメントが書くことと、立てる行（L2128）だけを書く。
-  プールの中の取引では常に1なので、図の Queued は残りの三つの理由だけを挙げる。
+  プールの中の取引では常に1だが、Queued の判定（L199、L43）は上位4つの旗で行う。
+  第4回・第5回評価の後、図の Queued は、要点1と同じく「上位4つの旗のどれかが欠けている」と書く。
 - `pool/state.rs` L52–L56 のコメントは、Pending の条件に nonce の抜けがないことと gas の上限を挙げていない。
   判定は L59 で、L41 の6つの旗すべてを使う。
   本文と図は L41 と L59 に従った。
@@ -117,6 +119,8 @@ L508 から `lib.rs` L859 への呼び出しは、この具体型を経た呼び
   この一文は、レビュー B の判定のとおり `needs-review` のままである。
   補正の結論（P3 の根拠に L1800–L1801 を加える）は、この一文がなくても、通常のブロックで L1801 が取引を移すこと（L741 → L686 → L1605–L1616 → L1714、L1768）で支えられる。
   再現（`docs/redesign/probes/txpool-fee-stage.rs`）が確かめたのは、送り主が1人で nonce に抜けのない場合だけである。
+  第4回・第5回評価の後、要点3と場面26の L745 に、L745 で外すのは 2. の後も Pending に残っている取引だけ（L335 → `pool/pending.rs` L231）と書いた。
+  外す取引が残るかどうかは書かない。
 - 図の「ブロックの後、残高が足りた／足りない」の矢印は、口座の次の取引の行（`pool/txpool.rs` L1693、L1695）を指す。
   後ろの取引の残高の旗は L1752–L1757 で付け直し、場面12の L1751 の説明に書いた。
 - 残高と比べる値は、前の取引までの費用にその取引の費用を足した合計である（`pool/txpool.rs` L2255–L2260、L1746–L1752、L2484–L2486）。
@@ -124,11 +128,12 @@ L508 から `lib.rs` L859 への呼び出しは、この具体型を経た呼び
   第3回評価の後、図 subpool から「プールから削除」の枠と、Pending から出る「ブロックに入った」の矢印を削った。
   消すことは、図 block の「1.」と場面25の L725 が書く。
 - base fee の計算式は、固定コミットの Reth ではなく依存クレートにある（`maintain.rs` L445–L446 は `next_block_base_fee` を呼ぶだけ）。
-  用語「base fee」の「前のブロックが混んでいれば上がり、空いていれば下がる」は EIP-1559 の規則で、このレッスンの行では確かめられない。
+  第4回・第5回評価の後、用語「base fee」は、`traits.rs` L1041 と L1043 のコメントが書くこと（次のブロックの base fee で、前のブロックの使われ方とその base fee で決まる）だけを書き、上がるか下がるかの向きは書かない。
+  nonce を進める処理も固定コミットの Reth の外にあるので、用語「nonce」は `pool/state.rs` L19 と `identifier.rs` L89–L90 が書くことだけを書く。
 - 場面23（`lib.rs` L844–L861）の抜粋は関数の外から始まるので、build は関数名を記録しない（`source.fn` が空）。
   `Pool` の実装であることは、L859 の説明が `lib.rs` L342 で示す。
 - 場面19（`crates/node/builder/src/components/pool.rs` L278–L294）と場面18の L2907 は、同じ種類の通知（`CanonStateNotification`）でつながる。
-  場面19のつながりは「関連」とし、「送る種類の通知」とだけ書いた。
+  場面19のつながりは「関連」とし、「送る種類の通知の受け口」とだけ書いた。
   同じ送り口であることは、場面にない次の行でたどれる。
   - `crates/node/builder/src/launch/common.rs` L921–L926：部品を作る文脈に `blockchain_db` を渡す（`ctx.provider()` はこれを返す。`crates/node/builder/src/builder/mod.rs` L787–L798、L802–L803）。
   - `crates/node/builder/src/launch/engine.rs` L256、`crates/engine/tree/src/launch.rs` L137、L145：同じ `blockchain_db` の in-memory state を tree に渡す。
@@ -275,236 +280,8 @@ L508 から `lib.rs` L859 への呼び出しは、この具体型を経た呼び
 
 ### 文と根拠の行
 
-レッスンのすべての文（本文、用語、図、流れの題、21のコードの場面の導入、つながり、行の説明）を、根拠の行と並べた。
-見出し（行の説明の題）と場面の題は、その最初の文の行に書いた。
-「第3回の後」の列は、第3回評価の版（`240f318`）に同じ文がないものに「変えた」と書く。
-場面の行で、場所を言わない番号は、その場面のファイルの行である。
-本文と図の行は、ファイルを名指す。
-表は、`sentences.cjs` がデータから文を取り出し、文ごとに書いた根拠と突き合わせて作った。
-根拠のない文があれば、作るのを止める。
-
-| 場面 | 位置 | 文 | 根拠の行 | 関係 | 第3回の後 |
-|---|---|---|---|---|---|
-| 本文・図 | 目標#1 | 取引がプールの中で待つ理由と、動く主なきっかけ（取引が届く、ブロックが来る）を、コードの行で示す。 | 待つ理由：`pool/state.rs` L41、L43、L192–L203。届いたとき：`pool/txpool.rs` L2113–L2304。ブロックが来たとき：`maintain.rs` L439–L508 → `pool/txpool.rs` L712–L748 | 行の内容 |  |
-| 本文・図 | 目標#2 | ほかのきっかけ（取引の削除、古い取引の掃除、プールがブロックとずれた後の口座の読み直しなど）は扱わない。 | 取引の削除：`lib.rs` L655–L660。古い取引の掃除：`maintain.rs` L177–L178、L273–L293。ずれた後の読み直し：`maintain.rs` L194–L231。「など」に入るもの：Reorg（`maintain.rs` L321）、blob fee（`pool/txpool.rs` L407–L411） | 教材の範囲 | 変えた |
-| 本文・図 | 導入#1 | 前のレッスンで、取引はプールに追加されました。 | レッスン `send` の目標「RPCの受付から、プールに追加できたかの返事までを追う」（`ui/learning-content.js`） | 教材の範囲 |  |
-| 本文・図 | 導入#2 | プールには、次のブロックに入れられる取引と、条件がそろうまで待つ取引があります。 | `pool/state.rs` L147–L157（Queued、BaseFee は次のブロックに入れられない取引、Pending は入れられる取引） | 行の内容 |  |
-| 本文・図 | 導入#3 | Reth はその区別を、取引ごとの旗の組（TxState）と、取引を入れる区画（SubPool）で表します。 | `pool/state.rs` L8–L16（SubPool は旗から決まる）、L146–L158、L192–L203 | 行の内容 |  |
-| 本文・図 | 要点1#1（見出し「取引は、4つの SubPool のどれか1つに入る」） | TxState は、取引の条件を6つの旗で記録します。 | `pool/state.rs` L16–L35、L41（PENDING_POOL_BITS は6つの旗） | 行の内容 |  |
-| 本文・図 | 要点1#2 | 上位から、前の nonce の取引がすべて Pending、nonce の抜けがない、残高で払える、ガスの上限に収まる、手数料の上限が次のブロックの base fee に届く、blob の手数料の上限が届く、です。 | `pool/state.rs` L17–L35。上位は2進数の桁（L18 の 0b10000000 から L35 の 0b00000100） | 行の内容 |  |
-| 本文・図 | 要点1#3 | 6つがそろえば Pending です。 | `pool/state.rs` L41、L58–L59、L194–L195 | 呼び出し（L194 → L58） | 変えた |
-| 本文・図 | 要点1#4 | そろわない blob 取引は、別の印で Blob に分けます。 | `pool/state.rs` L36–L39（印）、L64–L65、L196–L198 | 行の内容 |  |
-| 本文・図 | 要点1#5 | ほかは、上位4つのどれかが欠ければ Queued、手数料の旗だけが欠ければ BaseFee です。 | `pool/state.rs` L43、L199–L202。blob 取引でない取引の blob の手数料の旗は常に立つ（`pool/txpool.rs` L2149–L2151、L1809–L1810） | 行の内容 |  |
-| 本文・図 | 要点2#1（見出し「nonce が抜けていると、Queued で待つ」） | 口座の nonce が5のとき、nonce 6 の取引だけが届くと、5 が抜けているので 6 は Queued で待ちます。 | `identifier.rs` L109–L111（前に要る取引は nonce 5）、`pool/txpool.rs` L2157（旗を立てない）、L2247–L2248、L2304、`pool/state.rs` L199 | 行の内容 |  |
-| 本文・図 | 要点2#2 | あとで 5 が届くと、プールは送り主の取引を nonce 5 から順にたどり、5 と 6 に抜けなしの旗を立てます（流れ2の2段目の L2252）。 | `pool/txpool.rs` L2241–L2243、L2247、L2252 | 続き（同じ `insert_tx`） |  |
-| 本文・図 | 要点2#3 | 5 が Pending になるのは、残高と手数料の旗もそろったときです（流れ2の2段目の L2260・L2274）。 | `pool/txpool.rs` L2255–L2265、L2484–L2486（残高）、L2274 → L1795–L1803（手数料） | 呼び出し（L2274） |  |
-| 本文・図 | 要点2#4 | そのとき、6 のほかの旗もそろっていれば、6 も Pending へ移ります。 | `pool/txpool.rs` L2277–L2278、L2285–L2286（6 の移動を記録）、L847、L849（記録した移動を行う） | 呼び出し（L833 の結果を L847、L849 が処理） |  |
-| 本文・図 | 要点2#5 | 5 が Pending にならなければ、6 は前の取引の旗を外され、Queued のままです（流れ2の2段目の L2268–L2269）。 | `pool/txpool.rs` L2278、L2268–L2269、`pool/state.rs` L43、L199 | 行の内容 |  |
-| 本文・図 | 要点2#6 | nonce 5 の取引がブロックに入って口座の nonce が進んだときも、ブロックの後の見直しで同じ旗を立てます（流れ2の3段目の L1687–L1688）。 | `pool/txpool.rs` L1674、L1685–L1689。呼ばれる道は L741 → L686 → L1609 または L1616 | 関連 |  |
-| 本文・図 | 要点3#1（見出し「ブロックで base fee が上がると、払えない取引は Pending から出る」） | base fee は、ブロックごとに決まる、ガス1単位あたりの手数料の最低額です。 | 外部資料（EIP-1559）。固定コミットの Reth に定義はない | 外部資料 |  |
-| 本文・図 | 要点3#2 | 取引には、ガス1単位に払ってよい手数料の上限（maxFeePerGas）があります。 | `pool/state.rs` L30（maxFeePerGas）、`pool/txpool.rs` L1796（max_fee_per_gas） | 行の内容 |  |
-| 本文・図 | 要点3#3 | プールの base fee は、ブロックが来たときに次のブロックの値へ変わります（流れ4の3段目の L446、流れ4の9段目の L738）。 | `maintain.rs` L444–L447、L502。`pool/txpool.rs` L737–L738 → L629–L644（新しい値と入れ替える）。`traits.rs` L1971–L1975（次のブロックの値） | 呼び出し | 変えた |
-| 本文・図 | 要点3#4 | 上限が届かなくなった取引は、手数料の旗を外され、ほかの旗が変わらず、blob 取引でもなければ、Pending から BaseFee へ移ります（流れ3の2段目の L1801）。 | `pool/txpool.rs` L1800–L1801、`pool/state.rs` L196、L202。移すのは `pool/txpool.rs` L695 または L700 | 行の内容 | 変えた |
-| 本文・図 | 要点3#5 | 同じ送り主の後ろの nonce の取引の行き先は、道によって違います。 | 下の二文の行 | 行の内容 |  |
-| 本文・図 | 要点3#6 | ブロックの後に旗を付け直す道では、前の取引が Pending でなくなるので、blob 取引でなければ Queued へ移ります（流れ2の4段目の L1761–L1762）。 | `pool/txpool.rs` L1719、L1761–L1762、L1770、`pool/state.rs` L43、L196、L199 | 行の内容 | 変えた |
-| 本文・図 | 要点3#7 | 手数料だけを見直す道（流れ3の3段目から）では、後ろの取引も前の取引といっしょに外され、自分の上限が足りていても、blob 取引でなければ BaseFee へ移ります（流れ3の5段目の L242–L246、流れ3の4段目の L340–L341）。 | `pool/txpool.rs` L404 → L335 → `pool/pending.rs` L242–L248（上限を見ずに外す。理由は L240–L241）。`pool/txpool.rs` L336–L344、`pool/state.rs` L196、L202 | 呼び出し（L404、L335） | 変えた |
-| 本文・図 | 要点3#8 | base fee が下がって上限に届けば、旗を立て直し、ほかの旗がそろっていれば Pending へ戻ります（流れ3の2段目の L1798）。 | `pool/txpool.rs` L1797–L1798、`pool/state.rs` L194 | 行の内容 |  |
-| 本文・図 | 要点4#1（見出し「ブロックが来ると、通知を受けて3つの順に見直す」） | 「ブロックが来た」とは、Reth が採用中の履歴（採用したブロックの並び）の先端を、新しいブロックへ進めることです。 | `crates/engine/tree/src/tree/mod.rs` L2873–L2876、L2881、L2898–L2900 | 行の内容 |  |
-| 本文・図 | 要点4#2 | どのブロックを採用するかは、Reth とは別の合意側のソフトウェアが決めて伝えます（レッスン「Rethは何を担当する？」）。 | `crates/engine/tree/src/tree/mod.rs` L2875（有効な forkchoice の更新で呼ばれる）。伝わる道はレッスン「Rethは何を担当する？」で読む | 行の内容 |  |
-| 本文・図 | 要点4#3 | 履歴を進めた部品が通知を出すと、プールの見直し役が受け取り、次のブロックの base fee、変わった口座、ブロックに入った取引を集めてプールを呼びます。 | 送る：`crates/engine/tree/src/tree/mod.rs` L2907 → `crates/chain-state/src/in_memory.rs` L537–L539。同じ in-memory state を tree に渡す：`crates/node/builder/src/launch/engine.rs` L256、`crates/engine/tree/src/launch.rs` L137、L145。部品に同じ provider を渡す：`crates/node/builder/src/launch/common.rs` L921–L926。購読：`crates/storage/provider/src/providers/blockchain_provider.rs` L921–L922 → `crates/chain-state/src/in_memory.rs` L516–L517。受け取る：`crates/node/builder/src/components/pool.rs` L278、L286 → `maintain.rs` L117、L128、L260。集めて呼ぶ：`maintain.rs` L444–L447、L482–L489、L500–L508 | 通知、呼び出し（L508） |  |
-| 本文・図 | 要点4#4 | プールは、ブロックに入った取引を消し、口座の nonce と残高、新しい base fee で旗を付け直して取引を移し、最後に前の base fee と比べます。 | `pool/txpool.rs` L724–L728、L737–L741、L745 → L661 | 呼び出し（L725、L741、L745） |  |
-| 本文・図 | 用語「nonce」#1 | 送り主ごとの取引の通し番号。 | `identifier.rs` L92–L97（送り主と nonce の組で取引を見分ける）。通し番号であることは外部資料（Ethereum の取引の規則） | 外部資料 |  |
-| 本文・図 | 用語「nonce」#2 | 口座の nonce は次に実行できる取引の番号で、取引が実行されるたびに1つ進みます。 | 外部資料（Ethereum の取引の規則）。プールは口座の nonce より小さい取引を外す（`pool/txpool.rs` L1675–L1683） | 外部資料 |  |
-| 本文・図 | 用語「base fee」#1 | ブロックごとに決まる、ガス1単位あたりの手数料の最低額。 | 外部資料（EIP-1559） | 外部資料 |  |
-| 本文・図 | 用語「base fee」#2 | 前のブロックが目標より混んでいれば上がり、空いていれば下がります。 | 外部資料（EIP-1559）。計算は依存クレートにあり、`maintain.rs` L445–L446 は next_block_base_fee を呼ぶだけ | 外部資料 |  |
-| 本文・図 | 用語「SubPool」#1 | Reth のプールの中の区画。 | `pool/state.rs` L143–L146 | 行の内容 |  |
-| 本文・図 | 用語「SubPool」#2 | 取引は Pending、Queued、BaseFee、Blob のどれか1つに入ります。 | `pool/state.rs` L146–L158、L192–L203 | 行の内容 |  |
-| 本文・図 | 用語「TxState」#1 | Reth が取引ごとに持つ旗の組。 | `pool/state.rs` L16–L39 | 行の内容 |  |
-| 本文・図 | 用語「TxState」#2 | nonce の抜けがない、残高で払えるなど、条件を満たすかを1つずつ記録します。 | `pool/state.rs` L17–L35 | 行の内容 |  |
-| 本文・図 | 用語「blob 取引」#1 | データの塊（blob）をいっしょに運ぶ種類の取引（EIP-4844）。 | 外部資料（EIP-4844）。`pool/txpool.rs` L2140（is_eip4844） | 外部資料 |  |
-| 本文・図 | 用語「blob 取引」#2 | blob には、base fee とは別に、ブロックごとに決まる手数料の最低額（blob fee）があり、取引は blob 用の手数料の上限を別に持ちます。 | 外部資料（EIP-4844）。`pool/txpool.rs` L1570–L1571（blob fee を記録）、L2145–L2146、L1805–L1806（上限と比べる） | 外部資料 |  |
-| 本文・図 | 用語「blob 取引」#3 | このレッスンでは扱いません。 | 教材の範囲 | 教材の範囲 |  |
-| 本文・図 | 用語「SenderId」#1 | プールが、送り主のアドレスに1つずつ割り当てる番号（crates/transaction-pool/src/identifier.rs L7）。 | `identifier.rs` L5–L8 | 行の内容 | 変えた |
-| 本文・図 | 用語「SenderId」#2 | プールの中では、取引をこの番号と nonce の組（TransactionId、crates/transaction-pool/src/identifier.rs L92–L97）で見分けます。 | `identifier.rs` L87–L97 | 行の内容 | 変えた |
-| 本文・図 | 図 subpool：title | TxPool の中の SubPool と、移る主な条件 | `pool/state.rs` L146–L158、L192–L203 | 行の内容 |  |
-| 本文・図 | 図 subpool：caption#1 | 矢印は、ほかの旗がそろっている場合の主な移動です。 | 下の各矢印の行。手数料だけを見直す道（`pool/txpool.rs` L336–L344、`pool/pending.rs` L242–L248）は要点3と流れ3の4・5段目で読む | 教材の範囲 |  |
-| 本文・図 | 図 subpool：queued | Queued｜nonce の抜け、残高不足、前の取引が Pending でない、のどれか @txpool:subpool-from L199 | `pool/state.rs` L199、L43、L18、L20、L25。L27 は `pool/txpool.rs` L2128 で常に立つ | 行の内容 |  |
-| 本文・図 | 図 subpool：pending | Pending｜条件の旗がすべてそろっている @txpool:subpool-from L194 | `pool/state.rs` L194、L41、L59 | 呼び出し（L194 → L58） |  |
-| 本文・図 | 図 subpool：basefee | BaseFee｜手数料の旗だけが欠けている @txpool:subpool-from L202 | `pool/state.rs` L202、L43。blob 取引でない取引の blob の旗は常に立つ（`pool/txpool.rs` L2151、L1809–L1810、L352–L353 のコメント） | 行の内容 |  |
-| 本文・図 | 図 subpool：blob | Blob｜Pending でない blob 取引（このレッスンでは扱わない） @txpool:subpool-from L196 | `pool/state.rs` L196–L198 | 行の内容 |  |
-| 本文・図 | 図 subpool：e-gap-arrive | 抜けていた nonce の取引が届いた @txpool:insert-loop L2252 | `pool/txpool.rs` L2252 | 行の内容 |  |
-| 本文・図 | 図 subpool：e-gap-block | ブロックの後、抜けが埋まった @txpool:update-txs L1688 | `pool/txpool.rs` L1688 | 行の内容 |  |
-| 本文・図 | 図 subpool：e-balance-up | ブロックの後、残高が足りた @txpool:update-txs L1695 | `pool/txpool.rs` L1695（口座の次の取引）。後ろの取引は L1756 | 行の内容 |  |
-| 本文・図 | 図 subpool：e-balance-down | ブロックの後、残高が足りない @txpool:update-txs L1693 | `pool/txpool.rs` L1693（口座の次の取引）。後ろの取引は L1754 | 行の内容 |  |
-| 本文・図 | 図 subpool：e-parked | ブロックの後、前の取引が Pending でない @txpool:update-txs-next L1762 | `pool/txpool.rs` L1762、L1719、L1770 | 行の内容 |  |
-| 本文・図 | 図 subpool：e-fee-up | base fee が上がり、上限に届かない @txpool:tx-fees L1801 | `pool/txpool.rs` L1801 | 行の内容 |  |
-| 本文・図 | 図 subpool：e-fee-down | base fee が下がり、上限に届く @txpool:tx-fees L1798 | `pool/txpool.rs` L1798 | 行の内容 |  |
-| 本文・図 | 図 block：title | ブロックが来たとき、プールが見直すまで | `crates/engine/tree/src/tree/mod.rs` L2907 から `pool/txpool.rs` L745 まで（下の各部分） | 行の内容 |  |
-| 本文・図 | 図 block：caption#1 | 実線の矢印は関数の呼び出し、点線の矢印は返事を待たない通知です。 | 実線：`maintain.rs` L508、`lib.rs` L860、`pool/mod.rs` L544。点線：`crates/engine/tree/src/tree/mod.rs` L2907、`crates/chain-state/src/in_memory.rs` L539 | 呼び出し、通知 |  |
-| 本文・図 | 図 block：caption#2 | TxPool の中の 1、2、3 は、一つの関数の中の順番です。 | `pool/txpool.rs` L712–L748（L725、L741、L745 は on_canonical_state_change の中） | 行の内容 |  |
-| 本文・図 | 図 block：tree | 履歴を進める部品｜採用中の履歴を新しいブロックへ進め、通知する（engine tree） @txpool:tree-notify L2899 | `crates/engine/tree/src/tree/mod.rs` L2898–L2900、L2907。英語名は crate のパス `crates/engine/tree` | 行の内容 | 変えた |
-| 本文・図 | 図 block：maint | プールの見直し役｜通知を受け取り、次のブロックの base fee、変わった口座、ブロックに入った取引を集める（txpool maintenance task） @txpool:maintain-commit L439 | `maintain.rs` L260、L439、L444–L447、L482–L489。英語名は `crates/node/builder/src/components/pool.rs` L282 | 行の内容 | 変えた |
-| 本文・図 | 図 block：pool | Pool → PoolInner｜プールの窓口 Pool が、受け取った更新を中身の PoolInner へそのまま渡す @txpool:pool-forward L860 | `lib.rs` L859–L860、L351–L352 | 呼び出し |  |
-| 本文・図 | 図 block：prune | 1. 取引を消す｜ブロックに入った取引 @txpool:canonical-prune L725 | `pool/txpool.rs` L724–L728 | 呼び出し（L725 → L1182） |  |
-| 本文・図 | 図 block：accounts | 2. 口座と base fee で付け直す｜変わった口座の取引か、base fee などが前にすべてを付け直したときと違えばすべての取引の旗を、nonce・残高・新しい base fee で付け直して移す @txpool:canonical-fees L741 | `pool/txpool.rs` L741 → L686 → L1605–L1621（L1605：last_full_update_fees と違えば全取引）、L1685–L1696、L1714、L1751–L1757、L1768、L695・L700 | 呼び出し（L741 → L681） | 変えた |
-| 本文・図 | 図 block：fees | 3. 前の base fee と比べる｜base fee か blob fee が前と違えば、update_basefee などを呼ぶ @txpool:canonical-fees L745 | `pool/txpool.rs` L745 → L661、L671、L675 | 呼び出し（L745 → L652） |  |
-| 本文・図 | 図 block：e-notify | 通知（返事を待たない） @txpool:tree-notify L2907 | `crates/engine/tree/src/tree/mod.rs` L2907、`crates/chain-state/src/in_memory.rs` L537–L539 | 通知 |  |
-| 本文・図 | 図 block：e-call-pool | 呼ぶ @txpool:maintain-update L508 | `maintain.rs` L508、`lib.rs` L859 | 呼び出し |  |
-| 本文・図 | 図 block：e-call-txpool | 書き換える権利を取って呼ぶ @txpool:inner-forward L544 | `pool/mod.rs` L544、L151 | 呼び出し |  |
-| 本文・図 | 流れ1の題 | TxState の旗から、SubPool を決める | `pool/state.rs` L16–L43、L57–L60、L192–L203 | 行の内容 |  |
-| 本文・図 | 流れ2の題 | 取引が届いたときと、ブロックの後に、nonce の抜け・残高・前の取引で旗を付け直す | `pool/txpool.rs` L2113–L2304、L1674–L1774 | 行の内容 |  |
-| 本文・図 | 流れ3の題 | 手数料の旗を付け直す（手数料だけを見直す道は3段目から） | `pool/txpool.rs` L1598–L1623、L1794–L1803、L395–L416、L332–L348、`pool/pending.rs` L228–L261。3段目からの道は `maintain.rs` L158、L474 から入る | 行の内容 | 変えた |
-| 本文・図 | 流れ4の題 | ブロックが来たという通知から、TxPool の見直しまで | `crates/engine/tree/src/tree/mod.rs` L2898–L2907 から `pool/txpool.rs` L712–L746 まで（流れ4の各段） | 通知、呼び出し |  |
-| 6 txstate（`pool/state.rs`） | 導入#1（題「TxState の旗」） | 取引ごとに、条件を1ビットずつ記録します。 | L16–L35（旗はそれぞれ1ビット） | 行の内容 |  |
-| 6 txstate（`pool/state.rs`） | 導入#2 | 上に書かれた旗ほど、2進数の上位の桁です。 | L18（0b10000000）から L35（0b00000100） | 行の内容 |  |
-| 6 txstate（`pool/state.rs`） | L18#1（見出し「前の取引がすべて Pending」） | 同じ送り主の、前の nonce の取引がすべて Pending のとき1です（L17）。 | L17。前の nonce の取引は `identifier.rs` L89–L90 | 行の内容 |  |
-| 6 txstate（`pool/state.rs`） | L20#1（見出し「nonce の抜けがない」） | 口座の次の nonce の取引か、前の nonce の取引がすべてプールにあるとき1です（L19）。 | L19 | 行の内容 |  |
-| 6 txstate（`pool/state.rs`） | L25#1（見出し「残高で払える」） | この取引と前の nonce の取引の最大費用の合計を、残高で払えるとき1です（L23–L24）。 | L23–L24 | 行の内容 |  |
-| 6 txstate（`pool/state.rs`） | L27#1（見出し「ガスの上限に収まる」） | L26 のコメントは、gas limit がブロックの gas limit より小さいとき1、と書いています。 | L26 | 行の内容 | 変えた |
-| 6 txstate（`pool/state.rs`） | L27#2 | 立てる行は、取引をプールに入れるときの流れ2の1段目の L2128 です。 | `pool/txpool.rs` L2128（テストを除き、この旗を立てる行はここだけ） | 行の内容 | 変えた |
-| 6 txstate（`pool/state.rs`） | L31#1（見出し「手数料の上限が base fee に届く」） | L30 のコメントは、手数料の上限（maxFeePerGas）が次のブロックの条件を満たすとき1、と書いています。 | L30。pending は次のブロック（`traits.rs` L1971–L1974） | 行の内容 | 変えた |
-| 6 txstate（`pool/state.rs`） | L31#2 | このレッスンでは、流れ2の1段目の L2168、流れ3の2段目の L1798・L1801、流れ3の4段目の L340 で立てたり外したりします。 | `pool/txpool.rs` L2168–L2169、L1798、L1801、L340。ほかに L282、L303、L364 でも立てたり外したりするが、このレッスンの場面にない | 行の内容 | 変えた |
-| 6 txstate（`pool/state.rs`） | L35#1（見出し「blob の手数料の上限が届く」） | blob 取引だけに関係する旗です（L32）。 | L32 | 行の内容 | 変えた |
-| 6 txstate（`pool/state.rs`） | L35#2 | blob 取引でない取引には、プールに入れるときに立てます（流れ2の1段目の L2150–L2151）。 | `pool/txpool.rs` L2149–L2151 | 行の内容 | 変えた |
-| 6 txstate（`pool/state.rs`） | L41#1（見出し「Pending の条件」） | L18–L35 の6つの旗です。 | L41 | 行の内容 |  |
-| 6 txstate（`pool/state.rs`） | L41#2 | L39 は blob 取引かどうかの印で、条件の旗ではありません。 | L36–L39、L41 | 行の内容 |  |
-| 6 txstate（`pool/state.rs`） | L41#3 | Pending でない blob 取引を Blob に分けるのに使います（次の場面の L196）。 | L64–L65（is_blob）、L196 | 行の内容 |  |
-| 6 txstate（`pool/state.rs`） | L43#1（見出し「Queued と BaseFee の分かれ目」） | 上位4つの旗（L18–L27）です。 | L43 | 行の内容 |  |
-| 7 subpool-from（`pool/state.rs`） | つながり | state.into() の行（流れ2の1段目の L2177 など）で使われます。 | `pool/txpool.rs` L2177、L2277、L341、L1784 | 関連 |  |
-| 7 subpool-from（`pool/state.rs`） | 導入#1（題「TxState から SubPool を決める」） | 上から順に調べて、SubPool を返します。 | L194–L203 | 行の内容 |  |
-| 7 subpool-from（`pool/state.rs`） | L194#1（見出し「Pending」） | 条件の旗（前の場面の L41）がすべて立っていれば Pending です。 | L194、L41 | 呼び出し（L194 → L58） |  |
-| 7 subpool-from（`pool/state.rs`） | L199#1（見出し「Queued か BaseFee か」） | blob 取引は L196 で先に Blob に分けます。 | L196–L198 | 行の内容 |  |
-| 7 subpool-from（`pool/state.rs`） | L199#2 | 残りは、上位4つの旗（前の場面の L43）のどれかが欠ければ Queued、そろえば BaseFee（L202）です。 | L199–L202、L43 | 行の内容 |  |
-| 8 is-pending（`pool/state.rs`） | つながり | 呼び出し：L194 `value.is_pending()` | L194 | 呼び出し |  |
-| 8 is-pending（`pool/state.rs`） | 導入#1（題「is_pending：旗がすべてそろっているか」） | TxState の旗を、2進数の1つの値として比べます。 | L59（bits() の比較） | 行の内容 |  |
-| 8 is-pending（`pool/state.rs`） | L59#1（見出し「条件の旗がすべて立っているか」） | PENDING_POOL_BITS（流れ1の1段目の L41）の6つの旗は、上位の6桁です。 | L41、L18–L35（0b10000000 から 0b00000100 までの6桁） | 行の内容 |  |
-| 8 is-pending（`pool/state.rs`） | L59#2 | どれか1つでも欠けると、値がこれより小さくなります。 | L59。上位6桁の下は L39 の 0b00000010 だけ | 行の内容 |  |
-| 9 insert-state（`pool/txpool.rs`） | 導入#1（題「届いた取引の、最初の旗」） | 検証を通った取引（L2115）をプールに入れる関数 insert_tx です。 | L2113、L2115（ValidPoolTransaction） | 行の内容 | 変えた |
-| 9 insert-state（`pool/txpool.rs`） | 導入#2 | 旗のない状態（L2124）から、この時点で分かる旗を立てます。 | L2124（`pool/state.rs` L15 の Default は空）、L2128–L2169 | 行の内容 |  |
-| 9 insert-state（`pool/txpool.rs`） | L2128#1（見出し「ガスの旗」） | L2121 の検査（ensure_valid）を通った取引に立てます。 | L2121、L2128 | 行の内容 | 変えた |
-| 9 insert-state（`pool/txpool.rs`） | L2128#2 | L2127 のコメントは、検査の後なのでブロックの gas limit を超えない、と書いています。 | L2127 | 行の内容 | 変えた |
-| 9 insert-state（`pool/txpool.rs`） | L2132#1（見出し「前の取引（ancestor）」） | L2130–L2131 のコメントは、送り主の次の取引なら None になる、と書いています。 | L2130–L2131、`identifier.rs` L105–L111 | 行の内容 | 変えた |
-| 9 insert-state（`pool/txpool.rs`） | L2151#1（見出し「blob の手数料の旗」） | blob 取引でない取引に立てます。 | L2140、L2149–L2151 | 行の内容 | 変えた |
-| 9 insert-state（`pool/txpool.rs`） | L2151#2 | L2150 のコメントは、常に条件を満たす、と書いています。 | L2150 | 行の内容 | 変えた |
-| 9 insert-state（`pool/txpool.rs`） | L2157#1（見出し「送り主の次の取引か」） | ancestor がない（L2156）なら、抜けなしの旗と、前の取引がすべて Pending の旗を立てます（L2158–L2159）。 | L2156–L2159 | 行の内容 | 変えた |
-| 9 insert-state（`pool/txpool.rs`） | L2157#2 | あれば、どちらも立てません。 | L2157–L2160（else がない） | 行の内容 | 変えた |
-| 9 insert-state（`pool/txpool.rs`） | L2168#1（見出し「手数料の旗」） | 手数料の上限が、次のブロックの base fee（pending_fees.base_fee）以上なら立てます。 | L2163、L2168–L2169。pending_fees は次のブロックの値（`traits.rs` L1971–L1974） | 行の内容 |  |
-| 9 insert-state（`pool/txpool.rs`） | L2177#1（見出し「仮の SubPool」） | 旗から決めます（流れ1の2段目）。 | L2177、`pool/state.rs` L192–L203 | 呼び出し（state.into()） |  |
-| 9 insert-state（`pool/txpool.rs`） | L2177#2 | 残高の旗はまだないので Queued（blob 取引は Blob）です。 | L2124–L2169（ENOUGH_BALANCE を立てない）、`pool/state.rs` L43、L196、L199 | 行の内容 |  |
-| 9 insert-state（`pool/txpool.rs`） | L2177#3 | 口座の nonce からこの取引まで nonce が続いていれば、次の場面のループで付け直します（次の場面の L2282）。 | L2243–L2248、L2280–L2282 | 続き |  |
-| 9 insert-state（`pool/txpool.rs`） | L2177#4 | 続いていなければ、この旗のまま入ります（次の場面の L2304）。 | L2247–L2248、L2304 | 続き |  |
-| 10 insert-loop（`pool/txpool.rs`） | つながり | 同じ関数 insert_tx の、後の部分 | L2113 から L2304 まで同じ insert_tx | 続き |  |
-| 10 insert-loop（`pool/txpool.rs`） | 導入#1（題「送り主の取引を nonce の順にたどる」） | 口座の nonce の取引から、同じ送り主の取引を1つずつたどり（L2243）、旗と SubPool を付け直します。 | L2241–L2243、L2252–L2277 | 行の内容 | 変えた |
-| 10 insert-loop（`pool/txpool.rs`） | 導入#2 | すでにプールにある取引も対象です（L2241–L2242）。 | L2241–L2242 | 行の内容 | 変えた |
-| 10 insert-loop（`pool/txpool.rs`） | L2247#1（見出し「抜けがあれば止める」） | 次に来るはずの nonce（L2295 で1つ進めます）と違えば抜けがあるので、そこから後ろは見ません。 | L2234、L2246–L2248、L2295 | 行の内容 |  |
-| 10 insert-loop（`pool/txpool.rs`） | L2252#1（見出し「抜けなしの旗」） | ここまで nonce が続いているので立てます。 | L2251–L2252 | 行の内容 |  |
-| 10 insert-loop（`pool/txpool.rs`） | L2260#1（見出し「残高の旗」） | 前の取引までの費用に、この取引の費用を足した合計（L2258、このファイルの L2485）が残高を超えれば外し（L2262）、超えなければ立てます（L2264）。 | L2255–L2265、L2484–L2486 | 行の内容 |  |
-| 10 insert-loop（`pool/txpool.rs`） | L2268#1（見出し「前の取引が Pending か」） | 前の取引が Pending でなければ、前の取引の旗を外します（L2269）。 | L2239、L2268–L2269、L2278 | 行の内容 |  |
-| 10 insert-loop（`pool/txpool.rs`） | L2268#2 | 外れると、blob 取引でなければ Queued です（流れ1の2段目の L199）。 | `pool/state.rs` L43、L196、L199 | 行の内容 | 変えた |
-| 10 insert-loop（`pool/txpool.rs`） | L2274#1（見出し「手数料の旗」） | 次のブロックの base fee で付け直します（流れ3の2段目）。 | L2231（pending_fees）、L2274 → L1795–L1803 | 呼び出し |  |
-| 10 insert-loop（`pool/txpool.rs`） | L2277#1（見出し「SubPool を決め直す」） | 付け直した旗から決めます。 | L2276–L2277 | 行の内容 |  |
-| 10 insert-loop（`pool/txpool.rs`） | L2278#1（見出し「次の取引のために」） | この取引が Pending でなければ、次の取引では L2268 の条件が成り立ちます。 | L2278、L2268 | 行の内容 |  |
-| 10 insert-loop（`pool/txpool.rs`） | L2282#1（見出し「届いた取引の旗」） | 届いた取引自身の旗は、ここで state に記録します。 | L2280–L2282 | 行の内容 |  |
-| 10 insert-loop（`pool/txpool.rs`） | L2286#1（見出し「移動を記録する」） | すでにプールにあった取引の SubPool が変われば記録します。 | L2283–L2291 | 行の内容 |  |
-| 10 insert-loop（`pool/txpool.rs`） | L2286#2 | 移動は呼び出し元の TxPool::add_transaction が行います（このファイルの L847、L849）。 | L787、L833、L847、L849 | 呼び出し（L833 の結果を L847、L849 が処理） |  |
-| 10 insert-loop（`pool/txpool.rs`） | L2304#1（見出し「届いた取引の行き先」） | move_to は、ループが届けば L2282 で記録した旗から、届かなければ最初の旗（前の場面）から決まります。 | L2282、L2304、L2177 | 行の内容 |  |
-| 11 update-txs（`pool/txpool.rs`） | つながり | このファイルの L1609・L1616 の AllTransactions::update が呼びます。 | L1609、L1616、L1640 | 関連 | 変えた |
-| 11 update-txs（`pool/txpool.rs`） | 導入#1（題「ブロックの後に、旗を付け直す」） | update_txs は、送り主ごとに最初の取引から見ます。 | L1660、L1710、L1713、L1723–L1727 | 行の内容 |  |
-| 11 update-txs（`pool/txpool.rs`） | L1687#1（見出し「送り主の次の取引になった」） | 前の取引（ancestor）がなければ、送り主の次の取引です。 | L1685–L1687（L1686 のコメント） | 行の内容 | 変えた |
-| 11 update-txs（`pool/txpool.rs`） | L1687#2 | 抜けなしの旗と前の取引の旗を立てます（L1688–L1689）。 | L1688–L1689 | 行の内容 | 変えた |
-| 11 update-txs（`pool/txpool.rs`） | L1691#1（見出し「残高の旗」） | 費用がブロックの後の残高（info.balance）を超えれば外し（L1693）、超えなければ立てます（L1695）。 | L1674、L1691–L1695 | 行の内容 |  |
-| 11 update-txs（`pool/txpool.rs`） | L1705#1（見出し「まだ抜けがある」） | この送り主の取引は付け直さず、次の送り主へ進みます。 | L1704–L1707、L1661–L1668 | 行の内容 |  |
-| 11 update-txs（`pool/txpool.rs`） | L1714#1（見出し「手数料の旗」） | 次のブロックの base fee で付け直します（流れ3の2段目）。 | L1714 → L1795–L1803。pending_fees は L1603 から | 呼び出し |  |
-| 11 update-txs（`pool/txpool.rs`） | L1716#1（見出し「移動を記録する」） | SubPool が変われば記録します。 | L1715–L1716、L1782–L1791 | 呼び出し |  |
-| 11 update-txs（`pool/txpool.rs`） | L1716#2 | 記録を見て取引を移すのは update_accounts です（このファイルの L686、L695・L700）。 | L686、L695、L700 | 呼び出し | 変えた |
-| 11 update-txs（`pool/txpool.rs`） | L1719#1（見出し「後ろの取引のために」） | この取引が Pending でなければ、後ろの取引の、前の取引の旗を外します（次の場面の L1761）。 | L1718–L1719、L1761–L1762 | 行の内容 |  |
-| 12 update-txs-next（`pool/txpool.rs`） | つながり | 同じ関数 update_txs の、後の部分 | L1640 から L1774 まで同じ update_txs | 続き |  |
-| 12 update-txs-next（`pool/txpool.rs`） | 導入#1（題「後ろの nonce の取引を付け直す」） | 続く取引を、nonce の順に見ます（L1727）。 | L1726–L1727、L1733 | 行の内容 |  |
-| 12 update-txs-next（`pool/txpool.rs`） | L1733#1（見出し「後ろの取引も続いているか」） | 直前の取引の nonce + 1（L1724、L1743）と同じなら、抜けなしの旗を立てます（L1735）。 | L1724、L1733–L1735、L1743 | 行の内容 |  |
-| 12 update-txs-next（`pool/txpool.rs`） | L1733#2 | 違えば、この送り主の残りは付け直しません（L1738–L1739）。 | L1736–L1739 | 行の内容 |  |
-| 12 update-txs-next（`pool/txpool.rs`） | L1751#1（見出し「残高の旗」） | 口座がブロックで変わった送り主なら、前の取引までの費用にこの取引の費用を足した合計（L1748）と残高を比べて、残高の旗を付け直します（L1752–L1757）。 | L1745–L1757、L2484–L2486 | 行の内容 |  |
-| 12 update-txs-next（`pool/txpool.rs`） | L1761#1（見出し「前の取引が Pending か」） | 前の取引が Pending でなければ、前の取引の旗を外します（L1762）。 | L1761–L1762 | 行の内容 |  |
-| 12 update-txs-next（`pool/txpool.rs`） | L1761#2 | blob 取引でなければ Queued へ移ります（流れ1の2段目の L199）。 | `pool/state.rs` L43、L196、L199 | 行の内容 |  |
-| 12 update-txs-next（`pool/txpool.rs`） | L1768#1（見出し「手数料の旗」） | 次のブロックの base fee で付け直します（流れ3の2段目）。 | L1768 → L1795–L1803 | 呼び出し |  |
-| 12 update-txs-next（`pool/txpool.rs`） | L1769#1（見出し「移動を記録する」） | SubPool が変われば記録します。 | L1769、L1782–L1791 | 呼び出し |  |
-| 12 update-txs-next（`pool/txpool.rs`） | L1770#1（見出し「次の取引のために」） | この取引が Pending かどうかを、次の取引の L1761 で使います。 | L1770、L1761 | 行の内容 |  |
-| 13 fees-all（`pool/txpool.rs`） | 導入#1（題「どの取引を付け直すか」） | AllTransactions::update（L1598）です。 | L1495（AllTransactions の impl）、L1598 | 行の内容 |  |
-| 13 fees-all（`pool/txpool.rs`） | 導入#2 | ブロックが来たときは、update_accounts が呼びます（このファイルの L741、L686）。 | L741 → L681、L686 | 呼び出し | 変えた |
-| 13 fees-all（`pool/txpool.rs`） | L1605#1（見出し「すべての取引を付け直すか」） | 次のブロックの base fee などが、前にすべての取引を付け直したとき（last_full_update_fees）と違えば、すべての取引を付け直します。 | L1605、L1608–L1610。pending_fees は次のブロックの値（`traits.rs` L1971–L1974） | 行の内容 |  |
-| 13 fees-all（`pool/txpool.rs`） | L1605#2 | 変わった送り主が多いときも同じです（L1606、このファイルの L1628–L1633）。 | L1606、L1628–L1633 | 呼び出し | 変えた |
-| 13 fees-all（`pool/txpool.rs`） | L1609#1（見出し「すべての取引」） | update_txs（流れ2の3段目）に、プールのすべての取引を渡します。 | L1609（self.txs.iter_mut()） | 呼び出し |  |
-| 13 fees-all（`pool/txpool.rs`） | L1616#1（見出し「変わった送り主だけ」） | どちらでもなければ、口座がブロックで変わった送り主の取引だけを付け直します（L1612–L1613）。 | L1611–L1621（L1612–L1613 のコメント） | 呼び出し | 変えた |
-| 14 tx-fees（`pool/txpool.rs`） | つながり | update_txs が、取引ごとに呼びます（流れ2の3段目の L1714、流れ2の4段目の L1768）。 | L1714、L1768（ほかに L2274） | 関連 |  |
-| 14 tx-fees（`pool/txpool.rs`） | 導入#1（題「update_tx_fees：手数料の旗」） | 上限（L1796 の左）を base fee（右）と比べます。 | L1796 | 行の内容 |  |
-| 14 tx-fees（`pool/txpool.rs`） | L1798#1（見出し「上限が base fee 以上なら立てる」） | base fee が下がって上限に届けば、ここで立ちます。 | L1796–L1798 | 行の内容 |  |
-| 14 tx-fees（`pool/txpool.rs`） | L1798#2 | ほかの旗が変わらなければ、BaseFee の取引は Pending へ移ります（流れ1の2段目の L194）。 | `pool/state.rs` L41、L43、L194、L199–L202。BaseFee の取引は blob 取引でなく blob の旗を持つ（L352–L353 のコメント） | 行の内容 |  |
-| 14 tx-fees（`pool/txpool.rs`） | L1801#1（見出し「届かなければ外す」） | base fee が上がって上限に届かなくなれば、ここで外れます。 | L1800–L1801 | 行の内容 |  |
-| 14 tx-fees（`pool/txpool.rs`） | L1801#2 | ほかの旗が変わらなければ、Pending の取引は、blob 取引でなければ BaseFee へ移ります（流れ1の2段目の L196・L202）。 | `pool/state.rs` L41、L43、L196、L202 | 行の内容 | 変えた |
-| 15 set-block-info（`pool/txpool.rs`） | つながり | 手数料だけを見直す道です。 | L400 から L413。口座と取引を受け取らない（L400、`traits.rs` L1964–L1981） | 関連 | 変えた |
-| 15 set-block-info（`pool/txpool.rs`） | 導入#1（題「手数料とブロックの情報を変える」） | 受け取るのは BlockInfo だけで（L400）、変わった口座とブロックに入った取引は受け取りません。 | L400、`traits.rs` L1964–L1981（BlockInfo の項目は、ブロックのハッシュと番号、gas limit、base fee、blob fee） | 行の内容 | 変えた |
-| 15 set-block-info（`pool/txpool.rs`） | L400#1（見出し「呼ばれるとき」） | 見直し役が、起動したとき（crates/transaction-pool/src/maintain.rs L158）と、ブロックがプールの最後に見たブロックから離れすぎていたとき（流れ4の4段目の L474）に呼びます。 | `maintain.rs` L158（L185 の loop の前）、L474。テストを除くと、呼ぶ行はこの二つ | 呼び出し | 変えた |
-| 15 set-block-info（`pool/txpool.rs`） | L400#2 | 間に Pool（crates/transaction-pool/src/lib.rs L856）と PoolInner（crates/transaction-pool/src/pool/mod.rs L212）を通ります。 | `lib.rs` L854–L856、`pool/mod.rs` L211–L212 | 呼び出し | 変えた |
-| 15 set-block-info（`pool/txpool.rs`） | L404#1（見出し「base fee を変える」） | 新しい base fee（info.pending_basefee）を渡して、update_basefee を呼びます（次の場面）。 | L404、L322。pending_basefee は次のブロックの値（`traits.rs` L1971–L1975） | 呼び出し |  |
-| 15 set-block-info（`pool/txpool.rs`） | L407#1（見出し「blob fee を変える」） | blob fee があれば、update_blob_fee を呼びます（L408）。 | L407–L408 | 呼び出し | 変えた |
-| 15 set-block-info（`pool/txpool.rs`） | L407#2 | このレッスンでは扱いません。 | 教材の範囲 | 教材の範囲 |  |
-| 15 set-block-info（`pool/txpool.rs`） | L413#1（見出し「ブロックの情報を記録する」） | 最後に見たブロックの番号とハッシュ、ブロックの gas limit、base fee と、あれば blob fee を記録します（このファイルの L1554–L1573）。 | L413 → L1554–L1573（blob fee は L1570 で、あるときだけ） | 呼び出し | 変えた |
-| 16 update-basefee（`pool/txpool.rs`） | つながり | 呼び出し：L404 `self.update_basefee` | L404 | 呼び出し |  |
-| 16 update-basefee（`pool/txpool.rs`） | 導入#1（題「base fee が上がったとき」） | update_basefee のうち、base fee が上がったときの分岐です（L333 のコメント）。 | L322、L332–L333 | 行の内容 | 変えた |
-| 16 update-basefee（`pool/txpool.rs`） | L335#1（見出し「Pending から外す取引」） | 新しい base fee で Pending から外す取引を受け取ります（次の場面）。 | L333 のコメント、L335。`pool/pending.rs` L214 のコメント（the new base fee）、L222 | 呼び出し | 変えた |
-| 16 update-basefee（`pool/txpool.rs`） | L341#1（見出し「外した取引の SubPool」） | 受け取った取引すべての手数料の旗を外し（L340）、旗から SubPool を決め直して入れます（L344）。 | L336–L344 | 行の内容 | 変えた |
-| 16 update-basefee（`pool/txpool.rs`） | L341#2 | Pending にあった取引なので、blob 取引でなければ BaseFee です（流れ1の2段目の L196・L202）。 | L335（Pending から外した取引）、`pool/state.rs` L41、L43、L196、L202 | 行の内容 | 変えた |
-| 17 pending-basefee（`pool/pending.rs`） | つながり | 呼び出し：L335 `self.pending_pool.update_base_fee` | `pool/txpool.rs` L335 | 呼び出し |  |
-| 17 pending-basefee（`pool/pending.rs`） | 導入#1（題「Pending から外す取引を選ぶ」） | Pending の取引をすべて取り出し、新しい base fee を払える取引だけを戻します。 | L230–L231、L235、L249–L259。新しい base fee は L214 のコメント | 行の内容 |  |
-| 17 pending-basefee（`pool/pending.rs`） | 導入#2 | 前の取引が外れれば、いっしょに外します（L242–L248）。 | L242–L248 | 行の内容 |  |
-| 17 pending-basefee（`pool/pending.rs`） | L231#1（見出し「すべて取り出す」） | 送り主ごとに、nonce の小さい順に取り出します（このファイルの L270）。 | L231、L270 | 行の内容 |  |
-| 17 pending-basefee（`pool/pending.rs`） | L235#1（見出し「払えない取引」） | 手数料の上限が新しい base fee より低ければ、外す取引（removed）に入れます。 | L235–L238 | 行の内容 |  |
-| 17 pending-basefee（`pool/pending.rs`） | L235#2 | 比べ方は流れ3の2段目の L1796 と同じです。 | L235、`pool/txpool.rs` L1796 | 行の内容 |  |
-| 17 pending-basefee（`pool/pending.rs`） | L242#1（見出し「後ろの nonce の取引も外す」） | 同じ送り主の残りの取引は、自分の上限が足りていても、いっしょに外します（L246）。 | L242–L248（上限を比べない） | 行の内容 | 変えた |
-| 17 pending-basefee（`pool/pending.rs`） | L242#2 | L240–L241 のコメントは、依存する取引（crates/transaction-pool/src/identifier.rs L90）をすべて外すこと、そうすれば送り主ごとに記録する最後の取引（highest）が正しく保たれることを書いています。 | L240–L241、L270–L274（highest）、`identifier.rs` L89–L90 | 行の内容 | 変えた |
-| 17 pending-basefee（`pool/pending.rs`） | L251#1（見出し「払える取引は戻す」） | 新しい base fee での優先度を計算し直して、Pending に戻します（L259）。 | L250–L251、L259 | 行の内容 |  |
-| 18 tree-notify（`crates/engine/tree/src/tree/mod.rs`） | 導入#1（題「採用中の履歴を進め、通知する」） | on_canonical_chain_update（このファイルの L2876）の中で、採用中の履歴（採用したブロックの並び）の先端を、新しいブロックへ進めます。 | L2876、L2898–L2900 | 行の内容 | 変えた |
-| 18 tree-notify（`crates/engine/tree/src/tree/mod.rs`） | L2899#1（見出し「採用中の履歴を進める」） | メモリー上の、採用中の履歴と状態を新しいブロックまで進め（L2898 のコメント）、L2900 で先端を記録します。 | L2898–L2900 | 呼び出し | 変えた |
-| 18 tree-notify（`crates/engine/tree/src/tree/mod.rs`） | L2907#1（見出し「通知する」） | 購読している部品すべてに、採用中の履歴が変わったことを知らせます（L2906 のコメント）。 | L2906–L2907 | 通知 | 変えた |
-| 18 tree-notify（`crates/engine/tree/src/tree/mod.rs`） | L2907#2 | 送るだけで、返事は待ちません（crates/chain-state/src/in_memory.rs L537–L539）。 | `crates/chain-state/src/in_memory.rs` L537–L539（send の結果を .ok() で捨てる） | 通知 | 変えた |
-| 19 pool-spawn（`crates/node/builder/src/components/pool.rs`） | つながり | 前の場面の L2907 が送る種類の通知（CanonStateNotification）を、見直し役へ渡す場所です。 | `crates/engine/tree/src/tree/mod.rs` L2907 → `crates/chain-state/src/in_memory.rs` L538（CanonStateNotification）。L278 → `crates/chain-state/src/notifications.rs` L37–L41（CanonStateNotification の Stream）。L286 | 関連 | 変えた |
-| 19 pool-spawn（`crates/node/builder/src/components/pool.rs`） | 導入#1（題「見直し役を起動し、通知の受け口を渡す」） | プールの見直し役を、タスクとして起動します（L281–L283）。 | L281–L283（L282 の名前は txpool maintenance task） | 呼び出し | 変えた |
-| 19 pool-spawn（`crates/node/builder/src/components/pool.rs`） | L278#1（見出し「通知の受け口」） | canonical_state_stream は、採用中の履歴が変わったという通知（CanonStateNotification）を受け取る Stream を返します（crates/chain-state/src/notifications.rs L32–L41）。 | L278、`crates/chain-state/src/notifications.rs` L32–L41 | 呼び出し | 変えた |
-| 19 pool-spawn（`crates/node/builder/src/components/pool.rs`） | L286#1（見出し「受け口を渡す」） | L278 の受け口を見直し役に渡します。 | L278、L286 | 呼び出し | 変えた |
-| 19 pool-spawn（`crates/node/builder/src/components/pool.rs`） | L286#2 | 見直し役は、これを events として受け取ります（crates/transaction-pool/src/maintain.rs L117、L128）。 | `maintain.rs` L114、L117、L128、L140 | 呼び出し | 変えた |
-| 20 maintain-commit（`maintain.rs`） | つながり | 通知：L2907 `notify_canon_state(notification)` | `crates/engine/tree/src/tree/mod.rs` L2907 → `crates/chain-state/src/in_memory.rs` L539、`crates/node/builder/src/components/pool.rs` L278、L286、L260 | 通知 |  |
-| 20 maintain-commit（`maintain.rs`） | 導入#1（題「見直し役が通知を受け取る」） | プールの見直し役 maintain_transaction_pool の、Commit の分岐です。 | L125、L439 | 行の内容 | 変えた |
-| 20 maintain-commit（`maintain.rs`） | L439#1（見出し「採用中の履歴が延びた」） | 見直し役は通知を1つずつ受け取り（このファイルの L260）、種類で分けます（このファイルの L320）。 | L256–L260、L319–L320 | 行の内容 | 変えた |
-| 20 maintain-commit（`maintain.rs`） | L439#2 | Commit は、採用中の履歴が延びたという通知です（crates/chain-state/src/notifications.rs L91）。 | `crates/chain-state/src/notifications.rs` L91–L95 | 行の内容 | 変えた |
-| 20 maintain-commit（`maintain.rs`） | L439#3 | もう1種類の Reorg の分岐（このファイルの L321）は、このレッスンでは扱いません。 | L321、`crates/chain-state/src/notifications.rs` L90–L111（種類は Commit と Reorg の二つ） | 行の内容 | 変えた |
-| 20 maintain-commit（`maintain.rs`） | L446#1（見出し「次のブロックの base fee」） | 先端（tip、L441）のヘッダーから、次のブロック（tip+1）の base fee を計算します（L444）。 | L441、L444–L447 | 呼び出し |  |
-| 21 maintain-depth（`maintain.rs`） | つながり | 同じ関数 maintain_transaction_pool の、後の部分 | L125 から同じ maintain_transaction_pool の Commit の分岐（L439–L508） | 続き |  |
-| 21 maintain-depth（`maintain.rs`） | 導入#1（題「口座と取引を集める」） | 前の場面に続く、Commit の分岐の中です。 | L439、L461 | 続き |  |
-| 21 maintain-depth（`maintain.rs`） | L464#1（見出し「離れすぎているとき」） | プールが最後に見たブロックから離れすぎていれば（同期の直後など、L461–L462）、口座の変化とブロックに入った取引は渡しません。 | L461–L464、L467–L474、L479（L482–L508 に進まない） | 行の内容 |  |
-| 21 maintain-depth（`maintain.rs`） | L474#1（見出し「base fee などだけを渡す」） | 次のブロックの base fee などだけを渡し（流れ3の3段目）、この通知の処理を終えます（L479）。 | L467–L474、L479 | 呼び出し | 変えた |
-| 21 maintain-depth（`maintain.rs`） | L483#1（見出し「変わった口座」） | ブロックで変わった口座を集めます。 | L482–L487 | 行の内容 | 変えた |
-| 21 maintain-depth（`maintain.rs`） | L489#1（見出し「ブロックに入った取引」） | ブロックに入った取引のハッシュを集めます。 | L489 | 行の内容 |  |
-| 22 maintain-update（`maintain.rs`） | つながり | 同じ関数 maintain_transaction_pool の、後の部分 | L125 から同じ maintain_transaction_pool | 続き |  |
-| 22 maintain-update（`maintain.rs`） | 導入#1（題「集めた材料で、プールを呼ぶ」） | 集めた材料を1つにまとめ（L500）、プールを呼びます。 | L500–L508 | 呼び出し |  |
-| 22 maintain-update（`maintain.rs`） | L500#1（見出し「材料をまとめる」） | 次のブロックの base fee（L502）、変わった口座（L504）、ブロックに入った取引（L505）です。 | L501–L505 | 行の内容 |  |
-| 22 maintain-update（`maintain.rs`） | L508#1（見出し「プールを呼ぶ」） | pool は、約束（trait）TransactionPoolExt を実装した型です（このファイルの L138）。 | L127、L138 | 行の内容 |  |
-| 22 maintain-update（`maintain.rs`） | L508#2 | Ethereum のノードでは Pool です（次の場面）。 | `crates/ethereum/node/src/node.rs` L698、`lib.rs` L342、L844 | 呼び出し |  |
-| 23 pool-forward（`lib.rs`） | つながり | 呼び出し：L508 `pool.on_canonical_state_change(update)` | `maintain.rs` L508 | 呼び出し |  |
-| 23 pool-forward（`lib.rs`） | 導入#1（題「Pool から PoolInner へ渡す」） | Pool はプールの窓口で、更新を中身の PoolInner へそのまま渡します。 | L348–L352、L860 | 呼び出し |  |
-| 23 pool-forward（`lib.rs`） | L859#1（見出し「Ethereum のノードでは」） | Ethereum のノードのプール（crates/ethereum/node/src/node.rs L698）は、この Pool です（このファイルの L342）。 | `crates/ethereum/node/src/node.rs` L698、L342 | 行の内容 | 変えた |
-| 23 pool-forward（`lib.rs`） | L860#1（見出し「PoolInner へ渡す」） | self.pool は PoolInner です（このファイルの L352）。 | L352 | 行の内容 |  |
-| 24 inner-forward（`pool/mod.rs`） | つながり | 呼び出し：L860 `self.pool.on_canonical_state_change(update)` | `lib.rs` L860 | 呼び出し |  |
-| 24 inner-forward（`pool/mod.rs`） | 導入#1（題「PoolInner が TxPool を呼ぶ」） | 材料をまとめて、TxPool を呼びます。 | L535–L541、L544 | 呼び出し |  |
-| 24 inner-forward（`pool/mod.rs`） | L541#1（見出し「変わった送り主」） | 変わった口座のうち、プールが SenderId を割り当てた送り主だけを、nonce と残高の組にします（このファイルの L248–L259）。 | L541、L248–L259（L256 で番号のない送り主を外す） | 呼び出し |  |
-| 24 inner-forward（`pool/mod.rs`） | L544#1（見出し「TxPool を呼ぶ」） | self.pool は、TxPool を入れた RwLock です（このファイルの L151）。 | L151 | 行の内容 |  |
-| 24 inner-forward（`pool/mod.rs`） | L544#2 | write() で書き換える権利を取ってから呼びます。 | L544 | 呼び出し |  |
-| 25 canonical-prune（`pool/txpool.rs`） | つながり | 呼び出し：L544 `self.pool.write().on_canonical_state_change` | `pool/mod.rs` L544 | 呼び出し |  |
-| 25 canonical-prune（`pool/txpool.rs`） | 導入#1（題「TxPool：1. ブロックに入った取引を消す」） | ブロックの情報、ブロックに入った取引、変わった送り主を受け取ります（L714–L716）。 | L712–L716 | 行の内容 | 変えた |
-| 25 canonical-prune（`pool/txpool.rs`） | L725#1（見出し「1. ブロックに入った取引を消す」） | ブロックに入った取引を1つずつ（L724）、どの SubPool にあってもプールから消します（L722、このファイルの L1186–L1187、L1209–L1214）。 | L722、L724–L725 → L1182–L1187 → L1204–L1214 | 呼び出し | 変えた |
-| 26 canonical-fees（`pool/txpool.rs`） | つながり | 同じ関数 on_canonical_state_change の、後の部分 | L712 から同じ on_canonical_state_change | 続き |  |
-| 26 canonical-fees（`pool/txpool.rs`） | 導入#1（題「TxPool：2. 付け直す、3. 比べる」） | 新しい base fee などを先に記録し（L737–L738）、2. で使います（前の場面の L733–L734）。 | L737–L738 → L629–L644、L733–L734 のコメント | 呼び出し | 変えた |
-| 26 canonical-fees（`pool/txpool.rs`） | L741#1（見出し「2. 口座と base fee で付け直す」） | 変わった口座の取引の旗を付け直して移します（このファイルの L686、L695・L700）。 | L741 → L686、L695、L700 | 呼び出し | 変えた |
-| 26 canonical-fees（`pool/txpool.rs`） | L741#2 | base fee などが、前にすべてを付け直したときと違えば、すべての取引が対象です（流れ3の1段目の L1605–L1609）。 | L1605–L1610 | 呼び出し | 変えた |
-| 26 canonical-fees（`pool/txpool.rs`） | L745#1（見出し「3. 前の base fee と比べる」） | base fee か blob fee が前と違えば、update_basefee などを呼びます（このファイルの L661、L671・L675）。 | L745 → L661、L671、L675 | 呼び出し | 変えた |
+第3回評価の後の版（`734283d`）の文と根拠の行の表は、コミット `985e30d` のこの文書にある。
+この版の表は、次の節の「文と根拠の行」にある。
 
 ### 削った文と加えた文
 
@@ -522,15 +299,364 @@ L508 から `lib.rs` L859 への呼び出しは、この具体型を経た呼び
 削った15文は、目標の base fee の文、要点1の「次のブロックに入るのを待ちます」、図 subpool の3つの部分（削除の枠、「ブロックに入った」、「前の取引と外れた」）、場面6の「より小さい」、場面14の後ろの取引の行き先、場面16の L332 と L349 の説明、場面18の呼ばれる場所の文と「見直し役も受け取ります」、場面20の「プールの base fee は、この値に変わります」、場面23の導入の2文目（L859 の説明へ移した）、場面26の推論と L251 の文である。
 加えた11文のうち4文は新しい場面19のもの、1文は場面23の導入から移したもので、残り6文は根拠の行を名指す文（場面6の L31、場面9の L2128 と L2151 のコメント、場面11の L1687 の旗、場面15の中継、場面16の L335）である。
 
+## 第4回・第5回評価の指摘への対応
+
+第4回評価と第5回評価は、同じ候補版 `985e30d`（データは `734283d`）を評価した。
+第4回は、二つのレビューがどちらも242項目すべてを `pass` とし、二つの AI による模擬がどちらも P1〜P4 を上限の15操作以内で答えた。
+第5回は `fail` が0だったが、レビュー C が用語「nonce」と「base fee」の2文を `needs-review` とした（`review-985e30d-c.json`）。
+`needs-review` は合格に繰り上げないので、第5回は合格に数えず、同じ版で2回続けて合格する条件は満たされなかった。
+この節は、二つの候補記録の `carriedToNextVersion`（`candidate-985e30d.json` の20項目を「4-N」、`candidate-985e30d-r2.json` の13項目を「5-N」と書く）を、固定コミットで読み直してから直した記録である。
+直したコミットは、表示の `9d03bf5`、用語の `348a463`、説明の `fb27281` である。
+場面の番号は、第3回評価の後の版と同じ（全28場面）である。
+読み直したのは作業者自身で、この版の独立したレビューは未実施である。
+
+### 指摘と対応
+
+| # | 指摘 | 原文で確かめたこと | 対応 |
+|---|---|---|---|
+| 5-1 | 用語「nonce」の「取引が実行されるたびに1つ進みます」と、用語「base fee」の「目標より混んでいれば上がり、空いていれば下がります」（レビュー C の `needs-review`） | nonce を進める処理と base fee の計算は、固定コミットの Reth の外（依存クレート）にある。Reth の行が書くのは、`pool/state.rs` L19（口座の nonce と同じ番号の取引が送り主の次の取引）、`identifier.rs` L89–L90（それより大きい nonce の取引は tx.nonce − 1 に依存する）、`traits.rs` L1041（EIP-1559 の、次のブロックの base fee）、L1043（ブロックの base fee は、前のブロックの使われ方とその base fee で決まる） | 二つの用語を、この四つの行が書くことだけに書き直し、文の中で行を引いた。nonce が進む規則と、base fee が上がるか下がるかの向きは書かない（`348a463`） |
+| 5-2、4-2、4-18 の一部 | 流れ4の3段目（L745 → L671 `update_basefee`）が、ブロックの道で何のためにあるかを本文が言わない。場面26で、3. に何が残るかを言わない | L741 の `update_accounts` は、付け直して SubPool が変わった取引を、L695・L700 の `process_updates`（L1037–L1068、`move_transaction` L1074–L1083）でその場で移す。L745 は L661 で前の base fee と blob fee を比べ、違えば L671 で `update_basefee` を呼ぶ。Greater の分岐が見るのは Pending の区画だけである（L335 → `pool/pending.rs` L231） | 要点3に、ブロックの後は付け直す道に続いて `update_basefee` も呼ぶこと（流れ4の9段目の L745）と、そこで外すのは付け直した後も Pending に残っている取引だけであること（流れ3の4段目の L335）を加えた。場面26の L745 の説明にも、外すのは 2. の後も Pending にある取引だけと加えた（`fb27281`）。外す取引が残るかどうかは書かない。残るかどうかは送り主を飛ばす道（L1705–L1708、L1736–L1740）による（第3回のレビュー B の指摘） |
+| 5-3、4-9、4-6 | 要点4と図 accounts の「nonce・残高・新しい base fee で付け直す」は、nonce と残高については口座が変わった送り主だけ。図 accounts に、変わった送り主が多いときのきっかけがない。場面11の L1687 が、口座が変わった送り主だけと書かない | nonce と残高を見るのは `changed_accounts` にある送り主だけ（L1674、L1751）。すべての取引を通すのは、手数料が前にすべてを付け直したときと違うか、変わった送り主が多いとき（L1605–L1606、L1629–L1633）で、ほかは変わった送り主の範囲だけを通す（L1614–L1621） | 図 accounts を「口座が変わった送り主の取引の旗を、nonce・残高・新しい base fee で付け直して移す。条件によっては、ほかの送り主の取引も見直す」にした。要点4は「旗を付け直して取引を移し」とし、何で付け直すかは図に任せた。場面11の L1687 に「口座が変わった送り主で（L1674）」を加えた（`fb27281`） |
+| 5-4、4-8、4-13 の前半 | 場面19のつながりが、通知のたびに渡すように読める。L278 の札「通り道を作る」 | `crates/node/builder/src/components/pool.rs` L199–L200 はプールを作り、L202 が `spawn_maintenance_tasks` を呼ぶ（L311 → L268）。Ethereum のノードは `crates/ethereum/node/src/node.rs` L753–L755 → L164 → L178 → L187 から同じ行に来る。L278 は、すでにある通知を購読する Stream を作る呼び出しである（`crates/chain-state/src/notifications.rs` L38–L41） | 導入を「プールを作るとき（このファイルの L199–L202）に、見直し役をタスクとして起動します（L281–L283）」に、つながりを「前の場面の L2907 が送る種類の通知の受け口を、見直し役へ渡します」にした。L278 の札を「呼び出す」にした（`fb27281`） |
+| 5-5、4-1 | 要点2と確かめの答えの「6 は前の取引の旗を外され」 | 6 が届いたときは ancestor があるので、L2157–L2160 は旗を立てない（else はない）。5 が Pending でなければ L2268–L2269 が remove するが、立っていない旗は変わらない | 二つの文を「6 には前の取引の旗が立たず、Queued のままです」にした（`fb27281`） |
+| 5-6、4-10 | 要点1は旗4つで Queued を決めるのに、図の Queued は理由を3つしか挙げない | Queued は、上位4つの旗（`pool/state.rs` L43 の BASE_FEE_POOL_BITS）のどれかが欠けたときである（L199）。NOT_TOO_MUCH_GAS を立てる行は L2128 だけだが、判定は4つの旗で行う。L104–L117 が返す理由も、TooMuchGas を含めて4つある | 図の Queued を「上位4つの旗のどれかが欠けている」にした（`fb27281`） |
+| 5-7 | 手数料だけを見直す道の後、後ろの取引の旗が、その取引自身の条件を表さない（L340） | `pool/pending.rs` L242–L248 は後ろの取引を上限を見ずにいっしょに外し、`pool/txpool.rs` L340 は外した取引すべての手数料の旗を外す | 要点3の文を「後ろの取引も前の取引といっしょに Pending から出され、自分の上限が足りていても手数料の旗を外されて」にした。その後の付け直しで Queued へ移ることは、新しい推論になるので書かない（`fb27281`） |
+| 5-8、4-15 | 流れ4の最初の場面（場面18）へ、場面1と場面2から入る道がない。第4回の AI による模擬は、1280×720 で P4 に15操作（上限ちょうど）を使った | | 最初の場面の導入に「取引が届いたときの動きは流れ2の1段目から、ブロックが来たときの動きは流れ4の1段目から読みます」を加えた。場面の名前は、要点と同じ `nav` のリンクになる（`9d03bf5`）。新しい種類のリンクは加えていない。build は、導入の場面の名前がレッスンの場面を指すことも確かめる。P4 は、このリンクと「次へ」で9操作である（両サイズ、下の「操作数」） |
+| 5-9 の一部、4-17 | 本文の「口座」と用語の「アカウント」が別の語。場面2の「上位」の意味が後の場面まで出ない | | 用語「nonce」で「口座（アカウント）の nonce」と書いた（`348a463`）。要点1の「上位から」を「2進数の上位の桁から順に」にした（`fb27281`）。場面7の L199 の説明は、第4回の版から、上位4つの旗（L43）で Queued を決めると書いている |
+| 5-12 の後半 | 要点3の1文目が、用語「base fee」の繰り返し | | 要点3の1文目を削った（`fb27281`） |
+| 4-3 | 要点3の「ブロックの後、後ろの取引は Queued」は、すべての取引を付け直すとき（L1605）だけ | この文は、付け直す道（`update_txs`）を通る取引についての文である。通らない取引が Pending に残っていれば、L745 の `update_basefee` が扱う | 文の条件「ブロックの後に旗を付け直す道では」は第4回の版のまま残した。どの取引が付け直す道を通るかは図 accounts が書き、残った取引の扱いは要点3の最後の二文が書く（`fb27281`） |
+| 4-4 | base fee が下がる側（要点3の最後の文、場面14の L1798、図の矢印 e-fee-down、場面15の小さい図）。手数料だけを見直す道の昇格は L349–L391 で、抜粋にない | L1798 を通るのはブロックの道（`update_txs`、L1714、L1768）と取引が届いたとき（L2274）で、手数料だけを見直す道は通らない | 要点3の下がる側の文を削り、場面15の小さい図で強調する矢印を「base fee が上がり、上限に届かない」だけにした（`fb27281`）。図の矢印 e-fee-down は L1798 に着き、その行の道で正しいので残した |
+| 4-7 | 場面14のつながり「関連する処理です（呼び出しではありません）」と「update_txs が…呼びます」が矛盾して読める | 前の場面（場面13、L1598–L1623）は `update_tx_fees` を呼ばない。呼ぶのは `update_txs`（L1714、L1768） | つながりを「前の場面からは直接呼ばず、update_txs が取引ごとに呼びます」にした（`fb27281`） |
+| 4-12 | 場面9の L2121 の Result の ? を説明しない。用語のボタンは Option だけ | `ensure_valid` は `Result<ValidPoolTransaction<T>, InsertErr<T>>` を返す（L1989–L1993）。`insert_tx` も `InsertResult<T>`（L2118、L2414）を返す。用語「Option・Some・None」は、同じ場面の ancestor（L2132、L2157）のためにある | L2121 に「ensure_valid が Err を返せば（このファイルの L1993）、Result の ? で、insert_tx はここでそのエラーを返して終わります」を加えた（`fb27281`）。用語「Result・Ok・Err」のボタンは、場面9の説明の欄を 1280×720 で 54px あふれさせるので加えていない |
+| 4-13 の後半 | 場面6の L31 が L2168 を引くが、旗を立てるのは L2169 | L2168 は if、L2169 が insert | L2169 にした（`fb27281`） |
+
+### 直していない点
+
+| 指摘 | 理由 |
+|---|---|
+| 4-5 `process_updates`（L1037–L1068）と `move_transaction`（L1074–）がどの場面にもない | 場面26の L741 の説明が「このファイルの L686、L695・L700」で開ける。場面を足すと P4 の「次へ」の数が増え、根拠の場面の番号もずれる |
+| 4-11 要点2の6文目と要点4の3文目は、`max_update_depth`（`maintain.rs` L464–L480）以内のときだけ | 深すぎるときの分岐は場面21が示す。レッスンの目標は、プールがブロックとずれた後の読み直しを扱わないと書いている |
+| 4-14、5-12 の前半 要点4の「レッスン「Rethは何を担当する？」」がリンクでない | レッスンをまたぐリンクは、場面の名前のリンク（`nav`）と別の種類になる。この版では、新しい種類のリンクを加えない |
+| 4-16 場面11の L1687 の説明が、ancestor を nonce の言葉で言い直さない | 言い直しを加えると、場面11で P2 の根拠の L1688 がコード欄の下へ押し出される（測定） |
+| 4-18 の残り 場面4の1段落にリンクが多い（この版は9個）。場面5の図の箱2と箱3が読みにくい | 要点3のリンクは、どれも一つの文の根拠の行である。リンクを削ると、その文が根拠の行を失う。図の箱の表示は、この版では変えていない（図 accounts の文だけを書き換えた） |
+| 4-19、5-11 質問欄を開くと、場面の説明と図が隠れ、見出しのファイル名と行範囲が切れる。閉じると回答が消える | レッスンの外の、共通の表示の変更である。第3回の記録のとおり、閉じるボタンが常に見え、一回で戻れる |
+| 4-20、5-10 長い行が「…」で切れたまま（L1685、L339）。場面16に比べる式 L326–L327 がない。静的版では「このファイルの L…」を開けない | 印のない長い行を折り返すと、場面11で L1688 が欄の下へ出る（第3回の対応）。場面16の抜粋は、第3回で L332–L348 にし、抜粋の外の比べ方に頼る文を削った。静的版の制限は共通の表示の問題である |
+| 5-8 の後半 図の矢印が、平易なまとめ（場面3、場面4）を飛ばしてコードの場面に着く | 図の部品は、その部品が示す行のコードの場面に着く決まりで、build がその行を照合する。まとめに着くと、根拠の行までの操作が増える |
+| 5-9 の残り Stream の用語がない。場面2の「ガス」が説明より先 | 用語の欄は、全レッスンで共有する。ガスの定義は固定コミットの txpool の行が書かないので、行を引けない。外部の説明はレッスンの資料のリンク（ethereum.org のガスの頁）にある |
+| 5-13 共有の用語（while let の「取り出せる間」、Option の「読取失敗」、Arc） | ほかのレッスンの単位も同じ用語を使う。直すときは、その用語を使うすべての場面を対象にする必要がある |
+
+### 文と根拠の行
+
+レッスンのすべての文（導入、本文、用語、確かめの問いと答え、図、流れの題、21のコードの場面の導入、つながり、行の説明）を、根拠の行と並べた。
+第3回の表と比べて、確かめの問いと答えを加えた。
+見出し（行の説明の題）と場面の題は、その最初の文の行に書いた。
+「第5回の後」の列は、第4回・第5回評価の版（`985e30d`）に同じ文がないものに「変えた」と書く。
+場面の行で、場所を言わない番号は、その場面のファイルの行である。
+本文と図の行は、ファイルを名指す。
+表は、`sentences.cjs` がデータから文を取り出し、文ごとに書いた根拠と突き合わせて作った。
+次のどれかに当たると、表を作るのを止める。
+
+- 根拠のない文がある。
+- 根拠が行を一つも名指さない（関係が「教材の範囲」の文を除く）。
+- 根拠が、もうない文を指す。
+
+関係が「外部資料」の行は、用語「blob 取引」の2文だけで、どちらも Reth の行も引く。
+
+| 場面 | 位置 | 文 | 根拠の行 | 関係 | 第5回の後 |
+|---|---|---|---|---|---|
+| 本文・図 | 目標#1 | 取引がプールの中で待つ理由と、動く主なきっかけ（取引が届く、ブロックが来る）を、コードの行で示す。 | 待つ理由：`pool/state.rs` L41、L43、L192–L203。届いたとき：`pool/txpool.rs` L2113–L2304。ブロックが来たとき：`maintain.rs` L439–L508 → `pool/txpool.rs` L712–L748 | 行の内容 |  |
+| 本文・図 | 目標#2 | ほかのきっかけ（取引の削除、古い取引の掃除、プールがブロックとずれた後の口座の読み直しなど）は扱わない。 | 取引の削除：`lib.rs` L655–L660。古い取引の掃除：`maintain.rs` L177–L178、L273–L293。ずれた後の読み直し：`maintain.rs` L194–L231。「など」に入るもの：Reorg（`maintain.rs` L321）、blob fee（`pool/txpool.rs` L407–L411） | 教材の範囲 |  |
+| 本文・図 | 導入#1 | 前のレッスンで、取引はプールに追加されました。 | レッスン `send` の目標「RPCの受付から、プールに追加できたかの返事までを追う」（`ui/learning-content.js`） | 教材の範囲 |  |
+| 本文・図 | 導入#2 | プールには、次のブロックに入れられる取引と、条件がそろうまで待つ取引があります。 | `pool/state.rs` L147–L157（Queued、BaseFee は次のブロックに入れられない取引、Pending は入れられる取引） | 行の内容 |  |
+| 本文・図 | 導入#3 | Reth はその区別を、取引ごとの旗の組（TxState）と、取引を入れる区画（SubPool）で表します。 | `pool/state.rs` L8–L16（SubPool は旗から決まる）、L146–L158、L192–L203 | 行の内容 |  |
+| 本文・図 | 導入#4 | 取引が届いたときの動きは流れ2の1段目から、ブロックが来たときの動きは流れ4の1段目から読みます。 | `pool/txpool.rs` L787 → L833 → L2113（流れ2の1段目、insert_tx）。`crates/engine/tree/src/tree/mod.rs` L2898–L2907（流れ4の1段目、履歴を進めて通知する） | 教材の範囲 | 変えた |
+| 本文・図 | 要点1#1（見出し「取引は、4つの SubPool のどれか1つに入る」） | TxState は、取引の条件を6つの旗で記録します。 | `pool/state.rs` L16–L35、L41（PENDING_POOL_BITS は6つの旗） | 行の内容 |  |
+| 本文・図 | 要点1#2 | 2進数の上位の桁から順に、前の nonce の取引がすべて Pending、nonce の抜けがない、残高で払える、ガスの上限に収まる、手数料の上限が次のブロックの base fee に届く、blob の手数料の上限が届く、です。 | `pool/state.rs` L17–L35。上位は2進数の桁（L18 の 0b10000000 から L35 の 0b00000100） | 行の内容 | 変えた |
+| 本文・図 | 要点1#3 | 6つがそろえば Pending です。 | `pool/state.rs` L41、L58–L59、L194–L195 | 呼び出し（L194 → L58） |  |
+| 本文・図 | 要点1#4 | そろわない blob 取引は、別の印で Blob に分けます。 | `pool/state.rs` L36–L39（印）、L64–L65、L196–L198 | 行の内容 |  |
+| 本文・図 | 要点1#5 | ほかは、上位4つのどれかが欠ければ Queued、手数料の旗だけが欠ければ BaseFee です。 | `pool/state.rs` L43、L199–L202。blob 取引でない取引の blob の手数料の旗は常に立つ（`pool/txpool.rs` L2149–L2151、L1809–L1810） | 行の内容 |  |
+| 本文・図 | 要点2#1（見出し「nonce が抜けていると、Queued で待つ」） | 口座の nonce が5のとき、nonce 6 の取引だけが届くと、5 が抜けているので 6 は Queued で待ちます。 | `identifier.rs` L109–L111（前に要る取引は nonce 5）、`pool/txpool.rs` L2157（旗を立てない）、L2247–L2248、L2304、`pool/state.rs` L199 | 行の内容 |  |
+| 本文・図 | 要点2#2 | あとで 5 が届くと、プールは送り主の取引を nonce 5 から順にたどり、5 と 6 に抜けなしの旗を立てます（流れ2の2段目の L2252）。 | `pool/txpool.rs` L2241–L2243、L2247、L2252 | 続き（同じ `insert_tx`） |  |
+| 本文・図 | 要点2#3 | 5 が Pending になるのは、残高と手数料の旗もそろったときです（流れ2の2段目の L2260・L2274）。 | `pool/txpool.rs` L2255–L2265、L2484–L2486（残高）、L2274 → L1795–L1803（手数料） | 呼び出し（L2274） |  |
+| 本文・図 | 要点2#4 | そのとき、6 のほかの旗もそろっていれば、6 も Pending へ移ります。 | `pool/txpool.rs` L2277–L2278、L2285–L2286（6 の移動を記録）、L847、L849（記録した移動を行う） | 呼び出し（L833 の結果を L847、L849 が処理） |  |
+| 本文・図 | 要点2#5 | 5 が Pending にならなければ、6 には前の取引の旗が立たず、Queued のままです（流れ2の2段目の L2268–L2269）。 | `pool/txpool.rs` L2157–L2160（6 が届いたときは ancestor があるので、前の取引の旗を立てない。else はない）、L2268–L2269（5 が Pending でなければ remove。立っていない旗なので変わらない）、L2278、`pool/state.rs` L18、L43、L199 | 行の内容 | 変えた |
+| 本文・図 | 要点2#6 | nonce 5 の取引がブロックに入って口座の nonce が進んだときも、ブロックの後の見直しで同じ旗を立てます（流れ2の3段目の L1687–L1688）。 | `pool/txpool.rs` L1674、L1685–L1689。呼ばれる道は L741 → L686 → L1609 または L1616 | 関連 |  |
+| 本文・図 | 要点3#1（見出し「ブロックで base fee が上がると、払えない取引は Pending から出る」） | 取引には、ガス1単位に払ってよい手数料の上限（maxFeePerGas）があり、プールはこれを次のブロックの base fee と比べます（流れ3の2段目の L1796）。 | `pool/state.rs` L28–L31（maxFeePerGas が次のブロックの条件を満たすか）、`pool/txpool.rs` L1796（max_fee_per_gas と pending_fees.base_fee を比べる）。pending_fees.base_fee は次のブロックの値（`pool/txpool.rs` L737–L738 → L629–L644、`traits.rs` L1971–L1975） | 行の内容 | 変えた |
+| 本文・図 | 要点3#2 | プールの base fee は、ブロックが来たときに次のブロックの値へ変わります（流れ4の9段目の L738）。 | `maintain.rs` L444–L447、L502。`pool/txpool.rs` L737–L738 → L629–L644（新しい値と入れ替える）。`traits.rs` L1971–L1975（次のブロックの値） | 呼び出し | 変えた |
+| 本文・図 | 要点3#3 | 上限が届かなくなった取引は、手数料の旗を外され、ほかの旗が変わらず、blob 取引でもなければ、Pending から BaseFee へ移ります（流れ3の2段目の L1801）。 | `pool/txpool.rs` L1800–L1801、`pool/state.rs` L196、L202。移すのは `pool/txpool.rs` L695 または L700 | 行の内容 |  |
+| 本文・図 | 要点3#4 | 同じ送り主の後ろの nonce の取引は、ブロックの後に旗を付け直す道では、前の取引が Pending でなくなるので、blob 取引でなければ Queued へ移ります（流れ2の4段目の L1761–L1762）。 | `pool/txpool.rs` L1719、L1761–L1762、L1770、`pool/state.rs` L43、L196、L199 | 行の内容 | 変えた |
+| 本文・図 | 要点3#5 | 手数料だけを見直す道（流れ3の3段目から）では、後ろの取引も前の取引といっしょに Pending から出され、自分の上限が足りていても手数料の旗を外されて、blob 取引でなければ BaseFee へ移ります（流れ3の5段目の L242–L246、流れ3の4段目の L340–L341）。 | `pool/txpool.rs` L404 → L335 → `pool/pending.rs` L242–L248（上限を見ずに後ろの取引も外す。理由は L240–L241）。`pool/txpool.rs` L340（自分の上限を見ずに手数料の旗を外す）、L341、L336–L344、`pool/state.rs` L196、L202 | 呼び出し（L404、L335） | 変えた |
+| 本文・図 | 要点3#6 | ブロックの後は、付け直す道に続いて、base fee などが前と違えば、手数料だけを見直す道と同じ update_basefee も呼びます（流れ4の9段目の L745）。 | `pool/txpool.rs` L741 の後に L745 → L652–L679（L661：base fee と blob fee が前と同じなら戻る、L671：update_basefee）。手数料だけを見直す道も L404 で update_basefee を呼ぶ | 呼び出し（L745 → L671） | 変えた |
+| 本文・図 | 要点3#7 | そこで外すのは、付け直した後も Pending に残っている取引だけです（流れ3の4段目の L335）。 | `pool/txpool.rs` L741 → L686、L695・L700 → L1037–L1068、L1074–L1083（付け直して変わった取引は、L745 より前に移す）。L671 → L335 → `pool/pending.rs` L231–L248（Pending の区画の取引だけを見る） | 呼び出し（L671 → L335） | 変えた |
+| 本文・図 | 要点4#1（見出し「ブロックが来ると、通知を受けて3つの順に見直す」） | 「ブロックが来た」とは、Reth が採用中の履歴（採用したブロックの並び）の先端を、新しいブロックへ進めることです。 | `crates/engine/tree/src/tree/mod.rs` L2873–L2876、L2881、L2898–L2900 | 行の内容 |  |
+| 本文・図 | 要点4#2 | どのブロックを採用するかは、Reth とは別の合意側のソフトウェアが決めて伝えます（レッスン「Rethは何を担当する？」）。 | `crates/engine/tree/src/tree/mod.rs` L2875（有効な forkchoice の更新で呼ばれる）。伝わる道はレッスン「Rethは何を担当する？」で読む | 行の内容 |  |
+| 本文・図 | 要点4#3 | 履歴を進めた部品が通知を出すと、プールの見直し役が受け取り、次のブロックの base fee、変わった口座、ブロックに入った取引を集めてプールを呼びます。 | 送る：`crates/engine/tree/src/tree/mod.rs` L2907 → `crates/chain-state/src/in_memory.rs` L537–L539。同じ in-memory state を tree に渡す：`crates/node/builder/src/launch/engine.rs` L256、`crates/engine/tree/src/launch.rs` L137、L145。部品に同じ provider を渡す：`crates/node/builder/src/launch/common.rs` L921–L926。購読：`crates/storage/provider/src/providers/blockchain_provider.rs` L921–L922 → `crates/chain-state/src/in_memory.rs` L516–L517。受け取る：`crates/node/builder/src/components/pool.rs` L278、L286 → `maintain.rs` L117、L128、L260。集めて呼ぶ：`maintain.rs` L444–L447、L482–L489、L500–L508 | 通知、呼び出し（L508） |  |
+| 本文・図 | 要点4#4 | プールは、ブロックに入った取引を消し、旗を付け直して取引を移し、最後に前の base fee と比べます。 | `pool/txpool.rs` L724–L728（消す）、L741 → L686、L695・L700（付け直して移す）、L745 → L661（前の値と比べる） | 呼び出し（L725、L741、L745） | 変えた |
+| 本文・図 | 用語「nonce」#1 | 送り主ごとの取引の番号。 | `identifier.rs` L87、L92–L97（TransactionId は送り主と nonce の組。L95–L96：Nonce of this transaction） | 行の内容 | 変えた |
+| 本文・図 | 用語「nonce」#2 | 口座（アカウント）の nonce と同じ番号の取引が、送り主の次の取引です（crates/transaction-pool/src/pool/state.rs L19）。 | `pool/state.rs` L19（on chain nonce == tx.nonce なら送り主の次の取引） | 行の内容 | 変えた |
+| 本文・図 | 用語「nonce」#3 | それより大きい番号の取引は、1つ前の番号の取引に依存します（crates/transaction-pool/src/identifier.rs L89–L90）。 | `identifier.rs` L89–L90（nonce が口座の nonce より大きい取引は tx.nonce - 1 に依存する）、L109–L111（ancestor） | 行の内容 | 変えた |
+| 本文・図 | 用語「base fee」#1 | ブロックごとに決まる手数料の値（EIP-1559、crates/transaction-pool/src/traits.rs L1041）。 | `traits.rs` L1041（EIP-1559 Base fee of the next (pending) block） | 行の内容 | 変えた |
+| 本文・図 | 用語「base fee」#2 | ブロックの base fee は、前のブロックがどれだけ使われたかと、前のブロックの base fee によって変わります（crates/transaction-pool/src/traits.rs L1043）。 | `traits.rs` L1043（The base fee of a block depends on the utilization of the last block and its base fee） | 行の内容 | 変えた |
+| 本文・図 | 用語「SubPool」#1 | Reth のプールの中の区画。 | `pool/state.rs` L143–L146 | 行の内容 |  |
+| 本文・図 | 用語「SubPool」#2 | 取引は Pending、Queued、BaseFee、Blob のどれか1つに入ります。 | `pool/state.rs` L146–L158、L192–L203 | 行の内容 |  |
+| 本文・図 | 用語「TxState」#1 | Reth が取引ごとに持つ旗の組。 | `pool/state.rs` L16–L39 | 行の内容 |  |
+| 本文・図 | 用語「TxState」#2 | nonce の抜けがない、残高で払えるなど、条件ごとに旗を1つ持ちます。 | `pool/state.rs` L17–L35 | 行の内容 | 変えた |
+| 本文・図 | 用語「blob 取引」#1 | データの塊（blob）をいっしょに運ぶ種類の取引（EIP-4844）。 | 外部資料（EIP-4844）。`pool/txpool.rs` L2140（is_eip4844） | 外部資料 |  |
+| 本文・図 | 用語「blob 取引」#2 | blob には、base fee とは別に、ブロックごとに決まる手数料の最低額（blob fee）があり、取引は blob 用の手数料の上限を別に持ちます。 | 外部資料（EIP-4844）。`pool/txpool.rs` L1570–L1571（blob fee を記録）、L2145–L2146、L1805–L1806（上限と比べる） | 外部資料 |  |
+| 本文・図 | 用語「blob 取引」#3 | このレッスンでは扱いません。 | 教材の範囲 | 教材の範囲 |  |
+| 本文・図 | 用語「SenderId」#1 | プールが、送り主のアドレスに1つずつ割り当てる番号（crates/transaction-pool/src/identifier.rs L7）。 | `identifier.rs` L5–L8 | 行の内容 |  |
+| 本文・図 | 用語「SenderId」#2 | プールの中では、取引をこの番号と nonce の組（TransactionId、crates/transaction-pool/src/identifier.rs L92–L97）で見分けます。 | `identifier.rs` L87–L97 | 行の内容 |  |
+| 本文・図 | まとめの問い#1 | 口座の nonce が5のとき、nonce 6 の取引だけが届いた。 | まとめの問いの前提（口座の nonce 5、届いた取引の nonce 6） | 教材の範囲 |  |
+| 本文・図 | まとめの問い#2 | この取引はどの SubPool に入る？ そのあと nonce 5 の取引が届くと、どの行で何が変わる？ | まとめの問い（流れ1と流れ2で答える） | 教材の範囲 |  |
+| 本文・図 | まとめの答え#1 | 6 は 5 が抜けているので抜けなしの旗が立たず、上位4つの旗がそろわないので Queued です（流れ1の2段目の L199）。 | `identifier.rs` L109–L111（前に要る取引は nonce 5）、`pool/txpool.rs` L2157（旗を立てない）、`pool/state.rs` L20、L43、L199 | 行の内容 |  |
+| 本文・図 | まとめの答え#2 | 5 が届くと、プールは送り主の取引を nonce 5 からたどり、5 と 6 に抜けなしの旗を立てます（流れ2の2段目の L2252）。 | `pool/txpool.rs` L2241–L2243、L2247、L2252 | 続き（同じ `insert_tx`） |  |
+| 本文・図 | まとめの答え#3 | 5 が残高と手数料の旗もそろえて Pending になり（流れ2の2段目の L2260・L2274）、6 のほかの旗もそろっていれば、6 は Pending へ移ります。 | `pool/txpool.rs` L2255–L2265（残高）、L2274 → L1795–L1803（手数料）、L2277–L2278、L2285–L2286（6 の移動を記録）、L847、L849 | 呼び出し（L2274） |  |
+| 本文・図 | まとめの答え#4 | 5 が Pending にならなければ、6 には前の取引の旗が立たず、Queued のままです（流れ2の2段目の L2268–L2269）。 | `pool/txpool.rs` L2157–L2160（6 が届いたときは前の取引の旗を立てない）、L2268–L2269、L2278、`pool/state.rs` L18、L43、L199 | 行の内容 | 変えた |
+| 本文・図 | まとめの答え#5 | nonce 5 の取引がブロックに入って口座の nonce が6に進んだときは、ブロックの後の見直しが 6 に同じ旗を立てます（流れ2の3段目の L1687–L1688）。 | `pool/txpool.rs` L1674、L1685–L1689（口座の nonce が 6 なら 6 に ancestor がない）。呼ばれる道は L741 → L686 → L1609 または L1616 | 関連 |  |
+| 本文・図 | 図 subpool：title | TxPool の中の SubPool と、移る主な条件 | `pool/state.rs` L146–L158、L192–L203 | 行の内容 |  |
+| 本文・図 | 図 subpool：caption#1 | 矢印は、ほかの旗がそろっている場合の主な移動です。 | 下の各矢印の行。手数料だけを見直す道（`pool/txpool.rs` L336–L344、`pool/pending.rs` L242–L248）は要点3と流れ3の4・5段目で読む | 教材の範囲 |  |
+| 本文・図 | 図 subpool：queued | Queued｜上位4つの旗のどれかが欠けている @txpool:subpool-from L199 | `pool/state.rs` L199、L43（BASE_FEE_POOL_BITS は上位4つの旗）、L18–L27。上位4つのどれかが欠ければ、下位の旗がそろっても L43 の値より小さい | 行の内容 | 変えた |
+| 本文・図 | 図 subpool：pending | Pending｜条件の旗がすべてそろっている @txpool:subpool-from L194 | `pool/state.rs` L194、L41、L59 | 呼び出し（L194 → L58） |  |
+| 本文・図 | 図 subpool：basefee | BaseFee｜手数料の旗だけが欠けている @txpool:subpool-from L202 | `pool/state.rs` L202、L43。blob 取引でない取引の blob の旗は常に立つ（`pool/txpool.rs` L2151、L1809–L1810、L352–L353 のコメント） | 行の内容 |  |
+| 本文・図 | 図 subpool：blob | Blob｜Pending でない blob 取引（このレッスンでは扱わない） @txpool:subpool-from L196 | `pool/state.rs` L196–L198 | 行の内容 |  |
+| 本文・図 | 図 subpool：e-gap-arrive | 抜けていた nonce の取引が届いた @txpool:insert-loop L2252 | `pool/txpool.rs` L2252 | 行の内容 |  |
+| 本文・図 | 図 subpool：e-gap-block | ブロックの後、抜けが埋まった @txpool:update-txs L1688 | `pool/txpool.rs` L1688 | 行の内容 |  |
+| 本文・図 | 図 subpool：e-balance-up | ブロックの後、残高が足りた @txpool:update-txs L1695 | `pool/txpool.rs` L1695（口座の次の取引）。後ろの取引は L1756 | 行の内容 |  |
+| 本文・図 | 図 subpool：e-balance-down | ブロックの後、残高が足りない @txpool:update-txs L1693 | `pool/txpool.rs` L1693（口座の次の取引）。後ろの取引は L1754 | 行の内容 |  |
+| 本文・図 | 図 subpool：e-parked | ブロックの後、前の取引が Pending でない @txpool:update-txs-next L1762 | `pool/txpool.rs` L1762、L1719、L1770 | 行の内容 |  |
+| 本文・図 | 図 subpool：e-fee-up | base fee が上がり、上限に届かない @txpool:tx-fees L1801 | `pool/txpool.rs` L1801 | 行の内容 |  |
+| 本文・図 | 図 subpool：e-fee-down | base fee が下がり、上限に届く @txpool:tx-fees L1798 | `pool/txpool.rs` L1798 | 行の内容 |  |
+| 本文・図 | 図 block：title | ブロックが来たとき、プールが見直すまで | `crates/engine/tree/src/tree/mod.rs` L2907 から `pool/txpool.rs` L745 まで（下の各部分） | 行の内容 |  |
+| 本文・図 | 図 block：caption#1 | 実線の矢印は関数の呼び出し、点線の矢印は返事を待たない通知です。 | 実線：`maintain.rs` L508、`lib.rs` L860、`pool/mod.rs` L544。点線：`crates/engine/tree/src/tree/mod.rs` L2907、`crates/chain-state/src/in_memory.rs` L539 | 呼び出し、通知 |  |
+| 本文・図 | 図 block：caption#2 | TxPool の中の 1、2、3 は、一つの関数の中の順番です。 | `pool/txpool.rs` L712–L748（L725、L741、L745 は on_canonical_state_change の中） | 行の内容 |  |
+| 本文・図 | 図 block：tree | 履歴を進める部品｜採用中の履歴を新しいブロックへ進め、通知する（engine tree） @txpool:tree-notify L2899 | `crates/engine/tree/src/tree/mod.rs` L2898–L2900、L2907。英語名は crate のパス `crates/engine/tree` | 行の内容 |  |
+| 本文・図 | 図 block：maint | プールの見直し役｜通知を受け取り、次のブロックの base fee、変わった口座、ブロックに入った取引を集める（txpool maintenance task） @txpool:maintain-commit L439 | `maintain.rs` L260、L439、L444–L447、L482–L489。英語名は `crates/node/builder/src/components/pool.rs` L282 | 行の内容 |  |
+| 本文・図 | 図 block：pool | Pool → PoolInner｜プールの窓口 Pool が、受け取った更新を中身の PoolInner へそのまま渡す @txpool:pool-forward L860 | `lib.rs` L859–L860、L351–L352 | 呼び出し |  |
+| 本文・図 | 図 block：prune | 1. 取引を消す｜ブロックに入った取引 @txpool:canonical-prune L725 | `pool/txpool.rs` L724–L728 | 呼び出し（L725 → L1182） |  |
+| 本文・図 | 図 block：accounts | 2. 口座と base fee で付け直す｜口座が変わった送り主の取引の旗を、nonce・残高・新しい base fee で付け直して移す。条件によっては、ほかの送り主の取引も見直す @txpool:canonical-fees L741 | `pool/txpool.rs` L741 → L686 → L1598–L1623（L1605–L1606：last_full_update_fees と違うか、変わった送り主が多ければ L1609 で全取引。ほかは L1614–L1621 で変わった送り主だけ）、L1674–L1696・L1751–L1757（nonce と残高は変わった送り主だけ）、L1714、L1768（新しい base fee）、L695・L700（移す） | 呼び出し（L741 → L681） | 変えた |
+| 本文・図 | 図 block：fees | 3. 前の base fee と比べる｜base fee か blob fee が前と違えば、update_basefee などを呼ぶ @txpool:canonical-fees L745 | `pool/txpool.rs` L745 → L661、L671、L675 | 呼び出し（L745 → L652） |  |
+| 本文・図 | 図 block：e-notify | 通知（返事を待たない） @txpool:tree-notify L2907 | `crates/engine/tree/src/tree/mod.rs` L2907、`crates/chain-state/src/in_memory.rs` L537–L539 | 通知 |  |
+| 本文・図 | 図 block：e-call-pool | 呼ぶ @txpool:maintain-update L508 | `maintain.rs` L508、`lib.rs` L859 | 呼び出し |  |
+| 本文・図 | 図 block：e-call-txpool | 書き換える権利を取って呼ぶ @txpool:inner-forward L544 | `pool/mod.rs` L544、L151 | 呼び出し |  |
+| 本文・図 | 流れ1の題 | TxState の旗から、SubPool を決める | `pool/state.rs` L16–L43、L57–L60、L192–L203 | 行の内容 |  |
+| 本文・図 | 流れ2の題 | 取引が届いたときと、ブロックの後に、nonce の抜け・残高・前の取引で旗を付け直す | `pool/txpool.rs` L2113–L2304、L1674–L1774 | 行の内容 |  |
+| 本文・図 | 流れ3の題 | 手数料の旗を付け直す（手数料だけを見直す道は3段目から） | `pool/txpool.rs` L1598–L1623、L1794–L1803、L395–L416、L332–L348、`pool/pending.rs` L228–L261。3段目からの道は `maintain.rs` L158、L474 から入る | 行の内容 |  |
+| 本文・図 | 流れ4の題 | ブロックが来たという通知から、TxPool の見直しまで | `crates/engine/tree/src/tree/mod.rs` L2898–L2907 から `pool/txpool.rs` L712–L746 まで（流れ4の各段） | 通知、呼び出し |  |
+| 6 txstate（`pool/state.rs`） | 導入#1（題「TxState の旗」） | 取引ごとに、条件を1ビットずつ記録します。 | L16–L35（旗はそれぞれ1ビット） | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | 導入#2 | 上に書かれた旗ほど、2進数の上位の桁です。 | L18（0b10000000）から L35（0b00000100） | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | L18#1（見出し「前の取引がすべて Pending」） | 同じ送り主の、前の nonce の取引がすべて Pending のとき1です（L17）。 | L17。前の nonce の取引は `identifier.rs` L89–L90 | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | L20#1（見出し「nonce の抜けがない」） | 口座の次の nonce の取引か、前の nonce の取引がすべてプールにあるとき1です（L19）。 | L19 | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | L25#1（見出し「残高で払える」） | この取引と前の nonce の取引の最大費用の合計を、残高で払えるとき1です（L23–L24）。 | L23–L24 | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | L27#1（見出し「ガスの上限に収まる」） | L26 のコメントは、gas limit がブロックの gas limit より小さいとき1、と書いています。 | L26 | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | L27#2 | 立てる行は、取引をプールに入れるときの流れ2の1段目の L2128 です。 | `pool/txpool.rs` L2128（テストを除き、この旗を立てる行はここだけ） | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | L31#1（見出し「手数料の上限が base fee に届く」） | L30 のコメントは、手数料の上限（maxFeePerGas）が次のブロックの条件を満たすとき1、と書いています。 | L30。pending は次のブロック（`traits.rs` L1971–L1974） | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | L31#2 | このレッスンでは、流れ2の1段目の L2169、流れ3の2段目の L1798・L1801、流れ3の4段目の L340 で立てたり外したりします。 | `pool/txpool.rs` L2168–L2169、L1798、L1801、L340。ほかに L282、L303、L364 でも立てたり外したりするが、このレッスンの場面にない | 行の内容 | 変えた |
+| 6 txstate（`pool/state.rs`） | L35#1（見出し「blob の手数料の上限が届く」） | blob 取引だけに関係する旗です（L32）。 | L32 | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | L35#2 | blob 取引でない取引には、プールに入れるときに立てます（流れ2の1段目の L2150–L2151）。 | `pool/txpool.rs` L2149–L2151 | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | L41#1（見出し「Pending の条件」） | L18–L35 の6つの旗です。 | L41 | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | L41#2 | L39 は blob 取引かどうかの印で、条件の旗ではありません。 | L36–L39、L41 | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | L41#3 | Pending でない blob 取引を Blob に分けるのに使います（次の場面の L196）。 | L64–L65（is_blob）、L196 | 行の内容 |  |
+| 6 txstate（`pool/state.rs`） | L43#1（見出し「Queued と BaseFee の分かれ目」） | 上位4つの旗（L18–L27）です。 | L43 | 行の内容 |  |
+| 7 subpool-from（`pool/state.rs`） | つながり | state.into() の行（流れ2の1段目の L2177 など）で使われます。 | `pool/txpool.rs` L2177、L2277、L341、L1784 | 関連 |  |
+| 7 subpool-from（`pool/state.rs`） | 導入#1（題「TxState から SubPool を決める」） | 上から順に調べて、SubPool を返します。 | L194–L203 | 行の内容 |  |
+| 7 subpool-from（`pool/state.rs`） | L194#1（見出し「Pending」） | 条件の旗（前の場面の L41）がすべて立っていれば Pending です。 | L194、L41 | 呼び出し（L194 → L58） |  |
+| 7 subpool-from（`pool/state.rs`） | L199#1（見出し「Queued か BaseFee か」） | blob 取引は L196 で先に Blob に分けます。 | L196–L198 | 行の内容 |  |
+| 7 subpool-from（`pool/state.rs`） | L199#2 | 残りは、上位4つの旗（前の場面の L43）のどれかが欠ければ Queued、そろえば BaseFee（L202）です。 | L199–L202、L43 | 行の内容 |  |
+| 8 is-pending（`pool/state.rs`） | つながり | 呼び出し：L194 `value.is_pending()` | L194 | 呼び出し |  |
+| 8 is-pending（`pool/state.rs`） | 導入#1（題「is_pending：旗がすべてそろっているか」） | TxState の旗を、2進数の1つの値として比べます。 | L59（bits() の比較） | 行の内容 |  |
+| 8 is-pending（`pool/state.rs`） | L59#1（見出し「条件の旗がすべて立っているか」） | PENDING_POOL_BITS（流れ1の1段目の L41）の6つの旗は、上位の6桁です。 | L41、L18–L35（0b10000000 から 0b00000100 までの6桁） | 行の内容 |  |
+| 8 is-pending（`pool/state.rs`） | L59#2 | どれか1つでも欠けると、値がこれより小さくなります。 | L59。上位6桁の下は L39 の 0b00000010 だけ | 行の内容 |  |
+| 9 insert-state（`pool/txpool.rs`） | 導入#1（題「届いた取引の、最初の旗」） | 検証を通った取引（L2115）をプールに入れる関数 insert_tx です。 | L2113、L2115（ValidPoolTransaction） | 行の内容 |  |
+| 9 insert-state（`pool/txpool.rs`） | 導入#2 | 旗のない状態（L2124）から、この時点で分かる旗を立てます。 | L2124（`pool/state.rs` L15 の Default は空）、L2128–L2169 | 行の内容 |  |
+| 9 insert-state（`pool/txpool.rs`） | L2121#1（見出し「検査と Result の ?」） | ensure_valid が Err を返せば（このファイルの L1993）、Result の ? で、insert_tx はここでそのエラーを返して終わります。 | L2121（末尾の Result の ?）、L1989–L1993（ensure_valid は Result<_, InsertErr<T>> を返す）、L2118 → L2414（insert_tx も Result<InsertOk<T>, InsertErr<T>> を返す） | 行の内容 | 変えた |
+| 9 insert-state（`pool/txpool.rs`） | L2128#1（見出し「ガスの旗」） | L2121 の検査（ensure_valid）を通った取引に立てます。 | L2121、L2128 | 行の内容 |  |
+| 9 insert-state（`pool/txpool.rs`） | L2128#2 | L2127 のコメントは、検査の後なのでブロックの gas limit を超えない、と書いています。 | L2127 | 行の内容 |  |
+| 9 insert-state（`pool/txpool.rs`） | L2132#1（見出し「前の取引（ancestor）」） | L2130–L2131 のコメントは、送り主の次の取引なら None になる、と書いています。 | L2130–L2131、`identifier.rs` L105–L111 | 行の内容 |  |
+| 9 insert-state（`pool/txpool.rs`） | L2151#1（見出し「blob の手数料の旗」） | blob 取引でない取引に立てます。 | L2140、L2149–L2151 | 行の内容 |  |
+| 9 insert-state（`pool/txpool.rs`） | L2151#2 | L2150 のコメントは、常に条件を満たす、と書いています。 | L2150 | 行の内容 |  |
+| 9 insert-state（`pool/txpool.rs`） | L2157#1（見出し「送り主の次の取引か」） | ancestor がない（L2156）なら、抜けなしの旗と、前の取引がすべて Pending の旗を立てます（L2158–L2159）。 | L2156–L2159 | 行の内容 |  |
+| 9 insert-state（`pool/txpool.rs`） | L2157#2 | あれば、どちらも立てません。 | L2157–L2160（else がない） | 行の内容 |  |
+| 9 insert-state（`pool/txpool.rs`） | L2168#1（見出し「手数料の旗」） | 手数料の上限が、次のブロックの base fee（pending_fees.base_fee）以上なら立てます。 | L2163、L2168–L2169。pending_fees は次のブロックの値（`traits.rs` L1971–L1974） | 行の内容 |  |
+| 9 insert-state（`pool/txpool.rs`） | L2177#1（見出し「仮の SubPool」） | 旗から決めます（流れ1の2段目）。 | L2177、`pool/state.rs` L192–L203 | 呼び出し（state.into()） |  |
+| 9 insert-state（`pool/txpool.rs`） | L2177#2 | 残高の旗はまだないので Queued（blob 取引は Blob）です。 | L2124–L2169（ENOUGH_BALANCE を立てない）、`pool/state.rs` L43、L196、L199 | 行の内容 |  |
+| 9 insert-state（`pool/txpool.rs`） | L2177#3 | 口座の nonce からこの取引まで nonce が続いていれば、次の場面のループで付け直します（次の場面の L2282）。 | L2243–L2248、L2280–L2282 | 続き |  |
+| 9 insert-state（`pool/txpool.rs`） | L2177#4 | 続いていなければ、この旗のまま入ります（次の場面の L2304）。 | L2247–L2248、L2304 | 続き |  |
+| 10 insert-loop（`pool/txpool.rs`） | つながり | 同じ関数 insert_tx の、後の部分 | L2113 から L2304 まで同じ insert_tx | 続き |  |
+| 10 insert-loop（`pool/txpool.rs`） | 導入#1（題「送り主の取引を nonce の順にたどる」） | 口座の nonce の取引から、同じ送り主の取引を1つずつたどり（L2243）、旗と SubPool を付け直します。 | L2241–L2243、L2252–L2277 | 行の内容 |  |
+| 10 insert-loop（`pool/txpool.rs`） | 導入#2 | すでにプールにある取引も対象です（L2241–L2242）。 | L2241–L2242 | 行の内容 |  |
+| 10 insert-loop（`pool/txpool.rs`） | L2247#1（見出し「抜けがあれば止める」） | 次に来るはずの nonce（L2295 で1つ進めます）と違えば抜けがあるので、そこから後ろは見ません。 | L2234、L2246–L2248、L2295 | 行の内容 |  |
+| 10 insert-loop（`pool/txpool.rs`） | L2252#1（見出し「抜けなしの旗」） | ここまで nonce が続いているので立てます。 | L2251–L2252 | 行の内容 |  |
+| 10 insert-loop（`pool/txpool.rs`） | L2260#1（見出し「残高の旗」） | 前の取引までの費用に、この取引の費用を足した合計（L2258、このファイルの L2485）が残高を超えれば外し（L2262）、超えなければ立てます（L2264）。 | L2255–L2265、L2484–L2486 | 行の内容 |  |
+| 10 insert-loop（`pool/txpool.rs`） | L2268#1（見出し「前の取引が Pending か」） | 前の取引が Pending でなければ、前の取引の旗を外します（L2269）。 | L2239、L2268–L2269、L2278 | 行の内容 |  |
+| 10 insert-loop（`pool/txpool.rs`） | L2268#2 | 外れると、blob 取引でなければ Queued です（流れ1の2段目の L199）。 | `pool/state.rs` L43、L196、L199 | 行の内容 |  |
+| 10 insert-loop（`pool/txpool.rs`） | L2274#1（見出し「手数料の旗」） | 次のブロックの base fee で付け直します（流れ3の2段目）。 | L2231（pending_fees）、L2274 → L1795–L1803 | 呼び出し |  |
+| 10 insert-loop（`pool/txpool.rs`） | L2277#1（見出し「SubPool を決め直す」） | 付け直した旗から決めます。 | L2276–L2277 | 行の内容 |  |
+| 10 insert-loop（`pool/txpool.rs`） | L2278#1（見出し「次の取引のために」） | この取引が Pending でなければ、次の取引では L2268 の条件が成り立ちます。 | L2278、L2268 | 行の内容 |  |
+| 10 insert-loop（`pool/txpool.rs`） | L2282#1（見出し「届いた取引の旗」） | 届いた取引自身の旗は、ここで state に記録します。 | L2280–L2282 | 行の内容 |  |
+| 10 insert-loop（`pool/txpool.rs`） | L2286#1（見出し「移動を記録する」） | すでにプールにあった取引の SubPool が変われば記録します。 | L2283–L2291 | 行の内容 |  |
+| 10 insert-loop（`pool/txpool.rs`） | L2286#2 | 移動は呼び出し元の TxPool::add_transaction が行います（このファイルの L847、L849）。 | L787、L833、L847、L849 | 呼び出し（L833 の結果を L847、L849 が処理） |  |
+| 10 insert-loop（`pool/txpool.rs`） | L2304#1（見出し「届いた取引の行き先」） | move_to は、ループが届けば L2282 で記録した旗から、届かなければ最初の旗（前の場面）から決まります。 | L2282、L2304、L2177 | 行の内容 |  |
+| 11 update-txs（`pool/txpool.rs`） | つながり | このファイルの L1609・L1616 の AllTransactions::update が呼びます。 | L1609、L1616、L1640 | 関連 |  |
+| 11 update-txs（`pool/txpool.rs`） | 導入#1（題「ブロックの後に、旗を付け直す」） | update_txs は、送り主ごとに最初の取引から見ます。 | L1660、L1710、L1713、L1723–L1727 | 行の内容 |  |
+| 11 update-txs（`pool/txpool.rs`） | L1687#1（見出し「送り主の次の取引になった」） | 口座が変わった送り主で（L1674）、前の取引（ancestor）がなければ、送り主の次の取引です。 | L1674（changed_accounts にある送り主だけ）、L1685–L1687（L1686 のコメント） | 行の内容 | 変えた |
+| 11 update-txs（`pool/txpool.rs`） | L1687#2 | 抜けなしの旗と前の取引の旗を立てます（L1688–L1689）。 | L1688–L1689 | 行の内容 |  |
+| 11 update-txs（`pool/txpool.rs`） | L1691#1（見出し「残高の旗」） | 費用がブロックの後の残高（info.balance）を超えれば外し（L1693）、超えなければ立てます（L1695）。 | L1674、L1691–L1695 | 行の内容 |  |
+| 11 update-txs（`pool/txpool.rs`） | L1705#1（見出し「まだ抜けがある」） | この送り主の取引は付け直さず、次の送り主へ進みます。 | L1704–L1707、L1661–L1668 | 行の内容 |  |
+| 11 update-txs（`pool/txpool.rs`） | L1714#1（見出し「手数料の旗」） | 次のブロックの base fee で付け直します（流れ3の2段目）。 | L1714 → L1795–L1803。pending_fees は L1603 から | 呼び出し |  |
+| 11 update-txs（`pool/txpool.rs`） | L1716#1（見出し「移動を記録する」） | SubPool が変われば記録します。 | L1715–L1716、L1782–L1791 | 呼び出し |  |
+| 11 update-txs（`pool/txpool.rs`） | L1716#2 | 記録を見て取引を移すのは update_accounts です（このファイルの L686、L695・L700）。 | L686、L695、L700 | 呼び出し |  |
+| 11 update-txs（`pool/txpool.rs`） | L1719#1（見出し「後ろの取引のために」） | この取引が Pending でなければ、後ろの取引の、前の取引の旗を外します（次の場面の L1761）。 | L1718–L1719、L1761–L1762 | 行の内容 |  |
+| 12 update-txs-next（`pool/txpool.rs`） | つながり | 同じ関数 update_txs の、後の部分 | L1640 から L1774 まで同じ update_txs | 続き |  |
+| 12 update-txs-next（`pool/txpool.rs`） | 導入#1（題「後ろの nonce の取引を付け直す」） | 続く取引を、nonce の順に見ます（L1727）。 | L1726–L1727、L1733 | 行の内容 |  |
+| 12 update-txs-next（`pool/txpool.rs`） | L1733#1（見出し「後ろの取引も続いているか」） | 直前の取引の nonce + 1（L1724、L1743）と同じなら、抜けなしの旗を立てます（L1735）。 | L1724、L1733–L1735、L1743 | 行の内容 |  |
+| 12 update-txs-next（`pool/txpool.rs`） | L1733#2 | 違えば、この送り主の残りは付け直しません（L1738–L1739）。 | L1736–L1739 | 行の内容 |  |
+| 12 update-txs-next（`pool/txpool.rs`） | L1751#1（見出し「残高の旗」） | 口座がブロックで変わった送り主なら、前の取引までの費用にこの取引の費用を足した合計（L1748）と残高を比べて、残高の旗を付け直します（L1752–L1757）。 | L1745–L1757、L2484–L2486 | 行の内容 |  |
+| 12 update-txs-next（`pool/txpool.rs`） | L1761#1（見出し「前の取引が Pending か」） | 前の取引が Pending でなければ、前の取引の旗を外します（L1762）。 | L1761–L1762 | 行の内容 |  |
+| 12 update-txs-next（`pool/txpool.rs`） | L1761#2 | blob 取引でなければ Queued へ移ります（流れ1の2段目の L199）。 | `pool/state.rs` L43、L196、L199 | 行の内容 |  |
+| 12 update-txs-next（`pool/txpool.rs`） | L1768#1（見出し「手数料の旗」） | 次のブロックの base fee で付け直します（流れ3の2段目）。 | L1768 → L1795–L1803 | 呼び出し |  |
+| 12 update-txs-next（`pool/txpool.rs`） | L1769#1（見出し「移動を記録する」） | SubPool が変われば記録します。 | L1769、L1782–L1791 | 呼び出し |  |
+| 12 update-txs-next（`pool/txpool.rs`） | L1770#1（見出し「次の取引のために」） | この取引が Pending かどうかを、次の取引の L1761 で使います。 | L1770、L1761 | 行の内容 |  |
+| 13 fees-all（`pool/txpool.rs`） | 導入#1（題「どの取引を付け直すか」） | AllTransactions::update（L1598）です。 | L1495（AllTransactions の impl）、L1598 | 行の内容 |  |
+| 13 fees-all（`pool/txpool.rs`） | 導入#2 | ブロックが来たときは、update_accounts が呼びます（このファイルの L741、L686）。 | L741 → L681、L686 | 呼び出し |  |
+| 13 fees-all（`pool/txpool.rs`） | L1605#1（見出し「すべての取引を付け直すか」） | 次のブロックの base fee などが、前にすべての取引を付け直したとき（last_full_update_fees）と違えば、すべての取引を付け直します。 | L1605、L1608–L1610。pending_fees は次のブロックの値（`traits.rs` L1971–L1974） | 行の内容 |  |
+| 13 fees-all（`pool/txpool.rs`） | L1605#2 | 変わった送り主が多いときも同じです（L1606、このファイルの L1628–L1633）。 | L1606、L1628–L1633 | 呼び出し |  |
+| 13 fees-all（`pool/txpool.rs`） | L1609#1（見出し「すべての取引」） | update_txs（流れ2の3段目）に、プールのすべての取引を渡します。 | L1609（self.txs.iter_mut()） | 呼び出し |  |
+| 13 fees-all（`pool/txpool.rs`） | L1616#1（見出し「変わった送り主だけ」） | どちらでもなければ、口座がブロックで変わった送り主の取引だけを付け直します（L1612–L1613）。 | L1611–L1621（L1612–L1613 のコメント） | 呼び出し |  |
+| 14 tx-fees（`pool/txpool.rs`） | つながり | 前の場面からは直接呼ばず、update_txs が取引ごとに呼びます（流れ2の3段目の L1714、流れ2の4段目の L1768）。 | 前の場面 `pool/txpool.rs` L1598–L1623 は update_tx_fees を呼ばない（L1609、L1616 は update_txs）。L1714、L1768（ほかに L2274） | 関連 | 変えた |
+| 14 tx-fees（`pool/txpool.rs`） | 導入#1（題「update_tx_fees：手数料の旗」） | 上限（L1796 の左）を base fee（右）と比べます。 | L1796 | 行の内容 |  |
+| 14 tx-fees（`pool/txpool.rs`） | L1798#1（見出し「上限が base fee 以上なら立てる」） | base fee が下がって上限に届けば、ここで立ちます。 | L1796–L1798 | 行の内容 |  |
+| 14 tx-fees（`pool/txpool.rs`） | L1798#2 | ほかの旗が変わらなければ、BaseFee の取引は Pending へ移ります（流れ1の2段目の L194）。 | `pool/state.rs` L41、L43、L194、L199–L202。BaseFee の取引は blob 取引でなく blob の旗を持つ（L352–L353 のコメント） | 行の内容 |  |
+| 14 tx-fees（`pool/txpool.rs`） | L1801#1（見出し「届かなければ外す」） | base fee が上がって上限に届かなくなれば、ここで外れます。 | L1800–L1801 | 行の内容 |  |
+| 14 tx-fees（`pool/txpool.rs`） | L1801#2 | ほかの旗が変わらなければ、Pending の取引は、blob 取引でなければ BaseFee へ移ります（流れ1の2段目の L196・L202）。 | `pool/state.rs` L41、L43、L196、L202 | 行の内容 |  |
+| 15 set-block-info（`pool/txpool.rs`） | つながり | 手数料だけを見直す道です。 | L400 から L413。口座と取引を受け取らない（L400、`traits.rs` L1964–L1981） | 関連 |  |
+| 15 set-block-info（`pool/txpool.rs`） | 導入#1（題「手数料とブロックの情報を変える」） | 受け取るのは BlockInfo だけで（L400）、変わった口座とブロックに入った取引は受け取りません。 | L400、`traits.rs` L1964–L1981（BlockInfo の項目は、ブロックのハッシュと番号、gas limit、base fee、blob fee） | 行の内容 |  |
+| 15 set-block-info（`pool/txpool.rs`） | L400#1（見出し「呼ばれるとき」） | 見直し役が、起動したとき（crates/transaction-pool/src/maintain.rs L158）と、ブロックがプールの最後に見たブロックから離れすぎていたとき（流れ4の4段目の L474）に呼びます。 | `maintain.rs` L158（L185 の loop の前）、L474。テストを除くと、呼ぶ行はこの二つ | 呼び出し |  |
+| 15 set-block-info（`pool/txpool.rs`） | L400#2 | 間に Pool（crates/transaction-pool/src/lib.rs L856）と PoolInner（crates/transaction-pool/src/pool/mod.rs L212）を通ります。 | `lib.rs` L854–L856、`pool/mod.rs` L211–L212 | 呼び出し |  |
+| 15 set-block-info（`pool/txpool.rs`） | L404#1（見出し「base fee を変える」） | 新しい base fee（info.pending_basefee）を渡して、update_basefee を呼びます（次の場面）。 | L404、L322。pending_basefee は次のブロックの値（`traits.rs` L1971–L1975） | 呼び出し |  |
+| 15 set-block-info（`pool/txpool.rs`） | L407#1（見出し「blob fee を変える」） | blob fee があれば、update_blob_fee を呼びます（L408）。 | L407–L408 | 呼び出し |  |
+| 15 set-block-info（`pool/txpool.rs`） | L407#2 | このレッスンでは扱いません。 | 教材の範囲 | 教材の範囲 |  |
+| 15 set-block-info（`pool/txpool.rs`） | L413#1（見出し「ブロックの情報を記録する」） | 最後に見たブロックの番号とハッシュ、ブロックの gas limit、base fee と、あれば blob fee を記録します（このファイルの L1554–L1573）。 | L413 → L1554–L1573（blob fee は L1570 で、あるときだけ） | 呼び出し |  |
+| 16 update-basefee（`pool/txpool.rs`） | つながり | 呼び出し：L404 `self.update_basefee` | L404 | 呼び出し |  |
+| 16 update-basefee（`pool/txpool.rs`） | 導入#1（題「base fee が上がったとき」） | update_basefee のうち、base fee が上がったときの分岐です（L333 のコメント）。 | L322、L332–L333 | 行の内容 |  |
+| 16 update-basefee（`pool/txpool.rs`） | L335#1（見出し「Pending から外す取引」） | 新しい base fee で Pending から外す取引を受け取ります（次の場面）。 | L333 のコメント、L335。`pool/pending.rs` L214 のコメント（the new base fee）、L222 | 呼び出し |  |
+| 16 update-basefee（`pool/txpool.rs`） | L341#1（見出し「外した取引の SubPool」） | 受け取った取引すべての手数料の旗を外し（L340）、旗から SubPool を決め直して入れます（L344）。 | L336–L344 | 行の内容 |  |
+| 16 update-basefee（`pool/txpool.rs`） | L341#2 | Pending にあった取引なので、blob 取引でなければ BaseFee です（流れ1の2段目の L196・L202）。 | L335（Pending から外した取引）、`pool/state.rs` L41、L43、L196、L202 | 行の内容 |  |
+| 17 pending-basefee（`pool/pending.rs`） | つながり | 呼び出し：L335 `self.pending_pool.update_base_fee` | `pool/txpool.rs` L335 | 呼び出し |  |
+| 17 pending-basefee（`pool/pending.rs`） | 導入#1（題「Pending から外す取引を選ぶ」） | Pending の取引をすべて取り出し、新しい base fee を払える取引だけを戻します。 | L230–L231、L235、L249–L259。新しい base fee は L214 のコメント | 行の内容 |  |
+| 17 pending-basefee（`pool/pending.rs`） | 導入#2 | 前の取引が外れれば、いっしょに外します（L242–L248）。 | L242–L248 | 行の内容 |  |
+| 17 pending-basefee（`pool/pending.rs`） | L231#1（見出し「すべて取り出す」） | 送り主ごとに、nonce の小さい順に取り出します（このファイルの L270）。 | L231、L270 | 行の内容 |  |
+| 17 pending-basefee（`pool/pending.rs`） | L235#1（見出し「払えない取引」） | 手数料の上限が新しい base fee より低ければ、外す取引（removed）に入れます。 | L235–L238 | 行の内容 |  |
+| 17 pending-basefee（`pool/pending.rs`） | L235#2 | 比べ方は流れ3の2段目の L1796 と同じです。 | L235、`pool/txpool.rs` L1796 | 行の内容 |  |
+| 17 pending-basefee（`pool/pending.rs`） | L242#1（見出し「後ろの nonce の取引も外す」） | 同じ送り主の残りの取引は、自分の上限が足りていても、いっしょに外します（L246）。 | L242–L248（上限を比べない） | 行の内容 |  |
+| 17 pending-basefee（`pool/pending.rs`） | L242#2 | L240–L241 のコメントは、依存する取引（crates/transaction-pool/src/identifier.rs L90）をすべて外すこと、そうすれば送り主ごとに記録する最後の取引（highest）が正しく保たれることを書いています。 | L240–L241、L270–L274（highest）、`identifier.rs` L89–L90 | 行の内容 |  |
+| 17 pending-basefee（`pool/pending.rs`） | L251#1（見出し「払える取引は戻す」） | 新しい base fee での優先度を計算し直して、Pending に戻します（L259）。 | L250–L251、L259 | 行の内容 |  |
+| 18 tree-notify（`crates/engine/tree/src/tree/mod.rs`） | 導入#1（題「採用中の履歴を進め、通知する」） | on_canonical_chain_update（このファイルの L2876）の中で、採用中の履歴（採用したブロックの並び）の先端を、新しいブロックへ進めます。 | L2876、L2898–L2900 | 行の内容 |  |
+| 18 tree-notify（`crates/engine/tree/src/tree/mod.rs`） | L2899#1（見出し「採用中の履歴を進める」） | メモリー上の、採用中の履歴と状態を新しいブロックまで進め（L2898 のコメント）、L2900 で先端を記録します。 | L2898–L2900 | 呼び出し |  |
+| 18 tree-notify（`crates/engine/tree/src/tree/mod.rs`） | L2907#1（見出し「通知する」） | 購読している部品すべてに、採用中の履歴が変わったことを知らせます（L2906 のコメント）。 | L2906–L2907 | 通知 |  |
+| 18 tree-notify（`crates/engine/tree/src/tree/mod.rs`） | L2907#2 | 送るだけで、返事は待ちません（crates/chain-state/src/in_memory.rs L537–L539）。 | `crates/chain-state/src/in_memory.rs` L537–L539（send の結果を .ok() で捨てる） | 通知 |  |
+| 19 pool-spawn（`crates/node/builder/src/components/pool.rs`） | つながり | 前の場面の L2907 が送る種類の通知の受け口を、見直し役へ渡します。 | `crates/engine/tree/src/tree/mod.rs` L2907 → `crates/chain-state/src/in_memory.rs` L538（CanonStateNotification を送る）。L278 → `crates/chain-state/src/notifications.rs` L37–L41（CanonStateNotification の Stream を受け取る口）。L286（見直し役へ渡す） | 関連 | 変えた |
+| 19 pool-spawn（`crates/node/builder/src/components/pool.rs`） | 導入#1（題「見直し役を起動し、通知の受け口を渡す」） | プールを作るとき（このファイルの L199–L202）に、見直し役をタスクとして起動します（L281–L283）。 | L199–L200（プールを作る）、L202 → L300–L312（L311）→ L268、L281–L283（L282 の名前は txpool maintenance task）。Ethereum のノードは `crates/ethereum/node/src/node.rs` L753–L755 → L164 → L178 → L187 から L199 | 呼び出し | 変えた |
+| 19 pool-spawn（`crates/node/builder/src/components/pool.rs`） | L278#1（見出し「通知の受け口」） | canonical_state_stream は、採用中の履歴が変わったという通知（CanonStateNotification）を受け取る Stream を返します（crates/chain-state/src/notifications.rs L32–L41）。 | L278、`crates/chain-state/src/notifications.rs` L32–L41 | 呼び出し |  |
+| 19 pool-spawn（`crates/node/builder/src/components/pool.rs`） | L286#1（見出し「受け口を渡す」） | L278 の受け口を見直し役に渡します。 | L278、L286 | 呼び出し |  |
+| 19 pool-spawn（`crates/node/builder/src/components/pool.rs`） | L286#2 | 見直し役は、これを events として受け取ります（crates/transaction-pool/src/maintain.rs L117、L128）。 | `maintain.rs` L114、L117、L128、L140 | 呼び出し |  |
+| 20 maintain-commit（`maintain.rs`） | つながり | 通知：L2907 `notify_canon_state(notification)` | `crates/engine/tree/src/tree/mod.rs` L2907 → `crates/chain-state/src/in_memory.rs` L539、`crates/node/builder/src/components/pool.rs` L278、L286、L260 | 通知 |  |
+| 20 maintain-commit（`maintain.rs`） | 導入#1（題「見直し役が通知を受け取る」） | プールの見直し役 maintain_transaction_pool の、Commit の分岐です。 | L125、L439 | 行の内容 |  |
+| 20 maintain-commit（`maintain.rs`） | L439#1（見出し「採用中の履歴が延びた」） | 見直し役は通知を1つずつ受け取り（このファイルの L260）、種類で分けます（このファイルの L320）。 | L256–L260、L319–L320 | 行の内容 |  |
+| 20 maintain-commit（`maintain.rs`） | L439#2 | Commit は、採用中の履歴が延びたという通知です（crates/chain-state/src/notifications.rs L91）。 | `crates/chain-state/src/notifications.rs` L91–L95 | 行の内容 |  |
+| 20 maintain-commit（`maintain.rs`） | L439#3 | もう1種類の Reorg の分岐（このファイルの L321）は、このレッスンでは扱いません。 | L321、`crates/chain-state/src/notifications.rs` L90–L111（種類は Commit と Reorg の二つ） | 行の内容 |  |
+| 20 maintain-commit（`maintain.rs`） | L446#1（見出し「次のブロックの base fee」） | 先端（tip、L441）のヘッダーから、次のブロック（tip+1）の base fee を計算します（L444）。 | L441、L444–L447 | 呼び出し |  |
+| 21 maintain-depth（`maintain.rs`） | つながり | 同じ関数 maintain_transaction_pool の、後の部分 | L125 から同じ maintain_transaction_pool の Commit の分岐（L439–L508） | 続き |  |
+| 21 maintain-depth（`maintain.rs`） | 導入#1（題「口座と取引を集める」） | 前の場面に続く、Commit の分岐の中です。 | L439、L461 | 続き |  |
+| 21 maintain-depth（`maintain.rs`） | L464#1（見出し「離れすぎているとき」） | プールが最後に見たブロックから離れすぎていれば（同期の直後など、L461–L462）、口座の変化とブロックに入った取引は渡しません。 | L461–L464、L467–L474、L479（L482–L508 に進まない） | 行の内容 |  |
+| 21 maintain-depth（`maintain.rs`） | L474#1（見出し「base fee などだけを渡す」） | 次のブロックの base fee などだけを渡し（流れ3の3段目）、この通知の処理を終えます（L479）。 | L467–L474、L479 | 呼び出し |  |
+| 21 maintain-depth（`maintain.rs`） | L483#1（見出し「変わった口座」） | ブロックで変わった口座を集めます。 | L482–L487 | 行の内容 |  |
+| 21 maintain-depth（`maintain.rs`） | L489#1（見出し「ブロックに入った取引」） | ブロックに入った取引のハッシュを集めます。 | L489 | 行の内容 |  |
+| 22 maintain-update（`maintain.rs`） | つながり | 同じ関数 maintain_transaction_pool の、後の部分 | L125 から同じ maintain_transaction_pool | 続き |  |
+| 22 maintain-update（`maintain.rs`） | 導入#1（題「集めた材料で、プールを呼ぶ」） | 集めた材料を1つにまとめ（L500）、プールを呼びます。 | L500–L508 | 呼び出し |  |
+| 22 maintain-update（`maintain.rs`） | L500#1（見出し「材料をまとめる」） | 次のブロックの base fee（L502）、変わった口座（L504）、ブロックに入った取引（L505）です。 | L501–L505 | 行の内容 |  |
+| 22 maintain-update（`maintain.rs`） | L508#1（見出し「プールを呼ぶ」） | pool は、約束（trait）TransactionPoolExt を実装した型です（このファイルの L138）。 | L127、L138 | 行の内容 |  |
+| 22 maintain-update（`maintain.rs`） | L508#2 | Ethereum のノードでは Pool です（次の場面）。 | `crates/ethereum/node/src/node.rs` L698、`lib.rs` L342、L844 | 呼び出し |  |
+| 23 pool-forward（`lib.rs`） | つながり | 呼び出し：L508 `pool.on_canonical_state_change(update)` | `maintain.rs` L508 | 呼び出し |  |
+| 23 pool-forward（`lib.rs`） | 導入#1（題「Pool から PoolInner へ渡す」） | Pool はプールの窓口で、更新を中身の PoolInner へそのまま渡します。 | L348–L352、L860 | 呼び出し |  |
+| 23 pool-forward（`lib.rs`） | L859#1（見出し「Ethereum のノードでは」） | Ethereum のノードのプール（crates/ethereum/node/src/node.rs L698）は、この Pool です（このファイルの L342）。 | `crates/ethereum/node/src/node.rs` L698、L342 | 行の内容 |  |
+| 23 pool-forward（`lib.rs`） | L860#1（見出し「PoolInner へ渡す」） | self.pool は PoolInner です（このファイルの L352）。 | L352 | 行の内容 |  |
+| 24 inner-forward（`pool/mod.rs`） | つながり | 呼び出し：L860 `self.pool.on_canonical_state_change(update)` | `lib.rs` L860 | 呼び出し |  |
+| 24 inner-forward（`pool/mod.rs`） | 導入#1（題「PoolInner が TxPool を呼ぶ」） | 材料をまとめて、TxPool を呼びます。 | L535–L541、L544 | 呼び出し |  |
+| 24 inner-forward（`pool/mod.rs`） | L541#1（見出し「変わった送り主」） | 変わった口座のうち、プールが SenderId を割り当てた送り主だけを、nonce と残高の組にします（このファイルの L248–L259）。 | L541、L248–L259（L256 で番号のない送り主を外す） | 呼び出し |  |
+| 24 inner-forward（`pool/mod.rs`） | L544#1（見出し「TxPool を呼ぶ」） | self.pool は、TxPool を入れた RwLock です（このファイルの L151）。 | L151 | 行の内容 |  |
+| 24 inner-forward（`pool/mod.rs`） | L544#2 | write() で書き換える権利を取ってから呼びます。 | L544 | 呼び出し |  |
+| 25 canonical-prune（`pool/txpool.rs`） | つながり | 呼び出し：L544 `self.pool.write().on_canonical_state_change` | `pool/mod.rs` L544 | 呼び出し |  |
+| 25 canonical-prune（`pool/txpool.rs`） | 導入#1（題「TxPool：1. ブロックに入った取引を消す」） | ブロックの情報、ブロックに入った取引、変わった送り主を受け取ります（L714–L716）。 | L712–L716 | 行の内容 |  |
+| 25 canonical-prune（`pool/txpool.rs`） | L725#1（見出し「1. ブロックに入った取引を消す」） | ブロックに入った取引を1つずつ（L724）、どの SubPool にあってもプールから消します（L722、このファイルの L1186–L1187、L1209–L1214）。 | L722、L724–L725 → L1182–L1187 → L1204–L1214 | 呼び出し |  |
+| 26 canonical-fees（`pool/txpool.rs`） | つながり | 同じ関数 on_canonical_state_change の、後の部分 | L712 から同じ on_canonical_state_change | 続き |  |
+| 26 canonical-fees（`pool/txpool.rs`） | 導入#1（題「TxPool：2. 付け直す、3. 比べる」） | 新しい base fee などを先に記録し（L737–L738）、2. で使います（前の場面の L733–L734）。 | L737–L738 → L629–L644、L733–L734 のコメント | 呼び出し |  |
+| 26 canonical-fees（`pool/txpool.rs`） | L741#1（見出し「2. 口座と base fee で付け直す」） | 変わった口座の取引の旗を付け直して移します（このファイルの L686、L695・L700）。 | L741 → L686、L695、L700 | 呼び出し |  |
+| 26 canonical-fees（`pool/txpool.rs`） | L741#2 | base fee などが、前にすべてを付け直したときと違えば、すべての取引が対象です（流れ3の1段目の L1605–L1609）。 | L1605–L1610 | 呼び出し |  |
+| 26 canonical-fees（`pool/txpool.rs`） | L745#1（見出し「3. 前の base fee と比べる」） | base fee か blob fee が前と違えば、update_basefee などを呼びます（このファイルの L661、L671・L675）。 | L745 → L661、L671、L675 | 呼び出し |  |
+| 26 canonical-fees（`pool/txpool.rs`） | L745#2 | Pending から外すのは、2. の後も Pending にある取引だけです（流れ3の4段目の L335）。 | L741 → L686、L695・L700 → L1037–L1068、L1074–L1083（2. で変わった取引は先に移す）。L745 → L671 → L335 → `pool/pending.rs` L231–L248（Pending の区画の取引だけを見る） | 呼び出し（L671 → L335） | 変えた |
+
+### 削った文と加えた文
+
+第4回・第5回評価の版と比べた（文の区切りは「。」、見出しと題と図の部品を除き、確かめの問いと答えを含む）。
+
+| | 文の数 |
+|---|---|
+| 第4回・第5回評価の版 | 201 |
+| この版 | 204 |
+| 同じ文 | 180 |
+| 同じ位置で書き換えた | 18 |
+| 削った | 3 |
+| 加えた | 6 |
+
+削った3文は、要点3の base fee の言い直し（5-12）、要点3の「後ろの nonce の取引の行き先は、道によって違います」（次の文にまとめた）、要点3の base fee が下がる側の文（4-4）である。
+加えた6文は、最初の場面の導入の流れ4への入口（5-8）、用語「nonce」の依存の文（5-1）、要点3の最後の二文（5-2）、場面9の L2121（4-12）、場面26の L745 の2文目（5-2）である。
+書き換えた18文は、要点1、要点2、要点3（4文）、要点4、確かめの答え、用語（5文）、場面6、場面11、場面14、場面19（2文）の文である。
+図の部品2つ（Queued、accounts）と、場面19の L278 の札も変えたが、この数には入れていない。
+
 ## 確かめていないこと
 
-- この版の、主張と原文の対応の独立レビュー。
+- この版の、主張と原文の対応の独立レビュー（第6回評価で行う）。
 - 上の「注意が要る点」の `txpool-lesson.md` の補正の一文（レビュー B の `needs-review`）。
   実ノードでの観察もしていない。
-- この版の AI による模擬学習（第4回評価で行う）。
+- この版の AI による模擬学習（第6回評価で行う）。
 - 人間による理解の確認（参加者は0人）。
 
-## 操作数（第3回評価の後の版）
+## 操作数（第4回・第5回評価の後の版）
+
+`docs/redesign/txpool-lesson.md` の問い P1〜P4 を、進行役一人の操作として数えた。
+P3 の根拠は、同じ文書の補正（2026-12-06）に従い、L1800–L1801 と L332–L341 の両方を出す。
+数えた版は、コミット `fb27281`、データの `dataSha256` `77f323b4ceb2f9865b56aadfd8ab7e0de283f7dc370fd37601be531ac735af4b` である。
+実行環境は Node.js v22.23.5、Playwright 1.63.0（Chromium）、ローカル版で、補助（ファイルを開く、質問する）は有効にし、スクロールバーを出して測った。
+開始状態はホームの URL で、ホームの6番目のレッスンのリンクを押して最初の場面を出すまでは数えない。
+「次へ」、図の部分や場面の名前のリンクを押す操作、ブラウザの戻るを1回と数えた。
+コードの枠はスクロールしない。
+根拠の行は、その行と下の説明が枠の中に欠けずに見えたときだけ「見えた」とした。
+P1〜P4 の手順は `local-app/test/path-figures.test.mjs` の `QUESTIONS` で、テストが毎回同じ手順を実行する。
+P4 を最初の場面のリンクから進める手順は、同じファイルの「the first scene links to 流れ4の1段目」のテストが実行する。
+
+| 問い | 1280×720 | 1920×1080 | 経路（場面の番号） |
+|---|---|---|---|
+| P1 | 2 | 2 | 次へ → 図 subpool の「Queued」→ 場面7で L192–L204 |
+| P2 | 4 | 4 | 次へ → 図の「抜けていた nonce の取引が届いた」→ 場面10で L2252 → 次へ → 場面11で L1687–L1688 → 次へ → 場面12で L1733–L1735 |
+| P3 | 2（L1800–L1801）、4（L332–L341 まで） | 同左 | 次へ → 図の「base fee が上がり、上限に届かない」→ 場面14で L1800–L1801 → 次へ → 次へ → 場面16で L332–L341 |
+| P4（図のリンク） | 11 | 11 | 次へ ×4 → 図 block の「通知（返事を待たない）」→ 場面18で L2907 → 戻る → 「呼ぶ」→ 場面22で L508 → 戻る → 「1. 取引を消す」→ 場面25で L724–L726 → 戻る → 「3. 前の base fee と比べる」→ 場面26で L741 と L745 |
+| P4（最初の場面のリンク） | 9 | 9 | 場面1の「流れ4の1段目」→ 場面18で L2907 → 次へ ×4 → 場面22で L508 → 次へ ×3 → 場面25で L724–L726 → 次へ → 場面26で L741 と L745 |
+
+すべての根拠の行が、着いたときに説明ごと欠けずに見えた。
+上限の15回を超えた問いはない。
+「次へ」だけで P4 を進めると25操作で、第3回評価の後の版と同じである。
+画面の操作数で、勉強会の参加者が理解できたことは示せない。
+人間による確認は、まだ0人である。
+
+## 以前の版の記録
+
+以下は、以前の版の記録で、当時のまま残す。
+場面の番号と範囲は、当時の版のものである。
+第4回・第5回評価の版（`985e30d`）の本文、図、場面の表は、コミット `985e30d` のこの文書にある。
+第3回評価の版（`240f318`）の本文、図、場面の表は、コミット `240f318` のこの文書にある。
+第2回評価の版（`00566a7`）の本文、図、場面の表は、コミット `0ec9005` のこの文書にある。
+
+### 操作数（第3回評価の後の版、コミット `734283d`）
 
 `docs/redesign/txpool-lesson.md` の問い P1〜P4 を、進行役一人の操作として数えた。
 P3 の根拠は、同じ文書の補正（2026-12-06）に従い、L1800–L1801 と L332–L341 の両方を出す。
@@ -557,13 +683,6 @@ P3 の根拠は、同じ文書の補正（2026-12-06）に従い、L1800–L1801
 操作の数は同じである。
 画面の操作数で、勉強会の参加者が理解できたことは示せない。
 人間による確認は、まだ0人である。
-
-## 以前の版の記録
-
-以下は、以前の版の記録で、当時のまま残す。
-場面の番号と範囲は、当時の版のものである。
-第3回評価の版（`240f318`）の本文、図、場面の表は、コミット `240f318` のこの文書にある。
-第2回評価の版（`00566a7`）の本文、図、場面の表は、コミット `0ec9005` のこの文書にある。
 
 ### 操作数（第2回評価の後の版、コミット `6b13bb0`）
 

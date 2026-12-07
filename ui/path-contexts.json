@@ -4231,7 +4231,7 @@
      "line": 31,
      "match": "const ENOUGH_FEE_CAP_BLOCK = 0b00001000;",
      "label": "手数料の上限が base fee に届く",
-     "explanation": "L30 のコメントは、手数料の上限（maxFeePerGas）が次のブロックの条件を満たすとき1、と書いています。このレッスンでは、流れ2の1段目の L2168、流れ3の2段目の L1798・L1801、流れ3の4段目の L340 で立てたり外したりします。"
+     "explanation": "L30 のコメントは、手数料の上限（maxFeePerGas）が次のブロックの条件を満たすとき1、と書いています。このレッスンでは、流れ2の1段目の L2169、流れ3の2段目の L1798・L1801、流れ3の4段目の L340 で立てたり外したりします。"
     },
     {
      "line": 35,
@@ -4319,6 +4319,12 @@
     "option"
    ],
    "lines": [
+    {
+     "line": 2121,
+     "match": "let mut transaction = self.ensure_valid(transaction, on_chain_nonce)?;",
+     "label": "検査と Result の ?",
+     "explanation": "ensure_valid が Err を返せば（このファイルの L1993）、Result の ? で、insert_tx はここでそのエラーを返して終わります。"
+    },
     {
      "line": 2128,
      "match": "state.insert(TxState::NOT_TOO_MUCH_GAS);",
@@ -4453,7 +4459,7 @@
      "line": 1687,
      "match": "if ancestor.is_none() {",
      "label": "送り主の次の取引になった",
-     "explanation": "前の取引（ancestor）がなければ、送り主の次の取引です。抜けなしの旗と前の取引の旗を立てます（L1688–L1689）。"
+     "explanation": "口座が変わった送り主で（L1674）、前の取引（ancestor）がなければ、送り主の次の取引です。抜けなしの旗と前の取引の旗を立てます（L1688–L1689）。"
     },
     {
      "line": 1691,
@@ -4752,7 +4758,7 @@
     "end": 294,
     "hash": "07604a2ffdffb69723e044fe3fda9c75b63ce05803a689c142bb4eebac2dae22"
    },
-   "intro": "プールの見直し役を、タスクとして起動します（L281–L283）。",
+   "intro": "プールを作るとき（このファイルの L199–L202）に、見直し役をタスクとして起動します（L281–L283）。",
    "terms": [
     "thread"
    ],
@@ -4970,7 +4976,7 @@
      "line": 745,
      "match": "self.apply_fee_updates(prev_base_fee, prev_blob_fee, &mut outcome);",
      "label": "3. 前の base fee と比べる",
-     "explanation": "base fee か blob fee が前と違えば、update_basefee などを呼びます（このファイルの L661、L671・L675）。"
+     "explanation": "base fee か blob fee が前と違えば、update_basefee などを呼びます（このファイルの L661、L671・L675）。Pending から外すのは、2. の後も Pending にある取引だけです（流れ3の4段目の L335）。"
     }
    ]
   }

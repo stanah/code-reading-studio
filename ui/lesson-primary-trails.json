@@ -1670,7 +1670,7 @@
               "context": "txpool:tx-fees",
               "via": {
                 "kind": "related",
-                "why": "update_txs が、取引ごとに呼びます（流れ2の3段目の L1714、流れ2の4段目の L1768）。"
+                "why": "前の場面からは直接呼ばず、update_txs が取引ごとに呼びます（流れ2の3段目の L1714、流れ2の4段目の L1768）。"
               },
               "landmarks": [
                 {
@@ -1738,8 +1738,7 @@
               "map": {
                 "figure": "subpool",
                 "focus": [
-                  "e-fee-up",
-                  "e-fee-down"
+                  "e-fee-up"
                 ]
               }
             },
@@ -1872,13 +1871,13 @@
               "context": "txpool:pool-spawn",
               "via": {
                 "kind": "related",
-                "why": "前の場面の L2907 が送る種類の通知（CanonStateNotification）を、見直し役へ渡す場所です。"
+                "why": "前の場面の L2907 が送る種類の通知の受け口を、見直し役へ渡します。"
               },
               "landmarks": [
                 {
                   "line": 278,
                   "match": "let chain_events = ctx.provider().canonical_state_stream();",
-                  "role": "channel"
+                  "role": "call"
                 },
                 {
                   "line": 281,

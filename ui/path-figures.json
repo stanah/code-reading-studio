@@ -11,7 +11,7 @@
     {
      "id": "queued",
      "name": "Queued",
-     "meaning": "nonce の抜け、残高不足、前の取引が Pending でない、のどれか",
+     "meaning": "上位4つの旗のどれかが欠けている",
      "at": {
       "context": "txpool:subpool-from",
       "line": 199,
@@ -183,7 +183,7 @@
      "id": "accounts",
      "name": "2. 口座と base fee で付け直す",
      "short": "2 付け直す",
-     "meaning": "変わった口座の取引か、base fee などが前にすべてを付け直したときと違えばすべての取引の旗を、nonce・残高・新しい base fee で付け直して移す",
+     "meaning": "口座が変わった送り主の取引の旗を、nonce・残高・新しい base fee で付け直して移す。条件によっては、ほかの送り主の取引も見直す",
      "at": {
       "context": "txpool:canonical-fees",
       "line": 741,

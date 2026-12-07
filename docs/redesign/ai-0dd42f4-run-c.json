@@ -1,0 +1,92 @@
+{
+  "runtime": "wt-review at 0dd42f4 (dataSha256 77f323b4ceb2f9865b56aadfd8ab7e0de283f7dc370fd37601be531ac735af4b), local server with helpers (コードを開く・Claude に聞く: 使える), Reth 3d592ece, Chrome/158 headless via verify-studio run ai-r7c",
+  "viewport": "1280x720",
+  "run": "ai-0dd42f4-c",
+  "note": "AIによる模擬。人間の理解の証拠ではない。",
+  "evidenceDir": "/tmp/claude-0/s/530114318493/scratchpad/wt-r7/outputs/verify-studio/ai-r7c/evidence/txpool",
+  "operationCounting": "ホームURLから一覧の「プールの中で取引はどう動く？」（strong要素の完全一致）をクリックして場面1を開き、そこから数えた。次へ/前へ・図のリンク・本文のリンク・用語・「この部分の意味を聞く」を開く・送信をそれぞれ1回。コード欄のスクロールは数えない。",
+  "tasks": [
+    {
+      "id": "P1",
+      "operations": 2,
+      "limit": 15,
+      "sequence": ["次へ → 場面2（全体図）", "図の Pending の枠 → 場面7"],
+      "selfReported": "answered",
+      "answer": "SubPool は、取引ごとの旗の組（TxState）から上から順に決まります。旗が6つ全部立っていれば Pending（L194–195）。そうでなくて blob 取引なら Blob（L196–198）。残りは、上位4つの旗（前の nonce の取引がすべて Pending・nonce の抜けがない・残高で払える・ガスの上限に収まる）のどれかが欠ければ Queued（L199–200）、上位4つはそろっていて手数料の旗だけが欠けていれば BaseFee（L201–202）です。つまり、nonce の並び・残高・ガス・手数料が今そろっているかで決まります。",
+      "evidenceOnScreen": "crates/transaction-pool/src/pool/state.rs L192–205（場面7。初期表示で全行が見え、L194・L199 の説明も同時に見える）",
+      "evidenceLineReachedOnOwn": true,
+      "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r7/outputs/verify-studio/ai-r7c/evidence/txpool/p1-op2.png",
+      "usedAsk": false,
+      "notes": "6つの旗の中身は場面2の本文で読み、場面7では「上位4つの旗（場面6の L43）」とだけ書かれる。場面7だけを共有している時点では上位4つが何かは画面にない（場面2の記憶か、場面6へのリンクが要る）。1920×1080 で同じ手順（2回）を再実施し、同じ行が1画面に収まることを確認（p1-1920-op2.png）。"
+    },
+    {
+      "id": "P2",
+      "operations": 4,
+      "limit": 15,
+      "sequence": ["次へ → 場面2", "図の矢印「抜けていた nonce の取引が届いた txpool.rs L2252」→ 場面10", "次へ → 場面11", "次へ → 場面12"],
+      "selfReported": "answered",
+      "answer": "nonce が抜けている取引は「抜けなし」の旗が立たないので Queued で待ちます。取引が届いたときは、送り主の取引を口座の nonce から順にたどり、抜けがあるところでたどるのを止めます（L2247–2248）。抜けていた nonce の取引が届くと、そこから続いている取引に抜けなしの旗が立ち（L2252）、残高などの旗も付け直して SubPool を決め直します。ほかの旗もそろえば Queued から Pending に移ります。ブロックが来たときは、口座が変わった送り主の最初の取引が、前の取引（ancestor）のない「次の取引」になっていれば抜けなしの旗を立て（L1687–1688）、後ろの取引も nonce が1つずつ続いている限り同じ旗を立てます（L1733–1735）。続いていなければそこで止まり、その先は待ち続けます。",
+      "evidenceOnScreen": "txpool.rs L2252（場面10。開くとコード欄が L2251 付近に自動で合わさり L2252 と説明が見える。L2247 の break は上へスクロールが要る）; txpool.rs L1687–1689（場面11、初期表示の下端）; txpool.rs L1733–1735（場面12、初期表示）",
+      "evidenceLineReachedOnOwn": true,
+      "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r7/outputs/verify-studio/ai-r7c/evidence/txpool/p2-op2.png; /tmp/claude-0/s/530114318493/scratchpad/wt-r7/outputs/verify-studio/ai-r7c/evidence/txpool/p2-op3.png; /tmp/claude-0/s/530114318493/scratchpad/wt-r7/outputs/verify-studio/ai-r7c/evidence/txpool/p2-op4.png",
+      "usedAsk": false,
+      "notes": "ブロックが来て「抜けが埋まる」理由が画面から読み取れなかった。場面11は「口座が変わった送り主で、前の取引（ancestor）がなければ送り主の次の取引」と書くが、なぜブロックの後に ancestor がなくなるのか（抜けていた nonce の取引がブロックに入って口座の nonce が進んだから、と推測した）は書かれていない。L1676（口座の nonce より小さい取引を Discard）は「条件」の札が付くだけで説明がなく、ブロックに入った取引との関係もわからなかった。場面3「nonce が抜けていると、Queued で待つ」は通らなかった（場面2の本文で足りた）。"
+    },
+    {
+      "id": "P3",
+      "operations": 5,
+      "limit": 15,
+      "sequence": ["次へ → 場面2", "図の矢印「base fee が上がり、上限に届かない txpool.rs L1801」→ 場面14", "用語 base fee", "次へ → 場面15", "次へ → 場面16"],
+      "selfReported": "answered",
+      "answer": "base fee が上がって、取引が出せる手数料の上限（max fee）が新しい base fee に届かなくなると、その取引の「手数料が届く」旗が外れます（update_tx_fees の Ordering::Less、L1800–1801）。ほかの旗が変わらなければ、blob 取引でない限り Pending から BaseFee に移ります。プールから消されるのではなく、base fee が下がって上限に届けばまた Pending に戻ります（L1798）。base fee だけを見直す道（set_block_info → update_basefee）でも、Pending から外す取引を受け取って旗を外し、SubPool を決め直して BaseFee に入れます（L332–341、L344）。",
+      "evidenceOnScreen": "txpool.rs L1794–1803（場面14、初期表示で L1800–1801 と説明が見える。操作2回目の時点）; txpool.rs L332–348（場面16、初期表示で L332–341 と説明が見える）",
+      "evidenceLineReachedOnOwn": true,
+      "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r7/outputs/verify-studio/ai-r7c/evidence/txpool/p3-op2.png; /tmp/claude-0/s/530114318493/scratchpad/wt-r7/outputs/verify-studio/ai-r7c/evidence/txpool/p3-op5.png",
+      "usedAsk": false,
+      "notes": "二つの道（ブロックごとの update_tx_fees と、base fee だけを見直す update_basefee）のどちらが普通のブロックで効くのかは、場面15の「起動したときと、離れすぎていたとき」と場面26の「Pending から外すのは、2. の後も Pending にある取引だけ」を合わせて初めてわかった。場面14だけでは決められない。「上限」（max_fee_per_gas）は本文で説明なしに使われる。用語 base fee を開くと左の欄がスクロールして小さな図が見えなくなる（p3-op3-term.png）。"
+    },
+    {
+      "id": "P4",
+      "operations": 9,
+      "operationsIncludingAsk": 11,
+      "limit": 15,
+      "sequence": ["本文リンク「流れ4の1段目（場面18）」→ 場面18", "次へ ×8 → 場面19…26", "（補足）L741–745 を選び「この部分の意味を聞く」を開く", "（補足）空のまま送信"],
+      "selfReported": "answered",
+      "answer": "「ブロックが来た」とは、Reth が採用中の履歴（採用したブロックの並び）の先端を新しいブロックへ進め、そのことを購読している部品に通知することです（engine/tree/src/tree/mod.rs L2899–2900 で進め、L2907 で通知。返事は待たない）。プールの見直し役（maintain_transaction_pool）がこの通知（Commit）を受け取り、次のブロックの base fee を計算し（maintain.rs L444–446）、ブロックで変わった口座とブロックに入った取引を集めて（L483、L489）、まとめてプールを呼びます（L508）。呼び出しは Pool → PoolInner（書き換える権利を取る）→ TxPool と渡り、TxPool では次の順に起きます。1. ブロックに入った取引をプールから消す（txpool.rs L724–726）。新しい base fee を先に記録する（L737–738）。2. 変わった口座の取引の旗を nonce・残高・base fee で付け直して移す（L741）。3. base fee が前と違えば update_basefee などを呼ぶ（L745）。",
+      "evidenceOnScreen": "mod.rs L2907（場面18、操作1）; maintain.rs L508（場面22、操作5）; txpool.rs L724–726（場面25、操作8、初期表示）; txpool.rs L741・L745（場面26、操作9、初期表示）。各根拠は別の場面にあり、1画面にそろうことはない。",
+      "evidenceLineReachedOnOwn": true,
+      "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r7/outputs/verify-studio/ai-r7c/evidence/txpool/p4-op1.png; /tmp/claude-0/s/530114318493/scratchpad/wt-r7/outputs/verify-studio/ai-r7c/evidence/txpool/p4-op5.png; /tmp/claude-0/s/530114318493/scratchpad/wt-r7/outputs/verify-studio/ai-r7c/evidence/txpool/p4-op8.png; /tmp/claude-0/s/530114318493/scratchpad/wt-r7/outputs/verify-studio/ai-r7c/evidence/txpool/p4-op9.png",
+      "usedAsk": true,
+      "askNote": "答えは場面だけで作れた後に、L741–745 の意味を空の質問で聞いた（約1分で回答）。回答は「AI の回答（未検証）」と表示された。2.と3.の順序の理由（新しい手数料を先に設定して昇格の二重計上を避ける、L733–736 のコメント）の確認に使ったが、答えの中身はそれに依存していない（p4-ask-answer.png）。",
+      "notes": "ブロックがどこから来るのか（誰が on_canonical_chain_update を起こすのか）は、場面18が「この流れの出発点」とするだけで画面にない。勉強会で「ブロックが来たとは」と聞かれたら、Reth の中で採用中の履歴が進んだ時点、としか言えない。Reorg は扱わないと明記されている。場面19（見直し役の起動）は問いの順序の途中に入る準備の話で、「何がどの順に起きるか」の流れを一度中断する。"
+    }
+  ],
+  "repeat1920": {
+    "question": "P1",
+    "viewport": "1920x1080",
+    "operations": 2,
+    "result": "同じ2回の操作で場面7に着き、state.rs L192–205 と L194・L199 の説明が1画面に収まった。場面2の図も全体が収まる。",
+    "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r7/outputs/verify-studio/ai-r7c/evidence/txpool/p1-1920-op2.png"
+  },
+  "issues": [
+    "コード欄で、長いコメント行が右端で「…」に切られて全文が見えない（state.rs L197、txpool.rs L1675・L1685・L1686・L2261・L744 など）。コードの行は ↪ で折り返されるのに、コメント行は切られる。",
+    "「この部分の意味を聞く」で行を選ぶと、コード欄の見出しのファイル名が「crates/transaction-pool/src/pool/txpool.rs L73…」と途中で切れる（p4-select.png）。",
+    "行を選ぶと、ブラウザーの文字選択が行の下の日本語の説明（L741 の説明枠）まで青く塗る（p4-select.png）。原文と補助の区別が選択中は見た目で弱まる。",
+    "「Claude に聞く」を開くと左の欄が質問欄に置き換わり、図の現在地と本文が見えなくなる（閉じれば戻ると推測、未確認）。",
+    "用語を開くと左の欄が内部でスクロールし、小さな図が画面から外れる（場面14、p3-op3-term.png）。",
+    "AI の回答は「正規チェーン」と書き、レッスンの「採用中の履歴」と言葉がそろわない。回答は箇条の「・」が一つの段落に詰まって表示される。",
+    "「手数料の上限」「ガスの上限」が場面2で説明なしに使われる（max fee やガスがこのレッスンでは定義されない。前のレッスンにあるかは未確認）。",
+    "場面11で、ブロックの後に前の取引（ancestor）がなくなる理由（抜けていた nonce の取引がブロックに入り、口座の nonce が進んだこと）が書かれていない。L1676 の Discard の分岐は札だけで説明がない。",
+    "場面15の冒頭「『update_tx_fees：手数料の旗』に関連する処理です（呼び出しではありません）」は、set_block_info と update_tx_fees の関係が何なのか読み取れない（実際には別の道として並ぶ）。",
+    "場面7の用語ボタン「for・操作の約束をこの型に実装する」は、impl … for の説明だと推測できるが、ボタン名が長く、for ループの「for・順に処理する」（場面10）と同じ「for」で始まり紛らわしい。",
+    "P4 の根拠は4つの場面に分かれ、問いの「どの順に起きるか」を一度に見せる画面がない（全体の順は各場面上部の小さな図で追える）。"
+  ],
+  "contrast": {
+    "viewport": "1280x720",
+    "minimum": 3,
+    "scenes": [1, 2, 7, 10, 11, 12, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26],
+    "extraStates": ["場面14で用語 base fee を開いた状態", "場面26で L741–745 を選んだ状態", "場面26で「この部分の意味を聞く」を開いた状態（回答表示前）"],
+    "result": "すべて ok、lowContrast は0件。AI の回答を表示した状態は測っていない。"
+  },
+  "cleanup": "verify-studio cleanup --run ai-r7c 済み。worktree の git status は空（outputs/ は Git 管理外）。"
+}

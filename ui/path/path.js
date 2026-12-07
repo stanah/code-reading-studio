@@ -64,7 +64,7 @@
 
  // A scene reference in a lesson's text (「流れNのM段目」, 「前の場面」 or 「次の場面」, optionally with 「の L…」) is a nav
  // link to that code scene, with the scene's number, and lands on the first row it names. here is the code scene the
- // text belongs to ({trail,step}), or null for a point or answer scene. scripts/build-path.cjs checks that each reference
+ // text belongs to ({trail,step}), or null for the first scene's lead, a point or an answer. scripts/build-path.cjs checks that each reference
  // names a scene and rows of that scene's excerpt.
  const SCENE_REF=/(流れ(\d+)の(\d+)段目|前の場面|次の場面)(の\s*L(\d+)(?:\s*[–・、]\s*L\d+)*)?/g;
  function refHtml(lesson,list,text,here){
@@ -128,7 +128,7 @@
 
  function sceneHtml(lesson,list,n){
   const s=list[n-1],L=lesson;
-  if(s.kind==='intro')return `<p class="cp-kicker">${esc(L.group)}</p><h1 class="cp-focus" tabindex="-1">${esc(L.title)}</h1><p class="cp-question">${esc(L.question)}</p><p class="cp-goal">${esc(L.goal)}</p><p>${esc(L.lead)}</p>${diagramHtml(L.diagram)}${termButtons(L.terms.map((t,i)=>`lesson:${L.id}:${i}`))}`;
+  if(s.kind==='intro')return `<p class="cp-kicker">${esc(L.group)}</p><h1 class="cp-focus" tabindex="-1">${esc(L.title)}</h1><p class="cp-question">${esc(L.question)}</p><p class="cp-goal">${esc(L.goal)}</p><p>${refHtml(L,list,L.lead,null)}</p>${diagramHtml(L.diagram)}${termButtons(L.terms.map((t,i)=>`lesson:${L.id}:${i}`))}`;
   if(s.kind==='point'){const [h,t]=L.paragraphs[s.index];return `<p class="cp-kicker">${esc(L.title)} · 要点 ${s.index+1} / ${L.paragraphs.length}</p><h2 class="cp-focus" tabindex="-1">${esc(h)}</h2><p class="cp-point">${refHtml(L,list,t,null)}</p>`;}
   if(s.kind==='code'){
    const trail=L.order.trails[s.trail],step=trail.steps[s.step],ctx=data.contexts[step.context],ref=t=>refHtml(L,list,t,s);

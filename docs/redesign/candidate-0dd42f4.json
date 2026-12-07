@@ -1,0 +1,65 @@
+{
+ "candidate": "0dd42f4",
+ "evaluation": "第6回評価。この版の1回目",
+ "lesson": "txpool（ホームの6番目）",
+ "conditions": "docs/redesign/txpool-lesson.md と、その補正（2026-12-06、第1回評価の後）。criteria.json v6、global-reading-audit.json 条件 v8",
+ "runtime": {
+  "commit": "0dd42f4",
+  "dataSha256": "77f323b4ceb2f9865b56aadfd8ab7e0de283f7dc370fd37601be531ac735af4b",
+  "reth": "3d592ece6de8c4559987416a544fc215fd6d6921",
+  "server": "local-app/server.mjs（コードを開く・Claude に聞くが有効）",
+  "node": "v22.23.5"
+ },
+ "sourceAlignment": {
+  "result": "pass",
+  "runs": {
+   "review-0dd42f4-a": {"reviewer": "独立AI（Opus）", "claims": 252, "pass": 252, "needs-review": 0, "fail": 0},
+   "review-0dd42f4-b": {"reviewer": "独立AI（Fable）", "claims": 245, "pass": 245, "needs-review": 0, "fail": 0}
+  },
+  "note": "両方とも、根拠の行と照合文字列の組（223）と本文中の場面参照をスクリプトで固定版の原文と照合し、ずれ0。review-b は dataSha256 を自分で確かめられず、指示書の値を記録した（親セッションがビルドから計算した値と同じ）。weakPoint は carriedToNextVersion に記録した。"
+ },
+ "uiBehavior": {
+  "result": "pass (mechanical)",
+  "detail": "npm --prefix local-app test 53/53（修正担当が2回、親セッションが1回）。ビルド後の作業ツリーに差分なし。PR の CI check も成功。browser contrast は両方の模擬で測った場面すべて0件。"
+ },
+ "aiSimulated": {
+  "result": "pass (2 runs)",
+  "grader": "親セッション（候補を作った側）が txpool-lesson.md の根拠行（補正を含む）で採点",
+  "runs": {
+   "ai-0dd42f4-a": {
+    "viewport": "1280x720（P3 を 1920×1080 で繰り返し、6操作）",
+    "P1": [2, "pass"],
+    "P2": [5, "pass"],
+    "P3": [6, "pass"],
+    "P4": [13, "pass（答えた後に質問欄を開いて送った2回を足すと15。最初の場面の新しいリンクは使わなかった）"]
+   },
+   "ai-0dd42f4-b": {
+    "viewport": "1920x1080（P3 を 1280×720 で繰り返し、8操作）",
+    "P1": [4, "pass（2操作目で答えられた）"],
+    "P2": [5, "pass"],
+    "P3": [8, "pass（比べる向きだけ Claude の回答（未検証）に頼った）"],
+    "P4": [13, "pass"]
+   }
+  },
+  "note": "AIの模擬であり、人間の理解の証拠ではない。run-b は答えの表（根拠の行の列）を条件の一部として読んだが、移動は画面のリンクと次へだけだったと報告している。"
+ },
+ "human": {"result": "not-measured", "participants": 0},
+ "loop": {"consecutivePasses": 1, "verdict": "固定した全条件を満たした1回目。同じ版（0dd42f4、dataSha256 77f323b4…）で新しい評価者による2回目を行う。"},
+ "carriedToNextVersion": [
+  "L2271（6 の前の取引の旗を立てる else）が抜粋の中にあるのに印も説明もない。要点2・まとめの答えの「ほかの旗もそろえば」の行",
+  "手数料だけを見直す道の base fee が下がる側（L349–L391、L364）がどの場面にもない。図の Pending→BaseFee の矢印「上限に届かない」が L1801 だけを指し、後ろの取引が自分の上限で足りても移る場合を隠す",
+  "流れ4の3段目（L745）は、L1605 で2段目が全取引を新しい手数料で付け直すため、通常は外す取引が残らない（推論）。読み手は3段目で手数料の降格が起きると思いうる",
+  "ガスの旗は L2128 で立ち、txpool.rs では外れない。「上位4つのどれかが欠ければ Queued」の実際の原因は nonce・残高・前の取引の旗",
+  "txstate L18 の説明がコメントの意味を事実として述べる（L27・L31 のような「コメントでは」がない）",
+  "maintain-depth L464：飛ばすと L465 でずれの印を付け、後で送り主を読み直す（L194–L197、L303）ことを言わない",
+  "L1676（nonce が口座の nonce より小さい取引を捨てる）に説明がない",
+  "pool-spawn の intro と抜粋の間に spawn_maintenance_tasks（L300）・spawn_pool_maintenance_task（L268）の2段がない",
+  "場面4は9個のリンクを持つ1段落で2つの道を同時に出す。場面14の冒頭「前の場面（場面13）からは直接呼ばず」は場面4から来た人に通じない",
+  "場面5は見直しを3つと言うが、場面26は番号のない L738 にも印がある",
+  "質問欄を閉じて別の行を選んでも、前の質問が入力欄に残る（空で送るつもりで前の質問を送った）",
+  "1280×720 で場面14の L1803 がコード欄の下端で半分切れる。長い行が「…」で切れる（L1685、L339 ほか）",
+  "Stream・Reorg・ヘッダー・ハッシュ・ガスの上限・blob fee が説明より先。base fee の用語がガス1単位あたりと言わない。図の Queued に「blob でない」がない",
+  "「Rethは何を担当する？」がリンクでない。「合意側が決めて伝えます」の行がこのレッスンにない",
+  "Claude の回答が L745 を「base fee が上がると Pending から外す」とだけ言い、本文の注意を落とす（未検証の表示どおり）"
+ ]
+}

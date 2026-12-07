@@ -154,6 +154,31 @@ for(const viewport of [{width:1920,height:1080},{width:1280,height:720}]){
   await page.close();
  });
 
+ // P4's rows start at the block trail's first scene. The lesson's first scene names that scene as a link, so a
+ // facilitator who has not found the figure reaches it in one operation and reads the trail with 次へ.
+ test(`txpool P4 at ${viewport.width}×${viewport.height}: the first scene links to 流れ4の1段目, and 次へ from there shows P4's rows within ${LIMIT} operations`,{skip},async()=>{
+  const page=await browser.newPage({viewport});
+  const scene=()=>page.evaluate(()=>document.querySelector('.cp-progress').textContent);
+  await page.goto(base);await page.locator('.cp-lessons a[href="#/txpool/1"]').click();
+  await page.waitForFunction(()=>document.querySelector('.cp-progress')?.textContent.startsWith('場面 1 /'));
+  const link=page.locator('.cp-scene a.cp-ref',{hasText:'流れ4の1段目'});
+  assert.equal(await link.count(),1,'the first scene has one link named 流れ4の1段目');
+  let ops=0;
+  const press=async loc=>{const before=await scene();ops++;await loc.click();await page.waitForFunction(t=>document.querySelector('.cp-progress')?.textContent!==t,before);};
+  await press(link);
+  assert.equal(await page.evaluate(()=>document.querySelector('.cp-code').getAttribute('aria-label').split(' ')[1]),TREE,'the link lands on the block trail\'s first scene');
+  const rows=QUESTIONS.P4.filter(([k])=>k==='see');
+  for(const [,file,a,b] of rows){
+   while(!await page.evaluate(([file,a,b])=>{const [,p,r]=document.querySelector('.cp-code').getAttribute('aria-label').split(' '),[s,e]=r.slice(1).split('–').map(Number);return p===file&&s<=a&&b<=e;},[file,a,b])){
+    assert.ok(ops<LIMIT,`P4 by the first scene's link: L${a} of ${file.split('/').pop()} not reached within ${LIMIT} operations`);
+    await press(page.getByRole('link',{name:'次へ →'}));
+   }
+   assert.deepEqual(await page.evaluate(hiddenRows,[a,b]),[],`P4 by the first scene's link: rows of L${a}–L${b} out of view after ${ops} operations`);
+  }
+  assert.ok(ops<=LIMIT,`P4 by the first scene's link: ${ops} operations`);
+  await page.close();
+ });
+
  test(`txpool P1–P4 at ${viewport.width}×${viewport.height}: each evidence row shows whole with its notes when its scene is reached by 次へ`,{skip},async()=>{
   const lesson=data.lessons.find(l=>l.id==='txpool'),page=await browser.newPage({viewport});
   await page.goto(base);await page.waitForSelector('.cp-lessons');
