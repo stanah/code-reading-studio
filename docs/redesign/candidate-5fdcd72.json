@@ -1,0 +1,115 @@
+{
+ "candidate": "5fdcd72",
+ "lesson": "txpool（ホームの6番目。文書上の名前は「レッスン8」）",
+ "conditions": "docs/redesign/txpool-lesson.md（評価前に固定。問いP1〜P4、操作上限15、1280×720と1920×1080）",
+ "runtime": {
+  "commit": "5fdcd72",
+  "dataSha256": "0a9069ead62c92bffd4d937c61ce6438a6844774e01ef36dc2357f49df30ceb6",
+  "reth": "3d592ece6de8c4559987416a544fc215fd6d6921",
+  "server": "local-app/server.mjs（コードを開く・Claude に聞くが有効）",
+  "node": "v22.23.5"
+ },
+ "sourceAlignment": {
+  "result": "fail",
+  "runs": {
+   "review-5fdcd72-a": {
+    "reviewer": "独立AI（Opus）",
+    "claims": 170,
+    "pass": 168,
+    "needs-review": 0,
+    "fail": 2,
+    "fails": [
+     "txpool:txstate:L27 NOT_TOO_MUCH_GAS を「より小さいとき」と説明。txpool.rs L2006 は > だけを拒否し、L2128 で等しい場合も旗を立てる",
+     "共有用語 for-implementation の例文（NetworkManager/Future/poll）が、表示される2場面の抜粋にない"
+    ]
+   },
+   "review-5fdcd72-b": {
+    "reviewer": "独立AI（Fable）",
+    "claims": 254,
+    "pass": 253,
+    "needs-review": 0,
+    "fail": 1,
+    "fails": [
+     "共有用語 for-implementation の例文（同上）"
+    ]
+   }
+  },
+  "note": "2人の主張の数え方は異なる（Bは行ごとに分けた）。両方に不合格があるため、この版は合格に数えない。"
+ },
+ "uiBehavior": {
+  "result": "pass (mechanical)",
+  "detail": "npm --prefix local-app test 38/38、browser contrast は両方の模擬で測った場面すべて0件。"
+ },
+ "aiSimulated": {
+  "result": "pass (2 runs)",
+  "grader": "親セッション（候補を作った側）が txpool-lesson.md の根拠行で採点",
+  "runs": {
+   "ai-5fdcd72-a": {
+    "viewport": "1280x720",
+    "P1": [
+     4,
+     "pass"
+    ],
+    "P2": [
+     4,
+     "pass"
+    ],
+    "P3": [
+     3,
+     "pass"
+    ],
+    "P4": [
+     14,
+     "pass（上限15に近い。L508・L741・L745 はコード欄のスクロールが必要）"
+    ]
+   },
+   "ai-5fdcd72-b": {
+    "viewport": "1920x1080",
+    "P1": [
+     5,
+     "pass"
+    ],
+    "P2": [
+     6,
+     "pass"
+    ],
+    "P3": [
+     7,
+     "pass"
+    ],
+    "P4": [
+     9,
+     "pass"
+    ]
+   }
+  },
+  "note": "AIの模擬であり、人間の理解の証拠ではない。"
+ },
+ "human": {
+  "result": "not-measured",
+  "participants": 0
+ },
+ "loop": {
+  "consecutivePasses": 0,
+  "verdict": "未完了。原文との整合が不合格のため、修正版で数え直す。"
+ },
+ "carriedToNextVersion": [
+  "for-implementation の例文",
+  "NOT_TOO_MUCH_GAS の条件（以下）",
+  "図 pool ノードの「書き換える権利を取る」は mod.rs L544",
+  "base fee の流れが、通常のブロックでは何もしない update_basefee L340 から始まる",
+  "「base fee が上がる」をブロックと別のきっかけとして書いている",
+  "後続 nonce の取引の行き先（経路で Queued/BaseFee に分かれる）",
+  "Queued の理由に NO_PARKED_ANCESTORS がない",
+  "insert-state L2177 の「次の場面のループで付け直します」に条件がない",
+  "L332 の説明が二通りに読め、いつ移すかを書いていない",
+  "関連リンクが同じ関数の続きだと言わない",
+  "言葉が説明より先に出る（6つの旗、上位4つの旗、合意側、Engine API、採用中の先端）",
+  "場面外の行を説明で参照する",
+  "1280×720 で L508・L741・L745 がコード欄の外、場面5でページがスクロール",
+  "1920×1080 で文字が大きくならない",
+  "文書の「レッスン8」とホームの6番目の不一致",
+  "while let の場面に for の用語",
+  "同じ値を「いまの base fee」と「次に作るブロックの base fee」と呼ぶ"
+ ]
+}

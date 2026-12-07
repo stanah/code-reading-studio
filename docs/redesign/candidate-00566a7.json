@@ -1,0 +1,87 @@
+{
+ "candidate": "00566a7",
+ "lesson": "txpool（ホームの6番目）",
+ "conditions": "docs/redesign/txpool-lesson.md（問いP1〜P4、操作上限15、1280×720と1920×1080）と、その補正（2026-12-06、第1回評価の後。P3 の根拠に txpool.rs L1800–L1801 を加える）。criteria.json v5",
+ "runtime": {
+  "commit": "00566a7",
+  "dataSha256": "761d9eb9a5ebe75076d8e1d0c92a017c9004656410bcd4c4327fe05d5d35739a",
+  "reth": "3d592ece6de8c4559987416a544fc215fd6d6921",
+  "server": "local-app/server.mjs（コードを開く・Claude に聞くが有効）",
+  "node": "v22.23.5"
+ },
+ "sourceAlignment": {
+  "result": "fail",
+  "runs": {
+   "review-00566a7-a": {
+    "reviewer": "独立AI（Opus）",
+    "claims": 202, "pass": 201, "needs-review": 0, "fail": 1,
+    "fails": [
+     "txpool:set-block-info:title「base fee だけを変える」。txpool.rs L407–L411 で update_blob_fee、L413 で AllTransactions::set_block_info（L1554–L1573 でブロック番号・ハッシュ・ガス上限・blob fee）も変える"
+    ]
+   },
+   "review-00566a7-b": {
+    "reviewer": "独立AI（Fable）",
+    "claims": 181, "pass": 180, "needs-review": 0, "fail": 1,
+    "fails": [
+     "txpool:update-basefee:intro「規則はこの流れの2段目と同じ」。update_tx_fees（L1796–L1802）は取引ごとの上限で旗を決めるが、update_basefee は pending.rs L240–L247 で同じ送り主の後ろの取引を手数料を見ずに外し、txpool.rs L336–L341 で BaseFee へ移す"
+    ]
+   }
+  },
+  "note": "親セッションが固定コミットの txpool.rs L395–L416 と pending.rs L228–L252 を読み直し、二つの不合格を確かめた。両方に不合格があるため、この版は合格に数えない。"
+ },
+ "uiBehavior": {
+  "result": "pass (mechanical)",
+  "detail": "npm --prefix local-app test 42/42（修正担当が2回、親セッションが1回）。browser contrast は両方の模擬で測った場面すべて0件。AI の回答を表示した画面は 1920×1080 の場面25だけを測った。"
+ },
+ "aiSimulated": {
+  "result": "pass (2 runs)",
+  "grader": "親セッション（候補を作った側）が txpool-lesson.md の根拠行（補正を含む）で採点",
+  "runs": {
+   "ai-00566a7-a": {
+    "viewport": "1280x720（P3 を 1920×1080 で繰り返し、8操作）",
+    "P1": [2, "pass"],
+    "P2": [6, "pass"],
+    "P3": [9, "pass（L1800–L1801 まで6、L332–L341 まで8、質問の送信を含めて9。後ろの取引の行き先の説明は Claude の未検証の回答に頼った）"],
+    "P4": [12, "pass"]
+   },
+   "ai-00566a7-b": {
+    "viewport": "1920x1080（P4 を 1280×720 で繰り返し、12操作）",
+    "P1": [4, "pass（根拠の行は2操作目）"],
+    "P2": [10, "pass（根拠の行がそろったのは6操作目）"],
+    "P3": [10, "pass（根拠の行は5操作目。Ordering::Less の意味は Claude の未検証の回答に頼った）"],
+    "P4": [13, "pass（根拠の行がそろったのは12操作目。質問欄を開く・閉じる・Esc も数えると14）"]
+   }
+  },
+  "note": "AIの模擬であり、人間の理解の証拠ではない。模擬Aはホームの一覧から開くと前回の場面から再開したため、問いごとにブラウザの状態を作り直した。"
+ },
+ "human": {
+  "result": "not-measured",
+  "participants": 0
+ },
+ "loop": {
+  "consecutivePasses": 0,
+  "verdict": "未完了。原文との整合が不合格のため、修正版で数え直す。"
+ },
+ "carriedToNextVersion": [
+  "set-block-info の題「base fee だけを変える」（blob fee とブロックの情報も変える）",
+  "update-basefee の「規則は2段目と同じ」（後ろの取引の扱いが違う）",
+  "後ろの取引の行き先が道によって Queued と BaseFee に分かれる理由を、本文と段落3で説明していない（レビュー2件、模擬2件が指摘）",
+  "段落2と確認の答えで「5 が Pending になり」が無条件に読める（残高 L2260、手数料 L2274）",
+  "NOT_TOO_MUCH_GAS は L2128 で一度立つだけで外れない",
+  "目標のきっかけが二つだけに読める（取引の削除、ずれた後の口座の読み直し、古い取引の掃除）",
+  "fees-all の抜粋が関数名 AllTransactions::update（L1598）を出さない",
+  "update-txs L1716 の「呼び出し元の update_accounts」（直接の呼び出し元は L1609/L1616）と場面11の「流れ3の1段目」が食い違って読める",
+  "残高の比較に自分の費用が含まれることが読めない（L2258、L1748）",
+  "「移す取引は残っていません」は推論。L251 で優先度は計算し直す",
+  "段落1の6番目の旗と Blob を決める BLOB_TRANSACTION（state.rs L39、L196）",
+  "tree-notify の「合意側の指示が有効なとき」に make_canonical（L1993–L1995）の場合がない",
+  "役割の札：tree L2899/L2900 の「結果」、insert-state L2132 と canonical-prune L724 の「条件」",
+  "場面7・25が抜粋外の行（L41/L43、L733–L736）を参照し、押せない",
+  "場面3・4に図もリンクもない",
+  "言葉が説明より先に出る（離れすぎたとき、blob fee、PoolInner、RwLock/write、SenderId、TransactionPoolExt、Reorg/Commit、match/cmp/Ordering）",
+  "長いコード行の右端が切れる（L1796 は両サイズ）",
+  "1280×720 で行を選ぶと「この部分の意味を聞く」が半分切れる。質問欄が図と説明を隠し、回答後に閉じるが見えない",
+  "用語を開くと場面の見出しが隠れる",
+  "ホームの一覧から開くと前回の場面から再開する"
+ ]
+}

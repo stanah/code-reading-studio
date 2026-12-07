@@ -1,0 +1,75 @@
+{
+ "candidate": "985e30d",
+ "lesson": "txpool（ホームの6番目）",
+ "conditions": "docs/redesign/txpool-lesson.md と、その補正（2026-12-06、第1回評価の後）。criteria.json v6、global-reading-audit.json 条件 v7",
+ "runtime": {
+  "commit": "985e30d",
+  "dataSha256": "690bc2d042780c538d4065ce4c074b09b37f8cf309e75cfcd969f074ff4d41c7",
+  "reth": "3d592ece6de8c4559987416a544fc215fd6d6921",
+  "server": "local-app/server.mjs（コードを開く・Claude に聞くが有効）",
+  "node": "v22.23.5"
+ },
+ "sourceAlignment": {
+  "result": "pass",
+  "runs": {
+   "review-985e30d-a": {
+    "reviewer": "独立AI（Opus）",
+    "claims": 242, "pass": 242, "needs-review": 0, "fail": 0
+   },
+   "review-985e30d-b": {
+    "reviewer": "独立AI（Fable）",
+    "claims": 242, "pass": 242, "needs-review": 0, "fail": 0
+   }
+  },
+  "note": "両方とも行番号と照合文字列の222組をスクリプトで固定版の原文と照合し、不一致0。初心者に誤解されうる点（weakPoint）は不合格ではないが、carriedToNextVersion に記録した。親セッションは p2.s5 の weakPoint を txpool.rs L2157–L2160 で確かめた。"
+ },
+ "uiBehavior": {
+  "result": "pass (mechanical)",
+  "detail": "npm --prefix local-app test 51/51（修正担当が2回、親セッションが1回）。ビルド後の作業ツリーに差分なし。browser contrast は両方の模擬で測った場面すべて0件。"
+ },
+ "aiSimulated": {
+  "result": "pass (2 runs)",
+  "grader": "親セッション（候補を作った側）が txpool-lesson.md の根拠行（補正を含む）で採点",
+  "runs": {
+   "ai-985e30d-a": {
+    "viewport": "1280x720（P3 を 1920×1080 で繰り返し、4操作）",
+    "P1": [2, "pass"],
+    "P2": [7, "pass（質問欄を開く操作も1回と数えた。L1688 が抜けを埋める理由は Claude の回答（未検証）で補った）"],
+    "P3": [7, "pass（根拠はすべて4操作目で画面に出た）"],
+    "P4": [15, "pass（上限ちょうど。流れ4の最初の場面へ直接入る道がなく、回り道をした）"]
+   },
+   "ai-985e30d-b": {
+    "viewport": "1920x1080（P4 を 1280×720 で繰り返し、13操作）",
+    "P1": [4, "pass"],
+    "P2": [7, "pass"],
+    "P3": [8, "pass"],
+    "P4": [14, "pass（質問の送信1回を含む。根拠がそろったのは13操作目。質問欄を開く・行を選ぶ操作は条件どおり数えていない。数えると17）"]
+   }
+  },
+  "note": "AIの模擬であり、人間の理解の証拠ではない。run-b は答えの表（根拠の行の列）を条件の一部として読んだが、移動は図と本文のリンクだけだったと報告している。"
+ },
+ "human": {"result": "not-measured", "participants": 0},
+ "loop": {"consecutivePasses": 1, "verdict": "固定した全条件を満たした1回目。同じ版（985e30d、dataSha256 690bc2d0…）で新しい評価者による2回目を行う。"},
+ "carriedToNextVersion": [
+  "p2.s5・check の答え「6 は前の取引の旗を外され」：6 は届いたとき L2157–L2160 で NO_PARKED_ANCESTORS を立てていないので、L2269 の remove は何も変えない",
+  "p3：通常のブロックでは L741 の付け直しと L745 → L671 update_basefee が続けて動く。nonce 6 がどちらへ行くかが本文から分からない。L745 の説明から流れ3の4段目へのリンクがない",
+  "p3.s6「ブロックの後、後ろの取引は Queued」は update_all（L1605）を通るときだけ。last_full_update_fees は L1610 でしか更新されない",
+  "base fee が下がる側（p3.s8、tx-fees L1798、図の e-fee-down、set-block-info の小さい図）：手数料だけの道の昇格は L349–L391 で、抜粋にない。L1798 はブロックの道だけ",
+  "実際に取引を移す process_updates（L1037–L1068）・move_transaction（L1074–）がどの場面にもない",
+  "update-txs L1687・L1691 は口座が変わった送り主だけ（L1674、L1699–L1702）と書いていない",
+  "tx-fees の「関連する処理です（呼び出しではありません）」が、隣の「update_txs が…呼びます」と矛盾して読める",
+  "pool-spawn（場面19）は起動時に一度だけの配線なのに、ブロックごとの流れ4の2段目に並び、毎回通るように読める",
+  "図の「2. 口座と base fee で付け直す」に3つ目のきっかけ（変わった送り主が多い、L1606、L1629–L1634）がない。図 accounts の「残高も全取引」は変わった送り主だけ",
+  "図の Queued の枠にガス上限の旗がない",
+  "p2.s6・p4.s3 は max_update_depth（maintain.rs L464–L480）以内のときだけ",
+  "insert-state L2121 の Result の ? の横に、Option の ? の用語ボタンがある",
+  "pool.rs L278 の役割札「通り道を作る」：既存の通り道を購読するだけ。L2168 を引くが旗を立てるのは L2169",
+  "「レッスン「Rethは何を担当する？」」がリンクでない",
+  "流れ4の最初の場面（場面18）へ、場面1・場面2の図から入る道がない。P4 は 1280×720 で上限ちょうど",
+  "場面11 L1687 の説明が ancestor を nonce の言葉で言い直さない",
+  "場面2の「上位」の意味が場面6まで出ない。場面7 L199 の < が旗の不足を表す理由がない",
+  "場面4 が長い1段落にリンク8個。場面5の図の箱2・箱3が読みにくい。場面26 で3. に何が残るかを言わない",
+  "質問欄を開くと場面の説明と図が隠れ、コード欄の見出しのファイル名・行範囲が切れ、送った質問が「…」で切れる。閉じると回答が消える",
+  "長い行が「…」で切れたまま（P3 の根拠範囲の L339 を含む）。静的版では「このファイルの L…」を開けない"
+ ]
+}

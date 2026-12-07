@@ -174,6 +174,34 @@ const commands = {
     else if (action === 'fill') { await locate(p).fill(String(args.value ?? '')); }
     else if (action === 'press') { await p.keyboard.press(args.key || value); await settle(p); }
     else if (action === 'wait') { await locate(p).waitFor({state: 'visible'}); }
+    else if (action === 'viewport') {
+      // Resize the window itself so the size holds for the next commands (an emulated viewport ends with this one).
+      // The window is larger than the page by a fixed frame (200 px of height in headless Chromium), so add it.
+      const cdp = await p.context().newCDPSession(p);
+      const {windowId} = await cdp.send('Browser.getWindowForTarget');
+      const frame = await p.evaluate(() => ({w: outerWidth - innerWidth, h: outerHeight - innerHeight}));
+      await cdp.send('Browser.setWindowBounds', {windowId, bounds: {windowState: 'normal'}});
+      await cdp.send('Browser.setWindowBounds', {windowId, bounds: {width: Number(args.width) + frame.w, height: Number(args.height) + frame.h}});
+      await sleep(200);
+      result.viewport = await p.evaluate(() => ({width: innerWidth, height: innerHeight}));
+    }
+    else if (action === 'select') {
+      // Picks lines --from..--to in the code on screen (the open file, else the scene's excerpt) the way a reader
+      // does: click at the start of the first line, then Shift+click inside the last one.
+      const pane = await p.locator('.cp-viewer .cp-file').count() ? '.cp-viewer .cp-file' : '.cp-scene-code .cp-code-body';
+      const from = Number(args.from), to = Number(args.to ?? args.from);
+      const line = n => p.locator(`${pane} [data-cp-line="${n}"] code`);
+      if (!await line(from).count() || !await line(to).count()) fail(`Lines ${from}-${to} are not all in ${pane}`);
+      await line(from).evaluate(l => l.scrollIntoView({block: 'nearest'}));
+      const a = await line(from).boundingBox();
+      await p.mouse.click(a.x + 1, a.y + a.height / 2);
+      await line(to).evaluate(l => l.scrollIntoView({block: 'nearest'}));
+      const b = await line(to).boundingBox();
+      await p.keyboard.down('Shift'); await p.mouse.click(b.x + Math.min(40, b.width - 2), b.y + b.height / 2); await p.keyboard.up('Shift');
+      await sleep(100);
+      result.selected = await p.$$eval(`${pane} .is-selected`, ls => ls.map(l => Number(l.dataset.cpLine)));
+      if (result.selected[0] !== from || result.selected.at(-1) !== to) errors.push(`Picked ${JSON.stringify(result.selected)}, not ${from}-${to}`);
+    }
     else if (action === 'text') result.text = await (args.selector || args.role || args.label || args.text ? locate(p) : p.locator('main').first()).innerText();
     else if (action === 'count') result.count = await p.locator(args.selector).count();
     else if (action === 'snapshot') {
@@ -191,7 +219,7 @@ const commands = {
       result.minimum = minimum; result.lowContrast = await p.evaluate(renderedTextContrast, minimum);
       if (result.lowContrast.length) errors.push(`${result.lowContrast.length} text element(s) below ${minimum}:1`);
     }
-    else if (action !== 'url') fail(`Unknown browser action ${action}. Use goto, click, fill, press, wait, text, count, snapshot, screenshot, contrast, url.`);
+    else if (action !== 'url') fail(`Unknown browser action ${action}. Use goto, click, fill, press, wait, text, count, select, viewport, snapshot, screenshot, contrast, url.`);
     await sleep(100);
     out({ok: errors.length === 0, url: p.url().replace(run.base, ''), title: await p.title(), ...result, ...(errors.length ? {pageErrors: errors} : {})});
     process.exit(errors.length ? 1 : 0);

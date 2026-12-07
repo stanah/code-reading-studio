@@ -15,7 +15,7 @@
   "block": {
    "name": "ブロック",
    "meaning": "複数の処理の要求と、それらをまとめる情報を持つ記録の単位です。",
-   "example": "この読解では、その中のトランザクションを順に実行する箇所も確認します。"
+   "example": "ブロックは、順に並んだ取引と、前のブロックを指す値を持ちます。"
   },
   "boolean": {
    "name": "true・false",
@@ -25,7 +25,7 @@
   "bytes": {
    "name": "バイト列",
    "meaning": "データを小さな数の並びとして表したものです。文字や金額の項目が、送信用の形式にまとめられています。",
-   "example": "見方の例：送信用の数の並び → 項目を読み取る → 宛先や署名などを扱えるデータ。ここでは実際の署名済みデータの例は送信しません。"
+   "example": "見方の例：送信用の数の並び → 項目を読み取る → 宛先や署名などを扱えるデータ。この教材では、実際の署名済みデータの例は送信しません。"
   },
   "chain-config": {
    "name": "チェーンの設定",
@@ -65,12 +65,20 @@
   "for-implementation": {
    "name": "for・操作の約束をこの型に実装する",
    "meaning": "impl ... for ... は、ある型が操作の約束を実装する書き方です。この行は繰り返し処理ではありません。",
-   "example": "ここではNetworkManagerがFutureとして処理を進められるように、後ろでpollを実装します。"
+   "example": "impl A for B { … } と書くと、型 B が約束 A を実装し、{ } の中に A が求める関数（fn）などを書きます。",
+   "code": "\\bimpl\\b[^\\n]*\\bfor\\b"
   },
   "for-loop": {
    "name": "for・順に処理する",
    "meaning": "複数の値を一つずつ取り出し、同じ処理を繰り返します。",
-   "example": "for tx in ... なら、取り出した一つの値をtxという名前で使います。"
+   "example": "for tx in ... なら、取り出した一つの値をtxという名前で使います。",
+   "code": "\\bfor\\s+[^\\n]+\\s+in\\s"
+  },
+  "while-let": {
+   "name": "while let・取り出せる間くり返す",
+   "meaning": "while let Some(x) = … は、値を取り出せる間（Some の間）同じ処理をくり返し、取り出せなくなる（None）と終える書き方です。",
+   "example": "while let Some(tx) = iter.next() なら、次の値を取り出せる間、取り出した値を tx という名前で使ってくり返します。",
+   "code": "\\bwhile let\\b"
   },
   "function": {
    "name": "関数・呼び出し",
@@ -95,7 +103,8 @@
   "if": {
    "name": "if・条件で分ける",
    "meaning": "条件が成り立つときに、その後の処理のまとまりを実行します。",
-   "example": "elseがある場合は、条件が成り立たないときの処理を表します。"
+   "example": "elseがある場合は、条件が成り立たないときの処理を表します。",
+   "code": "\\bif\\b"
   },
   "json": {
    "name": "JSON",
@@ -185,6 +194,18 @@
   "cache": {
    "name": "キャッシュ",
    "meaning": "一度求めた結果を取っておき、同じものが来たときに計算をやり直さずに使い回す仕組みです。"
+  },
+  "ordering": {
+   "name": "match・cmp・Ordering",
+   "meaning": "a.cmp(&b) は a と b を比べ、a が大きい（Greater）、等しい（Equal）、小さい（Less）のどれかを返します。match は、その結果ごとに処理を分けます。",
+   "example": "match a.cmp(&b) { Ordering::Less => … } なら、a が b より小さいときだけ … を実行します。Ordering::Greater | Ordering::Equal の | は「または」です。",
+   "code": "\\bOrdering::"
+  },
+  "rwlock": {
+   "name": "RwLock・write()",
+   "meaning": "複数の処理が同じ値を使うときの鍵です。読むだけの処理は同時に進められ、書き換える処理は一つずつ進みます。",
+   "example": "x.write() は、書き換える権利を取ってから x を使う書き方です。ほかの処理が使っている間は、空くまで待ちます。",
+   "code": "\\.write\\(\\)"
   }
  },
  "contexts": {
@@ -512,7 +533,7 @@
      "line": 2887,
      "match": "if let NewCanonicalChain::Reorg",
      "label": "履歴の差し替えなら新旧を扱う",
-     "explanation": "reorgでは採用した側と外した側のブロックを保持し、必要な状態を整えます。"
+     "explanation": "reorg（採用する履歴の差し替え）では、新旧どちらの側のブロックも、tree に残っていなければ入れ直します（L2894–L2895）。"
     },
     {
      "line": 2899,
@@ -4165,6 +4186,793 @@
     "end": 114,
     "hash": "866ae7cc641b85c2d06260abf471913d5741ef54e97838fe4f8f991c6ab7cd17"
    }
+  },
+  "txpool:txstate": {
+   "title": "TxState の旗",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/state.rs",
+    "start": 16,
+    "end": 43,
+    "hash": "53332469cdc264cdac8647a50b9a01bf28f02e01412fa6627fa6df72372b4ef4"
+   },
+   "intro": "取引ごとに、条件を1ビットずつ記録します。上に書かれた旗ほど、2進数の上位の桁です。",
+   "terms": [
+    "lesson:txpool:3",
+    "lesson:txpool:0",
+    "lesson:ethereum:1",
+    "lesson:txpool:4"
+   ],
+   "lines": [
+    {
+     "line": 18,
+     "match": "const NO_PARKED_ANCESTORS = 0b10000000;",
+     "label": "前の取引がすべて Pending",
+     "explanation": "同じ送り主の、前の nonce の取引がすべて Pending のとき1です（L17）。"
+    },
+    {
+     "line": 20,
+     "match": "const NO_NONCE_GAPS = 0b01000000;",
+     "label": "nonce の抜けがない",
+     "explanation": "口座の次の nonce の取引か、前の nonce の取引がすべてプールにあるとき1です（L19）。"
+    },
+    {
+     "line": 25,
+     "match": "const ENOUGH_BALANCE = 0b00100000;",
+     "label": "残高で払える",
+     "explanation": "この取引と前の nonce の取引の最大費用の合計を、残高で払えるとき1です（L23–L24）。"
+    },
+    {
+     "line": 27,
+     "match": "const NOT_TOO_MUCH_GAS = 0b00010000;",
+     "label": "ガスの上限に収まる",
+     "explanation": "L26 のコメントは、gas limit がブロックの gas limit より小さいとき1、と書いています。立てる行は、取引をプールに入れるときの流れ2の1段目の L2128 です。"
+    },
+    {
+     "line": 31,
+     "match": "const ENOUGH_FEE_CAP_BLOCK = 0b00001000;",
+     "label": "手数料の上限が base fee に届く",
+     "explanation": "L30 のコメントは、手数料の上限（maxFeePerGas）が次のブロックの条件を満たすとき1、と書いています。このレッスンでは、流れ2の1段目の L2168、流れ3の2段目の L1798・L1801、流れ3の4段目の L340 で立てたり外したりします。"
+    },
+    {
+     "line": 35,
+     "match": "const ENOUGH_BLOB_FEE_CAP_BLOCK = 0b00000100;",
+     "label": "blob の手数料の上限が届く",
+     "explanation": "blob 取引だけに関係する旗です（L32）。blob 取引でない取引には、プールに入れるときに立てます（流れ2の1段目の L2150–L2151）。"
+    },
+    {
+     "line": 41,
+     "match": "const PENDING_POOL_BITS = Self::NO_PARKED_ANCESTORS.bits() | Self::NO_",
+     "label": "Pending の条件",
+     "explanation": "L18–L35 の6つの旗です。L39 は blob 取引かどうかの印で、条件の旗ではありません。Pending でない blob 取引を Blob に分けるのに使います（次の場面の L196）。"
+    },
+    {
+     "line": 43,
+     "match": "const BASE_FEE_POOL_BITS = Self::NO_PARKED_ANCESTORS.bits() | Self::NO",
+     "label": "Queued と BaseFee の分かれ目",
+     "explanation": "上位4つの旗（L18–L27）です。"
+    }
+   ]
+  },
+  "txpool:subpool-from": {
+   "title": "TxState から SubPool を決める",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/state.rs",
+    "start": 192,
+    "end": 205,
+    "hash": "daf1eff54b44a39f5bbe73e5d2502cefe0fb8c27c60d27f886fa41da19a4b6ef"
+   },
+   "intro": "上から順に調べて、SubPool を返します。",
+   "terms": [
+    "lesson:txpool:3",
+    "lesson:txpool:2",
+    "for-implementation"
+   ],
+   "lines": [
+    {
+     "line": 194,
+     "match": "if value.is_pending() {",
+     "label": "Pending",
+     "explanation": "条件の旗（前の場面の L41）がすべて立っていれば Pending です。"
+    },
+    {
+     "line": 199,
+     "match": "} else if value.bits() < TxState::BASE_FEE_POOL_BITS.bits() {",
+     "label": "Queued か BaseFee か",
+     "explanation": "blob 取引は L196 で先に Blob に分けます。残りは、上位4つの旗（前の場面の L43）のどれかが欠ければ Queued、そろえば BaseFee（L202）です。"
+    }
+   ]
+  },
+  "txpool:is-pending": {
+   "title": "is_pending：旗がすべてそろっているか",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/state.rs",
+    "start": 57,
+    "end": 60,
+    "hash": "099dbfe01d987e5945f5cb808daed196cb5430575d3c136e590ed971a6f42770"
+   },
+   "intro": "TxState の旗を、2進数の1つの値として比べます。",
+   "terms": [
+    "boolean",
+    "lesson:txpool:3"
+   ],
+   "lines": [
+    {
+     "line": 59,
+     "match": "self.bits() >= Self::PENDING_POOL_BITS.bits()",
+     "label": "条件の旗がすべて立っているか",
+     "explanation": "PENDING_POOL_BITS（流れ1の1段目の L41）の6つの旗は、上位の6桁です。どれか1つでも欠けると、値がこれより小さくなります。"
+    }
+   ]
+  },
+  "txpool:insert-state": {
+   "title": "届いた取引の、最初の旗",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/txpool.rs",
+    "start": 2113,
+    "end": 2177,
+    "hash": "ff1363d6b86055fef02db53b47b602974c68c54959d922c0336c80a85c6057b0"
+   },
+   "intro": "検証を通った取引（L2115）をプールに入れる関数 insert_tx です。旗のない状態（L2124）から、この時点で分かる旗を立てます。",
+   "terms": [
+    "lesson:txpool:0",
+    "lesson:txpool:3",
+    "option"
+   ],
+   "lines": [
+    {
+     "line": 2128,
+     "match": "state.insert(TxState::NOT_TOO_MUCH_GAS);",
+     "label": "ガスの旗",
+     "explanation": "L2121 の検査（ensure_valid）を通った取引に立てます。L2127 のコメントは、検査の後なのでブロックの gas limit を超えない、と書いています。"
+    },
+    {
+     "line": 2132,
+     "match": "let ancestor = TransactionId::ancestor(",
+     "label": "前の取引（ancestor）",
+     "explanation": "L2130–L2131 のコメントは、送り主の次の取引なら None になる、と書いています。"
+    },
+    {
+     "line": 2151,
+     "match": "state.insert(TxState::ENOUGH_BLOB_FEE_CAP_BLOCK);",
+     "label": "blob の手数料の旗",
+     "explanation": "blob 取引でない取引に立てます。L2150 のコメントは、常に条件を満たす、と書いています。"
+    },
+    {
+     "line": 2157,
+     "match": "if ancestor.is_none() {",
+     "label": "送り主の次の取引か",
+     "explanation": "ancestor がない（L2156）なら、抜けなしの旗と、前の取引がすべて Pending の旗を立てます（L2158–L2159）。あれば、どちらも立てません。"
+    },
+    {
+     "line": 2168,
+     "match": "if fee_cap >= self.pending_fees.base_fee as u128 {",
+     "label": "手数料の旗",
+     "explanation": "手数料の上限が、次のブロックの base fee（pending_fees.base_fee）以上なら立てます。"
+    },
+    {
+     "line": 2177,
+     "match": "subpool: state.into(),",
+     "label": "仮の SubPool",
+     "explanation": "旗から決めます（流れ1の2段目）。残高の旗はまだないので Queued（blob 取引は Blob）です。口座の nonce からこの取引まで nonce が続いていれば、次の場面のループで付け直します（次の場面の L2282）。続いていなければ、この旗のまま入ります（次の場面の L2304）。"
+    }
+   ]
+  },
+  "txpool:insert-loop": {
+   "title": "送り主の取引を nonce の順にたどる",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/txpool.rs",
+    "start": 2241,
+    "end": 2304,
+    "hash": "b594728cf47da982e3c81eea45a2cfb5766d9fd13352dd0270b1bed77b85c16c"
+   },
+   "intro": "口座の nonce の取引から、同じ送り主の取引を1つずつたどり（L2243）、旗と SubPool を付け直します。すでにプールにある取引も対象です（L2241–L2242）。",
+   "terms": [
+    "lesson:txpool:0",
+    "lesson:ethereum:0",
+    "for-loop"
+   ],
+   "lines": [
+    {
+     "line": 2247,
+     "match": "if next_nonce != id.nonce {",
+     "label": "抜けがあれば止める",
+     "explanation": "次に来るはずの nonce（L2295 で1つ進めます）と違えば抜けがあるので、そこから後ろは見ません。"
+    },
+    {
+     "line": 2252,
+     "match": "tx.state.insert(TxState::NO_NONCE_GAPS);",
+     "label": "抜けなしの旗",
+     "explanation": "ここまで nonce が続いているので立てます。"
+    },
+    {
+     "line": 2260,
+     "match": "if cumulative_cost > on_chain_balance {",
+     "label": "残高の旗",
+     "explanation": "前の取引までの費用に、この取引の費用を足した合計（L2258、このファイルの L2485）が残高を超えれば外し（L2262）、超えなければ立てます（L2264）。"
+    },
+    {
+     "line": 2268,
+     "match": "if has_parked_ancestor {",
+     "label": "前の取引が Pending か",
+     "explanation": "前の取引が Pending でなければ、前の取引の旗を外します（L2269）。外れると、blob 取引でなければ Queued です（流れ1の2段目の L199）。"
+    },
+    {
+     "line": 2274,
+     "match": "Self::update_tx_fees(pending_fees, tx);",
+     "label": "手数料の旗",
+     "explanation": "次のブロックの base fee で付け直します（流れ3の2段目）。"
+    },
+    {
+     "line": 2277,
+     "match": "tx.subpool = tx.state.into();",
+     "label": "SubPool を決め直す",
+     "explanation": "付け直した旗から決めます。"
+    },
+    {
+     "line": 2278,
+     "match": "has_parked_ancestor = !tx.state.is_pending();",
+     "label": "次の取引のために",
+     "explanation": "この取引が Pending でなければ、次の取引では L2268 の条件が成り立ちます。"
+    },
+    {
+     "line": 2282,
+     "match": "state = tx.state;",
+     "label": "届いた取引の旗",
+     "explanation": "届いた取引自身の旗は、ここで state に記録します。"
+    },
+    {
+     "line": 2286,
+     "match": "updates.push(PoolUpdate {",
+     "label": "移動を記録する",
+     "explanation": "すでにプールにあった取引の SubPool が変われば記録します。移動は呼び出し元の TxPool::add_transaction が行います（このファイルの L847、L849）。"
+    },
+    {
+     "line": 2304,
+     "match": "Ok(InsertOk { transaction, move_to: state.into(), state, replaced_tx, ",
+     "label": "届いた取引の行き先",
+     "explanation": "move_to は、ループが届けば L2282 で記録した旗から、届かなければ最初の旗（前の場面）から決まります。"
+    }
+   ]
+  },
+  "txpool:update-txs": {
+   "title": "ブロックの後に、旗を付け直す",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/txpool.rs",
+    "start": 1674,
+    "end": 1719,
+    "hash": "847b088a227d05b92413d6a418be524fa3d996a03e905ea275c60f3359354f3b"
+   },
+   "intro": "update_txs は、送り主ごとに最初の取引から見ます。",
+   "terms": [
+    "lesson:txpool:0",
+    "lesson:ethereum:0",
+    "option"
+   ],
+   "lines": [
+    {
+     "line": 1687,
+     "match": "if ancestor.is_none() {",
+     "label": "送り主の次の取引になった",
+     "explanation": "前の取引（ancestor）がなければ、送り主の次の取引です。抜けなしの旗と前の取引の旗を立てます（L1688–L1689）。"
+    },
+    {
+     "line": 1691,
+     "match": "if tx.transaction.cost() > &info.balance {",
+     "label": "残高の旗",
+     "explanation": "費用がブロックの後の残高（info.balance）を超えれば外し（L1693）、超えなければ立てます（L1695）。"
+    },
+    {
+     "line": 1705,
+     "match": "if tx.state.has_nonce_gap() {",
+     "label": "まだ抜けがある",
+     "explanation": "この送り主の取引は付け直さず、次の送り主へ進みます。"
+    },
+    {
+     "line": 1714,
+     "match": "Self::update_tx_fees(pending_fees, tx);",
+     "label": "手数料の旗",
+     "explanation": "次のブロックの base fee で付け直します（流れ3の2段目）。"
+    },
+    {
+     "line": 1716,
+     "match": "Self::record_subpool_update(updates, tx);",
+     "label": "移動を記録する",
+     "explanation": "SubPool が変われば記録します。記録を見て取引を移すのは update_accounts です（このファイルの L686、L695・L700）。"
+    },
+    {
+     "line": 1719,
+     "match": "let mut has_parked_ancestor = !tx.state.is_pending();",
+     "label": "後ろの取引のために",
+     "explanation": "この取引が Pending でなければ、後ろの取引の、前の取引の旗を外します（次の場面の L1761）。"
+    }
+   ]
+  },
+  "txpool:update-txs-next": {
+   "title": "後ろの nonce の取引を付け直す",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/txpool.rs",
+    "start": 1723,
+    "end": 1774,
+    "hash": "ef71ec5a2d83030d78fca91241884290e89508cf583e8fd7095b43a87b5ccc01"
+   },
+   "intro": "続く取引を、nonce の順に見ます（L1727）。",
+   "terms": [
+    "lesson:txpool:0",
+    "lesson:ethereum:0",
+    "while-let",
+    "option"
+   ],
+   "lines": [
+    {
+     "line": 1733,
+     "match": "if tx.transaction.nonce() == next_nonce_in_line {",
+     "label": "後ろの取引も続いているか",
+     "explanation": "直前の取引の nonce + 1（L1724、L1743）と同じなら、抜けなしの旗を立てます（L1735）。違えば、この送り主の残りは付け直しません（L1738–L1739）。"
+    },
+    {
+     "line": 1751,
+     "match": "if let Some(changed_balance) = changed_balance {",
+     "label": "残高の旗",
+     "explanation": "口座がブロックで変わった送り主なら、前の取引までの費用にこの取引の費用を足した合計（L1748）と残高を比べて、残高の旗を付け直します（L1752–L1757）。"
+    },
+    {
+     "line": 1761,
+     "match": "if has_parked_ancestor {",
+     "label": "前の取引が Pending か",
+     "explanation": "前の取引が Pending でなければ、前の取引の旗を外します（L1762）。blob 取引でなければ Queued へ移ります（流れ1の2段目の L199）。"
+    },
+    {
+     "line": 1768,
+     "match": "Self::update_tx_fees(pending_fees, tx);",
+     "label": "手数料の旗",
+     "explanation": "次のブロックの base fee で付け直します（流れ3の2段目）。"
+    },
+    {
+     "line": 1769,
+     "match": "Self::record_subpool_update(updates, tx);",
+     "label": "移動を記録する",
+     "explanation": "SubPool が変われば記録します。"
+    },
+    {
+     "line": 1770,
+     "match": "has_parked_ancestor = !tx.state.is_pending();",
+     "label": "次の取引のために",
+     "explanation": "この取引が Pending かどうかを、次の取引の L1761 で使います。"
+    }
+   ]
+  },
+  "txpool:fees-all": {
+   "title": "どの取引を付け直すか",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/txpool.rs",
+    "start": 1598,
+    "end": 1623,
+    "hash": "57427836ed876345d180c537cd08af72403fcf1d9986ff69d4e82acc1440477a"
+   },
+   "intro": "AllTransactions::update（L1598）です。ブロックが来たときは、update_accounts が呼びます（このファイルの L741、L686）。",
+   "terms": [
+    "lesson:txpool:1",
+    "lesson:txpool:3",
+    "lesson:txpool:5"
+   ],
+   "lines": [
+    {
+     "line": 1605,
+     "match": "let update_all = self.last_full_update_fees != self.pending_fees ||",
+     "label": "すべての取引を付け直すか",
+     "explanation": "次のブロックの base fee などが、前にすべての取引を付け直したとき（last_full_update_fees）と違えば、すべての取引を付け直します。変わった送り主が多いときも同じです（L1606、このファイルの L1628–L1633）。"
+    },
+    {
+     "line": 1609,
+     "match": "Self::update_txs(pending_fees, changed_accounts, &mut updates, self.tx",
+     "label": "すべての取引",
+     "explanation": "update_txs（流れ2の3段目）に、プールのすべての取引を渡します。"
+    },
+    {
+     "line": 1616,
+     "match": "Self::update_txs(",
+     "label": "変わった送り主だけ",
+     "explanation": "どちらでもなければ、口座がブロックで変わった送り主の取引だけを付け直します（L1612–L1613）。"
+    }
+   ]
+  },
+  "txpool:tx-fees": {
+   "title": "update_tx_fees：手数料の旗",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/txpool.rs",
+    "start": 1794,
+    "end": 1803,
+    "hash": "6a968178e164f6e2cd4b57cf9943ca7cee49024ef3b208f2e80316579805ed99"
+   },
+   "intro": "上限（L1796 の左）を base fee（右）と比べます。",
+   "terms": [
+    "lesson:txpool:1",
+    "lesson:txpool:3",
+    "ordering"
+   ],
+   "lines": [
+    {
+     "line": 1798,
+     "match": "tx.state.insert(TxState::ENOUGH_FEE_CAP_BLOCK);",
+     "label": "上限が base fee 以上なら立てる",
+     "explanation": "base fee が下がって上限に届けば、ここで立ちます。ほかの旗が変わらなければ、BaseFee の取引は Pending へ移ります（流れ1の2段目の L194）。"
+    },
+    {
+     "line": 1801,
+     "match": "tx.state.remove(TxState::ENOUGH_FEE_CAP_BLOCK);",
+     "label": "届かなければ外す",
+     "explanation": "base fee が上がって上限に届かなくなれば、ここで外れます。ほかの旗が変わらなければ、Pending の取引は、blob 取引でなければ BaseFee へ移ります（流れ1の2段目の L196・L202）。"
+    }
+   ]
+  },
+  "txpool:set-block-info": {
+   "title": "手数料とブロックの情報を変える",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/txpool.rs",
+    "start": 395,
+    "end": 416,
+    "hash": "787b1b0894bcd8dd4c725cb779d6104dc597dc90355a2499b60c57e51480d91f"
+   },
+   "intro": "受け取るのは BlockInfo だけで（L400）、変わった口座とブロックに入った取引は受け取りません。",
+   "terms": [
+    "lesson:txpool:1",
+    "lesson:txpool:4",
+    "function"
+   ],
+   "lines": [
+    {
+     "line": 400,
+     "match": "pub fn set_block_info(&mut self, info: BlockInfo) -> UpdateOutcome<T::",
+     "label": "呼ばれるとき",
+     "explanation": "見直し役が、起動したとき（crates/transaction-pool/src/maintain.rs L158）と、ブロックがプールの最後に見たブロックから離れすぎていたとき（流れ4の4段目の L474）に呼びます。間に Pool（crates/transaction-pool/src/lib.rs L856）と PoolInner（crates/transaction-pool/src/pool/mod.rs L212）を通ります。"
+    },
+    {
+     "line": 404,
+     "match": "let basefee_ordering = self.update_basefee(info.pending_basefee, |tx| ",
+     "label": "base fee を変える",
+     "explanation": "新しい base fee（info.pending_basefee）を渡して、update_basefee を呼びます（次の場面）。"
+    },
+    {
+     "line": 407,
+     "match": "if let Some(blob_fee) = info.pending_blob_fee {",
+     "label": "blob fee を変える",
+     "explanation": "blob fee があれば、update_blob_fee を呼びます（L408）。このレッスンでは扱いません。"
+    },
+    {
+     "line": 413,
+     "match": "self.all_transactions.set_block_info(info);",
+     "label": "ブロックの情報を記録する",
+     "explanation": "最後に見たブロックの番号とハッシュ、ブロックの gas limit、base fee と、あれば blob fee を記録します（このファイルの L1554–L1573）。"
+    }
+   ]
+  },
+  "txpool:update-basefee": {
+   "title": "base fee が上がったとき",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/txpool.rs",
+    "start": 332,
+    "end": 348,
+    "hash": "afba9f8d2323d6cb646a2065656c59cc8b8b2d3fbf5d907d9edf9270d1b62264"
+   },
+   "intro": "update_basefee のうち、base fee が上がったときの分岐です（L333 のコメント）。",
+   "terms": [
+    "lesson:txpool:1",
+    "ordering",
+    "for-loop"
+   ],
+   "lines": [
+    {
+     "line": 335,
+     "match": "self.pending_pool.update_base_fee(self.all_transactions.pending_fees.b",
+     "label": "Pending から外す取引",
+     "explanation": "新しい base fee で Pending から外す取引を受け取ります（次の場面）。"
+    },
+    {
+     "line": 341,
+     "match": "tx.subpool = tx.state.into();",
+     "label": "外した取引の SubPool",
+     "explanation": "受け取った取引すべての手数料の旗を外し（L340）、旗から SubPool を決め直して入れます（L344）。Pending にあった取引なので、blob 取引でなければ BaseFee です（流れ1の2段目の L196・L202）。"
+    }
+   ]
+  },
+  "txpool:pending-basefee": {
+   "title": "Pending から外す取引を選ぶ",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/pending.rs",
+    "start": 228,
+    "end": 261,
+    "hash": "47e452643af34160d2154c509081f2a9e4fca67c3eb26d1356bcfe00a740c9b7"
+   },
+   "intro": "Pending の取引をすべて取り出し、新しい base fee を払える取引だけを戻します。前の取引が外れれば、いっしょに外します（L242–L248）。",
+   "terms": [
+    "lesson:txpool:0",
+    "lesson:txpool:1",
+    "while-let"
+   ],
+   "lines": [
+    {
+     "line": 231,
+     "match": "let mut transactions_iter = self.clear_transactions().into_iter().peek",
+     "label": "すべて取り出す",
+     "explanation": "送り主ごとに、nonce の小さい順に取り出します（このファイルの L270）。"
+    },
+    {
+     "line": 235,
+     "match": "if tx.transaction.max_fee_per_gas() < base_fee as u128 {",
+     "label": "払えない取引",
+     "explanation": "手数料の上限が新しい base fee より低ければ、外す取引（removed）に入れます。比べ方は流れ3の2段目の L1796 と同じです。"
+    },
+    {
+     "line": 242,
+     "match": "'this: while let Some((next_id, next_tx)) = transactions_iter.peek() {",
+     "label": "後ろの nonce の取引も外す",
+     "explanation": "同じ送り主の残りの取引は、自分の上限が足りていても、いっしょに外します（L246）。L240–L241 のコメントは、依存する取引（crates/transaction-pool/src/identifier.rs L90）をすべて外すこと、そうすれば送り主ごとに記録する最後の取引（highest）が正しく保たれることを書いています。"
+    },
+    {
+     "line": 251,
+     "match": "tx.priority = self.ordering.priority(&tx.transaction.transaction, base",
+     "label": "払える取引は戻す",
+     "explanation": "新しい base fee での優先度を計算し直して、Pending に戻します（L259）。"
+    }
+   ]
+  },
+  "txpool:tree-notify": {
+   "title": "採用中の履歴を進め、通知する",
+   "source": {
+    "path": "crates/engine/tree/src/tree/mod.rs",
+    "start": 2898,
+    "end": 2907,
+    "hash": "c6bbb11fc8083ff716e22a8cabc44474bf58d3624cec0cc1539b74e0844369f0"
+   },
+   "intro": "on_canonical_chain_update（このファイルの L2876）の中で、採用中の履歴（採用したブロックの並び）の先端を、新しいブロックへ進めます。",
+   "terms": [
+    "block",
+    "state"
+   ],
+   "lines": [
+    {
+     "line": 2899,
+     "match": "self.canonical_in_memory_state.update_chain(chain_update);",
+     "label": "採用中の履歴を進める",
+     "explanation": "メモリー上の、採用中の履歴と状態を新しいブロックまで進め（L2898 のコメント）、L2900 で先端を記録します。"
+    },
+    {
+     "line": 2907,
+     "match": "self.canonical_in_memory_state.notify_canon_state(notification);",
+     "label": "通知する",
+     "explanation": "購読している部品すべてに、採用中の履歴が変わったことを知らせます（L2906 のコメント）。送るだけで、返事は待ちません（crates/chain-state/src/in_memory.rs L537–L539）。"
+    }
+   ]
+  },
+  "txpool:pool-spawn": {
+   "title": "見直し役を起動し、通知の受け口を渡す",
+   "source": {
+    "path": "crates/node/builder/src/components/pool.rs",
+    "start": 278,
+    "end": 294,
+    "hash": "07604a2ffdffb69723e044fe3fda9c75b63ce05803a689c142bb4eebac2dae22"
+   },
+   "intro": "プールの見直し役を、タスクとして起動します（L281–L283）。",
+   "terms": [
+    "thread"
+   ],
+   "lines": [
+    {
+     "line": 278,
+     "match": "let chain_events = ctx.provider().canonical_state_stream();",
+     "label": "通知の受け口",
+     "explanation": "canonical_state_stream は、採用中の履歴が変わったという通知（CanonStateNotification）を受け取る Stream を返します（crates/chain-state/src/notifications.rs L32–L41）。"
+    },
+    {
+     "line": 286,
+     "match": "chain_events,",
+     "label": "受け口を渡す",
+     "explanation": "L278 の受け口を見直し役に渡します。見直し役は、これを events として受け取ります（crates/transaction-pool/src/maintain.rs L117、L128）。"
+    }
+   ]
+  },
+  "txpool:maintain-commit": {
+   "title": "見直し役が通知を受け取る",
+   "source": {
+    "path": "crates/transaction-pool/src/maintain.rs",
+    "start": 439,
+    "end": 447,
+    "hash": "f9c8afb88ea3af271da6d326267fbdf88bceb9a2be34033828b199d3d40c1b43"
+   },
+   "intro": "プールの見直し役 maintain_transaction_pool の、Commit の分岐です。",
+   "terms": [
+    "block",
+    "lesson:txpool:1"
+   ],
+   "lines": [
+    {
+     "line": 439,
+     "match": "CanonStateNotification::Commit { new } => {",
+     "label": "採用中の履歴が延びた",
+     "explanation": "見直し役は通知を1つずつ受け取り（このファイルの L260）、種類で分けます（このファイルの L320）。Commit は、採用中の履歴が延びたという通知です（crates/chain-state/src/notifications.rs L91）。もう1種類の Reorg の分岐（このファイルの L321）は、このレッスンでは扱いません。"
+    },
+    {
+     "line": 446,
+     "match": ".next_block_base_fee(tip.header(), tip.timestamp())",
+     "label": "次のブロックの base fee",
+     "explanation": "先端（tip、L441）のヘッダーから、次のブロック（tip+1）の base fee を計算します（L444）。"
+    }
+   ]
+  },
+  "txpool:maintain-depth": {
+   "title": "口座と取引を集める",
+   "source": {
+    "path": "crates/transaction-pool/src/maintain.rs",
+    "start": 461,
+    "end": 489,
+    "hash": "4b9792c152d0c7ab6eeaeb5130699c8757c70f5c31eb5a17b8c25de049814c88"
+   },
+   "intro": "前の場面に続く、Commit の分岐の中です。",
+   "terms": [
+    "block",
+    "lesson:ethereum:0"
+   ],
+   "lines": [
+    {
+     "line": 464,
+     "match": "if depth > max_update_depth {",
+     "label": "離れすぎているとき",
+     "explanation": "プールが最後に見たブロックから離れすぎていれば（同期の直後など、L461–L462）、口座の変化とブロックに入った取引は渡しません。"
+    },
+    {
+     "line": 474,
+     "match": "pool.set_block_info(info);",
+     "label": "base fee などだけを渡す",
+     "explanation": "次のブロックの base fee などだけを渡し（流れ3の3段目）、この通知の処理を終えます（L479）。"
+    },
+    {
+     "line": 483,
+     "match": "for acc in state.changed_accounts() {",
+     "label": "変わった口座",
+     "explanation": "ブロックで変わった口座を集めます。"
+    },
+    {
+     "line": 489,
+     "match": "let mined_transactions = blocks.transaction_hashes_vec();",
+     "label": "ブロックに入った取引",
+     "explanation": "ブロックに入った取引のハッシュを集めます。"
+    }
+   ]
+  },
+  "txpool:maintain-update": {
+   "title": "集めた材料で、プールを呼ぶ",
+   "source": {
+    "path": "crates/transaction-pool/src/maintain.rs",
+    "start": 499,
+    "end": 508,
+    "hash": "7b288946d5c18370223654fcada77149d055942f65115cc34ad34fa577cc5649"
+   },
+   "intro": "集めた材料を1つにまとめ（L500）、プールを呼びます。",
+   "terms": [
+    "block",
+    "trait"
+   ],
+   "lines": [
+    {
+     "line": 500,
+     "match": "let update = CanonicalStateUpdate {",
+     "label": "材料をまとめる",
+     "explanation": "次のブロックの base fee（L502）、変わった口座（L504）、ブロックに入った取引（L505）です。"
+    },
+    {
+     "line": 508,
+     "match": "pool.on_canonical_state_change(update);",
+     "label": "プールを呼ぶ",
+     "explanation": "pool は、約束（trait）TransactionPoolExt を実装した型です（このファイルの L138）。Ethereum のノードでは Pool です（次の場面）。"
+    }
+   ]
+  },
+  "txpool:pool-forward": {
+   "title": "Pool から PoolInner へ渡す",
+   "source": {
+    "path": "crates/transaction-pool/src/lib.rs",
+    "start": 844,
+    "end": 861,
+    "hash": "ef40a77bfe9441658a68b6962ba733b1b74de4a78c13f616de6c48437169c9aa"
+   },
+   "intro": "Pool はプールの窓口で、更新を中身の PoolInner へそのまま渡します。",
+   "terms": [
+    "trait",
+    "for-implementation"
+   ],
+   "lines": [
+    {
+     "line": 859,
+     "match": "fn on_canonical_state_change(&self, update: CanonicalStateUpdate<'_, S",
+     "label": "Ethereum のノードでは",
+     "explanation": "Ethereum のノードのプール（crates/ethereum/node/src/node.rs L698）は、この Pool です（このファイルの L342）。"
+    },
+    {
+     "line": 860,
+     "match": "self.pool.on_canonical_state_change(update);",
+     "label": "PoolInner へ渡す",
+     "explanation": "self.pool は PoolInner です（このファイルの L352）。"
+    }
+   ]
+  },
+  "txpool:inner-forward": {
+   "title": "PoolInner が TxPool を呼ぶ",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/mod.rs",
+    "start": 532,
+    "end": 549,
+    "hash": "8b5dfe88d7e050b748dc0ba7e0d02b693381a59feadf565e163d06f7b833b7ad"
+   },
+   "intro": "材料をまとめて、TxPool を呼びます。",
+   "terms": [
+    "lesson:ethereum:0",
+    "lesson:txpool:5",
+    "rwlock"
+   ],
+   "lines": [
+    {
+     "line": 541,
+     "match": "let changed_senders = self.changed_senders(changed_accounts.into_iter(",
+     "label": "変わった送り主",
+     "explanation": "変わった口座のうち、プールが SenderId を割り当てた送り主だけを、nonce と残高の組にします（このファイルの L248–L259）。"
+    },
+    {
+     "line": 544,
+     "match": "let outcome = self.pool.write().on_canonical_state_change(",
+     "label": "TxPool を呼ぶ",
+     "explanation": "self.pool は、TxPool を入れた RwLock です（このファイルの L151）。write() で書き換える権利を取ってから呼びます。"
+    }
+   ]
+  },
+  "txpool:canonical-prune": {
+   "title": "TxPool：1. ブロックに入った取引を消す",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/txpool.rs",
+    "start": 712,
+    "end": 736,
+    "hash": "5f690eb633a5442716cd99ed32e1c4ab3636ef94deaf3cce2a7720a710f13467"
+   },
+   "intro": "ブロックの情報、ブロックに入った取引、変わった送り主を受け取ります（L714–L716）。",
+   "terms": [
+    "block",
+    "for-loop"
+   ],
+   "lines": [
+    {
+     "line": 725,
+     "match": "if self.prune_transaction_by_hash(tx_hash).is_some() {",
+     "label": "1. ブロックに入った取引を消す",
+     "explanation": "ブロックに入った取引を1つずつ（L724）、どの SubPool にあってもプールから消します（L722、このファイルの L1186–L1187、L1209–L1214）。"
+    }
+   ]
+  },
+  "txpool:canonical-fees": {
+   "title": "TxPool：2. 付け直す、3. 比べる",
+   "source": {
+    "path": "crates/transaction-pool/src/pool/txpool.rs",
+    "start": 737,
+    "end": 746,
+    "hash": "02e4d7ff85c17fc5754c3ae6d198af8f2f1fc9ac989bb0db4aa027ed48be3321"
+   },
+   "intro": "新しい base fee などを先に記録し（L737–L738）、2. で使います（前の場面の L733–L734）。",
+   "terms": [
+    "lesson:txpool:1",
+    "lesson:txpool:4"
+   ],
+   "lines": [
+    {
+     "line": 741,
+     "match": "let mut outcome = self.update_accounts(changed_senders);",
+     "label": "2. 口座と base fee で付け直す",
+     "explanation": "変わった口座の取引の旗を付け直して移します（このファイルの L686、L695・L700）。base fee などが、前にすべてを付け直したときと違えば、すべての取引が対象です（流れ3の1段目の L1605–L1609）。"
+    },
+    {
+     "line": 745,
+     "match": "self.apply_fee_updates(prev_base_fee, prev_blob_fee, &mut outcome);",
+     "label": "3. 前の base fee と比べる",
+     "explanation": "base fee か blob fee が前と違えば、update_basefee などを呼びます（このファイルの L661、L671・L675）。"
+    }
+   ]
   }
  }
 }

@@ -1,0 +1,162 @@
+{
+  "runtime": "wt-r3b at 240f318 (dataSha256 e1114ac2…), local server with helpers",
+  "viewport": "1920x1080",
+  "run": "ai-240f318-b",
+  "note": "AIによる模擬。人間の理解の証拠ではない。",
+  "method": "各操作のあとに、場面の文字の書き出し（ARIA スナップショット）とスクリーンショットを取った。書き出しには原文欄の表示域の外の行と説明も入る。「画面に見えた」と書いた行は、スクリーンショットで確かめたものに限る。原文欄のスクロールは道具に操作がなく、行っていない。",
+  "disclosure": "課題の表（txpool-lesson.md）は条件の確認のために事前に読んだので、根拠の行番号は知っていた。移動は画面の図・本文の場面リンク・次へ/前へだけで行い、表の行番号を移動の手がかりには使っていない。ui/*.json、learning-content.js、dist/path-data.js、txpool-claims.md、Reth の原文、git 履歴、他の評価記録は読んでいない。",
+  "tasks": [
+    {
+      "id": "P1",
+      "operations": 5,
+      "limit": 15,
+      "selfReported": "answered",
+      "operationSequence": [
+        "1 次へ（場面1→2、SubPool の図）",
+        "2 図の枠「Pending … state.rs L194」（→場面7）。ここで答えられた",
+        "3 行の説明の中のリンク「前の場面（場面6）の L43」（→場面6、L43 が選ばれた位置まで原文が送られた）",
+        "4 次へ（→場面7）",
+        "5 L199 を選び「この部分の意味を聞く」で質問を送信（行の選択と欄を開く操作は数えていない）"
+      ],
+      "answer": "取引がどの SubPool に入るかは、取引ごとの旗の組 TxState で決まります。state.rs L193 の from が旗を受け取り、上から順に調べます。条件の旗6つ（前の nonce の取引がすべて Pending、nonce の抜けがない、残高で払える、ガスの上限に収まる、手数料の上限が次のブロックの base fee に届く、blob の手数料の上限が届く）が全部立っていれば Pending です（L194–L195）。そうでない blob 取引は Blob です（L196–L198）。残りは、上位4つの旗のどれかが欠けていれば Queued（L199–L200）、4つそろっていて手数料の旗だけが欠けていれば BaseFee（L202）です。",
+      "evidenceOnScreen": "crates/transaction-pool/src/pool/state.rs L192–L205（場面7、操作2の時点。1920×1080 では全行がスクロールなしで見えた）。補助として state.rs L41・L43（場面6、操作3）。",
+      "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p1-op2.png",
+      "otherScreenshots": [
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p1-op3.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p1-op5-ask.png"
+      ],
+      "usedAsk": true,
+      "askNote": "L199 の「<」の比較がなぜ「上位4つのどれかが欠けている」になるのかを聞いた。回答（未検証）は 0b11110000=240 との大小で説明した。答えそのものは場面7の説明だけで言えたので、回答には頼っていない。比較の理屈を自分で納得するのには頼った。",
+      "reachedKeyLineUnaided": "図の枠のリンクだけで L192–L204 の場面に着いた。",
+      "notes": "場面7の L199 の説明は「上位4つの旗のどれかが欠ければ Queued」と書くが、数の大小の比較でそう言える理由は場面6の「上に書かれた旗ほど2進数の上位の桁」から自分で組み立てる必要があった。行を選ぶと「この部分の意味を聞く」の行が原文の中に入り、L204–L205 が表示域の外へ出た。L197 のコメントは「…」で切れていた。"
+    },
+    {
+      "id": "P2",
+      "operations": 7,
+      "limit": 15,
+      "selfReported": "answered",
+      "operationSequence": [
+        "1 次へ（→場面2）",
+        "2 次へ（→場面3、要点2/4）",
+        "3 本文のリンク「流れ2の2段目（場面10）の L2252」（→場面10）",
+        "4 前へ（→場面9、届いた取引の最初の旗）",
+        "5 次へ（→場面10）",
+        "6 次へ（→場面11）",
+        "7 次へ（→場面12）"
+      ],
+      "answer": "口座の次の nonce より先の nonce の取引が届くと、最初は「抜けなし」の旗も「前の取引がすべて Pending」の旗も立ちません（txpool.rs L2157 の条件が成り立たないため）。上位の旗が欠けるので Queued で待ちます。抜けていた nonce の取引が届くと、insert_tx が同じ送り主の取引を口座の nonce から順にたどり（L2243）、続いている取引に抜けなしの旗を立てます（L2252）。途中にまだ抜けがあれば、そこで止まります（L2247–L2248）。残高・前の取引・手数料の旗もそろえば、旗から SubPool を決め直して Pending へ移ります（L2277）。ブロックが来て口座の nonce が進んだときも同じです。update_txs が、口座の次の取引になった取引に旗を立て（L1687–L1689）、後ろに続く取引にも nonce の順に立てます（L1733–L1735）。まだ抜けがあれば、その送り主の残りは付け直しません（L1705、L1738–L1739）。",
+      "evidenceOnScreen": "crates/transaction-pool/src/pool/txpool.rs L2252（場面10、操作3・5。リンクで着いたとき L2251 から下が見え、L2247 は上へスクロールが必要）、L1687–L1689（場面11、操作6。スクロールなしで原文欄の下端に見えた）、L1733–L1735（場面12、操作7。スクロールなしで見えた）。補助として L2157–L2159・L2177（場面9、操作4。着いたときに見えたのは L2121–L2132 で、この2か所は原文欄を下へ送る位置にある。この模擬では原文欄を送らず、同じ場面の文字の書き出しで読んだ）。",
+      "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p2-op3.png",
+      "otherScreenshots": [
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p2-op4.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p2-op6.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p2-op7.png"
+      ],
+      "usedAsk": false,
+      "reachedKeyLineUnaided": "場面3の本文リンクで L2252 に、そこから次へで L1687–L1688 と L1733–L1735 に着いた。",
+      "notes": "場面3は前半（抜けている取引は Queued で待つ）に根拠のリンクがない。最初の旗の行（場面9 L2157）は、場面10から「前へ」を押して自分で見つけた。場面3には用語のボタンがなく、「口座の nonce」と「取引の nonce」の違いはその場では確かめられない（nonce の用語は場面1とコードの場面にある。今回は開いていない）。画面から分からなかったこと：自分のプールに届いていない nonce 5 の取引が、どうやってブロックに入るのか（ほかのノード経由だと思うが、この場面には書かれていない）。場面11の L1685（ancestor を作る行）は「info.st…」で切れ、行を選んでも全文は出なかった。"
+    },
+    {
+      "id": "P3",
+      "operations": 7,
+      "limit": 15,
+      "selfReported": "answered",
+      "operationSequence": [
+        "1 用語「base fee」（場面1）",
+        "2 次へ（→場面2）",
+        "3 次へ（→場面3）",
+        "4 次へ（→場面4、要点3/4）",
+        "5 本文のリンク「流れ3の2段目（場面14）の L1801」（→場面14）。ここで主な答えは言えた",
+        "6 次へ（→場面15）",
+        "7 次へ（→場面16）"
+      ],
+      "answer": "base fee が上がって、取引の手数料の上限（maxFeePerGas）が次のブロックの base fee に届かなくなると、手数料の旗 ENOUGH_FEE_CAP_BLOCK が外れ、ほかの旗がそのままなら Pending から BaseFee へ移ります。ふつうにブロックが来たときは、旗を付け直す途中で update_tx_fees が上限と base fee を比べ、上限のほうが小さければ旗を外します（txpool.rs L1800–L1801）。この道では、同じ送り主の後ろの nonce の取引は「前の取引が Pending でない」ので Queued へ移ります。もう一つ、起動したときや、プールが最後に見たブロックから離れすぎていたときの「手数料だけを見直す道」があります。そこでは update_basefee の「上がったとき」の分岐（L332–L341）が、払えない取引とその後ろの取引を Pending から外し、旗を外して（L340）SubPool を決め直し（L341）、後ろの取引も BaseFee へ移します。base fee が下がって上限に届けば、旗が立ち直って Pending へ戻ります（L1798）。",
+      "evidenceOnScreen": "crates/transaction-pool/src/pool/txpool.rs L1794–L1802（L1800–L1801 を含む。場面14、操作5。スクロールなし）、L332–L341（場面16、操作7。スクロールなし）。",
+      "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p3-op5.png",
+      "otherScreenshots": [
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p3-op1.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p3-op4.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p3-op6.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p3-op7.png"
+      ],
+      "usedAsk": false,
+      "reachedKeyLineUnaided": "場面4の本文リンクで L1801 に、次へ2回で L332–L341 に着いた。",
+      "notes": "二つの道のどちらが「ふつう」なのかは、場面4の本文（括弧書き）と場面15の L400 の説明を合わせて読んで分かった。P3 の経路だけでは、ふつうのブロックのときに update_basefee（L332–L341）も走るのかどうかは分からなかった。P4 で場面25の L745 の説明（「移る取引は残らないはずです」「推論」と表示）を読んで初めてつながった。図と場面16の札「Pending → BaseFee：前の取引と外れた（手数料だけを見直す道）」は、L341 が後ろの取引だけの話に読める。場面16の説明では、払えない取引自身も L340–L341 で移る。場面16の左の文「2段目と違い」はリンクがなく、2段目が場面14のことだと覚えていないと分からない。base fee の用語説明は「ガス」を使うが、場面1の用語欄に「ガス」はない。"
+    },
+    {
+      "id": "P4",
+      "operations": 13,
+      "limit": 15,
+      "selfReported": "answered",
+      "operationSequence": [
+        "1–4 次へ×4（→場面5、要点4/4 と流れの図）",
+        "5 図の矢印「engine tree から txpool maintenance task へ：通知（返事を待たない） mod.rs L2907」（→場面18）",
+        "6 次へ（→場面19）",
+        "7 次へ（→場面20）",
+        "8 次へ（→場面21、L508）",
+        "9 次へ（→場面22）",
+        "10 次へ（→場面23）",
+        "11 次へ（→場面24、L725）",
+        "12 次へ（→場面25、L741・L745）。ここで答えられた",
+        "13 ファイル全体を開く（txpool.rs。場面の範囲 L737–L746 に色が付いた位置で開いた）。「← 場面に戻る」で場面25に戻り、色付きの行も残っていた（戻る操作は数えていない）"
+      ],
+      "answer": "「ブロックが来た」とは、Reth が採用中の履歴（採用したブロックの並び）の先端を、新しいブロックへ進めることです。どのブロックを採用するかは、Reth とは別の合意側のソフトウェアが決めて伝えます。engine tree が履歴を進めて先端を記録し（engine/tree/src/tree/mod.rs L2899–L2900）、購読している部品すべてに通知します（L2907。返事は待ちません）。プールの見直し役（maintain.rs）がブロックが加わった通知を受け取り（L439）、次のブロックの base fee（L446）、変わった口座（L483）、ブロックに入った取引（L489）を集めて、プールを呼びます（L508）。呼び出しは Pool から PoolInner（lib.rs L860）、PoolInner から TxPool（pool/mod.rs L544、書き換える権利を取ってから）へ渡ります。TxPool::on_canonical_state_change は一つの関数の中で順に、(1) ブロックに入った取引をプールから消す（txpool.rs L724–L726）、新しい base fee を先に記録する（L737–L738）、(2) 変わった口座の取引の旗を nonce・残高・新しい base fee で付け直して移す（L741）、(3) 前の base fee と比べ、違えば update_basefee などを呼ぶ（L745）、を行います。",
+      "evidenceOnScreen": "crates/engine/tree/src/tree/mod.rs L2898–L2907（場面18、操作5）、crates/transaction-pool/src/maintain.rs L499–L508（場面21、操作8）、crates/transaction-pool/src/pool/txpool.rs L712–L728（L724–L726 を含む。場面24、操作11）、txpool.rs L737–L745（L741・L745 を含む。場面25、操作12）。どれもスクロールなしで見えた。",
+      "screenshot": "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p4-op12.png",
+      "otherScreenshots": [
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p4-op4.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p4-op5.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p4-op8.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p4-op11.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p4-op13-file.png",
+        "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/p4-after-file-close.png"
+      ],
+      "usedAsk": false,
+      "reachedKeyLineUnaided": "図の矢印と次へだけで L2907、L508、L724–L726、L741、L745 のすべてに着いた。",
+      "notes": "場面5の図は「mod.rs」を二つの別のファイル（engine tree の mod.rs L2899・L2907 と、プールの pool/mod.rs L544）に同じ名前で出すので、口頭で「mod.rs」と言うと区別できない。「engine tree」は図に説明なしで出る（本文は「履歴を進めた部品」と書くが、それが engine tree だとは書いていない）。要点の題は「3つの順」だが、1と2の間に「base fee を先に記録する」（L737–L738）があり、場面25で初めて分かる。場面25の L745 の説明は「推論」と明示している。なぜ3を呼ぶ必要があるのかは画面からは分からなかった。場面25では L745 の説明の最後の行が原文欄の下端で切れ、原文欄のスクロールが必要だった。場面18の L2901 は「&self…」で切れていた。場面25の説明の「このファイルの L661」を見ようとファイルを開いたが、行へ飛ぶ手段は見当たらず、70行ほど上へスクロールすることになる（今回は見ていない）。場面1から順に読むだけでは15回で場面18以降へ届かないので、図のリンクが必要だった。"
+    }
+  ],
+  "repeatAt1280x720": {
+    "task": "P4",
+    "viewport": "1280x720",
+    "operations": 12,
+    "limit": 15,
+    "operationSequence": "次へ×4 → 図の矢印（通知 mod.rs L2907）→ 次へ×7（場面18→25）。ファイルを開く操作は繰り返していない。",
+    "evidenceOnScreen": "mod.rs L2907（場面18）、maintain.rs L508（場面21）、txpool.rs L724–L726（場面24。原文欄の下端は L728 まで）、txpool.rs L741・L745（場面25）。どれもページと原文欄のスクロールなしで見えた。場面2と場面5の図は重なりなく1画面に収まった。図の中の文字は 1920×1080 より小さい。場面25の L745 の説明は最後の1行が下端で切れた。",
+    "screenshots": [
+      "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/s720-scene2.png",
+      "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/s720-scene5.png",
+      "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/s720-scene18.png",
+      "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/s720-scene21.png",
+      "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/s720-scene24.png",
+      "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/s720-scene25.png"
+    ],
+    "answerChanged": false
+  },
+  "issues": [
+    "色の付いていない長い行の多くは「…」で切れ、行を選んでも全文が出ない（場面11 L1685 で確認）。色の付いた行は折り返す。色の付いていない行でも折り返すものがある（場面9 では L2127 は折り返し、L2130 は切れた）。コードの行の例：場面11 L1685（L1687 の ancestor を作る行。「info.st…」）、場面18 L2901。コメントの例：場面6 L38、場面7 L197、場面10 L2261、場面11 L1675・L1686、場面16 L333、場面25 L744。全文はファイル全体を開かないと読めない。",
+    "要点の場面3・4・5には用語のボタンがない。場面3は「口座の nonce」を、場面5の図は「engine tree」を、その場で確かめられないまま使う。",
+    "場面5の図が、二つの別のファイルをどちらも「mod.rs」と表示する（L2899・L2907 と L544）。",
+    "図の矢印と場面16の札「前の取引と外れた（手数料だけを見直す道） txpool.rs L341」は読み取りにくく、L341 が後ろの取引だけを移すように読める。",
+    "場面16の左の文「2段目と違い」と、行の説明にある「このファイルの L…」（例：場面25 の L661、場面24 の L1209–L1214）はリンクでない。",
+    "場面3の前半（抜けている取引は Queued で待つ）に根拠のリンクがない。根拠は場面9 L2157・L2177 にある。",
+    "行を選ぶと「この部分の意味を聞く」の行が原文の中に入り、下の行が表示域の外へ出る（場面7で L204–L205、場面11で L1688–L1689）。",
+    "「この部分の意味を聞く」を開くと左の欄（図・本文・用語）が隠れる。回答が出ると質問欄は見えなくなり、回答は8〜9項目あって左の欄の中でスクロールが要る。回答の言葉がレッスンと違う（ベースフィー、サブプール、ブロブ取引、降格、昇格）。",
+    "場面25の L745 の説明の最後の行が、1920×1080 でも 1280×720 でも原文欄の下端で切れる。",
+    "ファイル全体の表示に、行へ飛ぶ手段が見当たらない。"
+  ],
+  "contrast": {
+    "viewport": "1280x720",
+    "minimum": 3,
+    "checked": "場面1〜25 のすべて、場面17で開いたファイル全体の表示、場面16で用語「base fee」を開き L340–L341 の質問（入力なし）に回答が出た状態",
+    "lowContrast": [],
+    "result": "どの画面でも lowContrast は空（終了コード 0）",
+    "notChecked": "1920×1080 では browser contrast を実行していない。場面26・27 は使っておらず、測っていない。",
+    "files": "/tmp/claude-0/s/530114318493/scratchpad/wt-r3b/outputs/verify-studio/ai-240f318-b/evidence/txpool/s720-*.contrast.json"
+  },
+  "helpers": {
+    "ask": "2回送信（1回目は P1 の操作5、自由入力あり、1920×1080。2回目は 1280×720 で場面16 L340–L341、入力なし。2回目はどの課題の操作数にも数えていない）。どちらも「AI の回答（未検証）」と表示された。",
+    "openFile": "P4 の操作13で1回、コントラスト測定で1回。閉じると元の場面に戻った。"
+  },
+  "cleanup": "studio cleanup 実行済み。wt-r3b に変更なし（git status は空）。"
+}

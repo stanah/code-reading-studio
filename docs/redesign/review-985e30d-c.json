@@ -1,0 +1,1489 @@
+{
+ "reviewer": "Claude Opus 5.5 (poteto-mode delegate, reviewer c), independent: verdicts only against pinned Reth 3d592ece; not shown docs/redesign/txpool-claims.md, docs/redesign/handoff-txpool.md, docs/redesign/probes/, docs/global-reading-audit.json, git log messages, PR descriptions, review-*/ai-*/candidate-*.json, or any other file in scratchpad/records",
+ "version": "985e30d",
+ "dataSha256": "690bc2d042780c538d4065ce4c074b09b37f8cf309e75cfcd969f074ff4d41c7",
+ "commit": "3d592ece6de8c4559987416a544fc215fd6d6921",
+ "target": "lesson txpool: learning-content.js lesson txpool (question, goal, lead, paragraphs, terms, check, bridge) and lesson send bridge; lesson-primary-trails.json txpool (4 trails, 21 steps: titles, via kind/line, landmark roles); path-contexts.json for those 21 contexts (title, intro, explained lines); path-figures.json subpool and block; shared terms used by the scenes; path-routes.json has no txpool route. dist/path-data.js sha256 matches dataSha256 and equals the ui/ sources for this lesson (null vs undefined via only).",
+ "method": "Every verdict re-read at the pinned lines (git show 3d592ece:<path>). Scripted checks: all 222 match strings found on their named lines; every 流れN/M段目, 前の場面, 次の場面 reference resolves to an existing scene and every cited row lies inside that scene's excerpt (same resolution as ui/path/path.js refHtml/namedRows). Page not opened in a browser.",
+ "result": {
+  "claims": 242,
+  "pass": 240,
+  "needs-review": 2,
+  "fail": 0
+ },
+ "verdicts": [
+  {
+   "id": "lesson:txpool:question",
+   "claim": "プールに入った取引は、何で待たされ、何をきっかけに動く？",
+   "verdict": "pass",
+   "evidence": "Question; the source answers it: waiting = TxState flags decide the SubPool (crates/transaction-pool/src/pool/state.rs L192–L204 From<TxState> for SubPool); triggers shown = insert (crates/transaction-pool/src/pool/txpool.rs L2113 AllTransactions::insert_tx, loop L2243–L2296) and block (crates/transaction-pool/src/pool/txpool.rs L712 TxPool::on_canonical_state_change)."
+  },
+  {
+   "id": "lesson:txpool:goal#1",
+   "claim": "待つ理由と主なきっかけ（取引が届く、ブロックが来る）をコードの行で示す",
+   "verdict": "pass",
+   "evidence": "Insert path re-derives subpool at crates/transaction-pool/src/pool/txpool.rs L2177 and L2277 (tx.state.into()); block path crates/transaction-pool/src/pool/txpool.rs L741 update_accounts → L686 all_transactions.update → L1609/L1616 update_txs → L1716/L1769 record_subpool_update."
+  },
+  {
+   "id": "lesson:txpool:goal#2",
+   "claim": "ほかのきっかけ（取引の削除、古い取引の掃除、ずれた後の口座の読み直し）は扱わない",
+   "verdict": "pass",
+   "evidence": "Those triggers exist: removal crates/transaction-pool/src/pool/txpool.rs L1902–L1911 park_descendant_transactions removes NO_NONCE_GAPS; stale cleanup crates/transaction-pool/src/maintain.rs L177–L178 stale_eviction_interval, L273–L281; drift reload crates/transaction-pool/src/pool/mod.rs L558–L566 PoolInner::update_accounts (\"invoked when the pool drifted\")."
+  },
+  {
+   "id": "lesson:txpool:lead#1",
+   "claim": "前のレッスンで、取引はプールに追加されました",
+   "verdict": "pass",
+   "evidence": "Lesson order in learning-content.js and dist/path-data.js: send (5th) precedes txpool (6th). Source of the add: crates/transaction-pool/src/pool/txpool.rs L787 TxPool::add_transaction → L833 self.all_transactions.insert_tx."
+  },
+  {
+   "id": "lesson:txpool:lead#2",
+   "claim": "プールには次のブロックに入れられる取引と、条件がそろうまで待つ取引がある",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L156 Pending \"ready to be included in the next block\"; L147–L149 Queued and L151–L152 BaseFee \"not ready to be included in the next block\"."
+  },
+  {
+   "id": "lesson:txpool:lead#3",
+   "claim": "その区別を TxState（旗の組）と SubPool（区画）で表す",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L4 TxState \"from which the corresponding sub-pool is derived\"; L143–L158 enum SubPool; per tx crates/transaction-pool/src/pool/txpool.rs L2470 subpool: SubPool, L2473 state: TxState (PoolInternalTransaction)."
+  },
+  {
+   "id": "lesson:txpool:p1:heading",
+   "claim": "取引は、4つの SubPool のどれか1つに入る",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L146–L158 four variants Queued/BaseFee/Blob/Pending; crates/transaction-pool/src/pool/txpool.rs L2470 one subpool value per tx."
+  },
+  {
+   "id": "lesson:txpool:p1#1",
+   "claim": "TxState は条件を6つの旗で記録。上位から 前の取引がすべてPending／抜けなし／残高／ガス上限／手数料上限が次のブロックの base fee に届く／blob 手数料",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L18 NO_PARKED_ANCESTORS 0b10000000, L20 NO_NONCE_GAPS 0b01000000, L25 ENOUGH_BALANCE 0b00100000, L27 NOT_TOO_MUCH_GAS 0b00010000, L31 ENOUGH_FEE_CAP_BLOCK 0b00001000, L35 ENOUGH_BLOB_FEE_CAP_BLOCK 0b00000100, in this order; doc comments L17, L19, L23–L24, L26, L30 (\"pending block\" = next block), L34 match the wording.",
+   "weakPoint": "TxState also has a 7th bit BLOB_TRANSACTION (crates/transaction-pool/src/pool/state.rs L39); the count of 6 is of condition flags only. The next sentence calls it 別の印, which is fine, but \"6つの旗で記録\" alone reads as the whole type."
+  },
+  {
+   "id": "lesson:txpool:p1#2",
+   "claim": "6つがそろえば Pending",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L41 PENDING_POOL_BITS = the six flags (0b11111100); L58–L59 TxState::is_pending: self.bits() >= PENDING_POOL_BITS.bits(), true iff all six set (the two low bits add at most 3); L194–L195 → SubPool::Pending."
+  },
+  {
+   "id": "lesson:txpool:p1#3",
+   "claim": "そろわない blob 取引は、別の印で Blob に分ける",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L196–L198 else if value.is_blob() { Self::Blob }, checked after is_pending; L64–L65 is_blob = contains(BLOB_TRANSACTION) (L39); bit set on insert crates/transaction-pool/src/pool/txpool.rs L2140–L2141."
+  },
+  {
+   "id": "lesson:txpool:p1#4",
+   "claim": "ほかは上位4つのどれかが欠ければ Queued、手数料の旗だけが欠ければ BaseFee",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L43 BASE_FEE_POOL_BITS = top four (0b11110000); L199–L202 bits() < it → Queued else BaseFee. For a non-blob tx ENOUGH_BLOB_FEE_CAP_BLOCK is always set (crates/transaction-pool/src/pool/txpool.rs L2150–L2151, L1805–L1810), so a non-pending tx with the top four set lacks exactly the fee flag.",
+   "weakPoint": "NOT_TOO_MUCH_GAS is one of the four but is only ever inserted (crates/transaction-pool/src/pool/txpool.rs L2128) and never removed outside tests (git grep over crates/), so in practice Queued has three causes. The figure Queued meaning lists three, this paragraph says four, and neither says why."
+  },
+  {
+   "id": "lesson:txpool:p2:heading",
+   "claim": "nonce が抜けていると、Queued で待つ",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2132–L2136 ancestor = TransactionId::ancestor(nonce, on_chain_nonce, sender), Some when nonce > on_chain_nonce (crates/transaction-pool/src/identifier.rs L109–L111) → L2157–L2160 skipped (no NO_NONCE_GAPS) → crates/transaction-pool/src/pool/state.rs L199–L200 Queued."
+  },
+  {
+   "id": "lesson:txpool:p2#1",
+   "claim": "口座 nonce 5 で nonce 6 だけ届くと、5 が抜けているので 6 は Queued",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/identifier.rs L111 ancestor(6,5) = Some(nonce 5); crates/transaction-pool/src/pool/txpool.rs L2157 false; L2177 state.into() with no ENOUGH_BALANCE → Queued. Loop crates/transaction-pool/src/pool/txpool.rs L2230 on_chain_id nonce 5, L2243 descendant_txs_mut is inclusive (L1864–L1868), first entry is nonce 6, L2247 next_nonce 5 != 6 → break; L2304 move_to from the initial state."
+  },
+  {
+   "id": "lesson:txpool:p2#2",
+   "claim": "5 が届くと nonce 5 から順にたどり、5 と 6 に抜けなしの旗（流れ2の2段目の L2252）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2230 on_chain_id = (sender, 5); L2243 for (id, tx) in self.descendant_txs_mut(&on_chain_id) visits 5 then 6; L2247 continuity check; L2252 tx.state.insert(TxState::NO_NONCE_GAPS); L2295 next_nonce = id.next_nonce(). Scene link resolves to txpool:insert-loop (L2241–L2304)."
+  },
+  {
+   "id": "lesson:txpool:p2#3",
+   "claim": "5 が Pending になるのは残高と手数料の旗もそろったとき（L2260・L2274）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2260–L2265 ENOUGH_BALANCE from cumulative cost vs on_chain_balance; L2239 has_parked_ancestor=false so L2271 inserts NO_PARKED_ANCESTORS; L2274 Self::update_tx_fees (AllTransactions fn at L1795) sets ENOUGH_FEE_CAP_BLOCK (L1796–L1802); NOT_TOO_MUCH_GAS (L2128) and, for non-blob, ENOUGH_BLOB_FEE_CAP_BLOCK (L2151) already set.",
+   "weakPoint": "Holds for a non-blob tx; for blob txs the blob fee flag also matters (excluded by the lesson)."
+  },
+  {
+   "id": "lesson:txpool:p2#4",
+   "claim": "そのとき 6 のほかの旗もそろっていれば、6 も Pending へ移る",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2278 has_parked_ancestor = !tx.state.is_pending() = false after 5; L2271 6 gets NO_PARKED_ANCESTORS; L2277 6.subpool recomputed; L2285–L2291 PoolUpdate pushed; the move is done by the caller crates/transaction-pool/src/pool/txpool.rs L847/L849 process_updates → L1054 move_transaction."
+  },
+  {
+   "id": "lesson:txpool:p2#5",
+   "claim": "5 が Pending にならなければ、6 は前の取引の旗を外され Queued のまま（L2268–L2269）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2278 has_parked_ancestor = true; L2268–L2269 tx.state.remove(NO_PARKED_ANCESTORS) (top bit) → crates/transaction-pool/src/pool/state.rs L199 bits < 0b11110000 → Queued; subpool unchanged so no PoolUpdate (L2285)."
+  },
+  {
+   "id": "lesson:txpool:p2#6",
+   "claim": "nonce 5 がブロックに入り口座の nonce が進んだときも、ブロックの後の見直しで同じ旗（流れ2の3段目の L1687–L1688）",
+   "verdict": "pass",
+   "evidence": "Block changed accounts crates/transaction-pool/src/maintain.rs L483–L486 → crates/transaction-pool/src/pool/mod.rs L541 changed_senders keeps senders with a SenderId (L248–L259; 6 is in the pool) → crates/transaction-pool/src/pool/txpool.rs L741 → L686 → update_txs; crates/transaction-pool/src/pool/txpool.rs L1674 sender found in changed_accounts; L1685 ancestor(6, state_nonce 6) = None; L1687–L1688 insert NO_NONCE_GAPS (L1689 NO_PARKED_ANCESTORS).",
+   "weakPoint": "Not on the deep-update branch crates/transaction-pool/src/maintain.rs L464–L479, which passes no accounts; the lesson scope excludes that."
+  },
+  {
+   "id": "lesson:txpool:p3:heading",
+   "claim": "ブロックで base fee が上がると、払えない取引は Pending から出る",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1796 + L1800–L1801 remove ENOUGH_FEE_CAP_BLOCK when max_fee_per_gas < base_fee → crates/transaction-pool/src/pool/state.rs L194 not pending; fee-only path crates/transaction-pool/src/pool/pending.rs L235–L238 and crates/transaction-pool/src/pool/txpool.rs L332–L345."
+  },
+  {
+   "id": "lesson:txpool:p3#1",
+   "claim": "base fee は、ブロックごとに決まる、ガス1単位あたりの手数料の最低額",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L444–L447 next_block_base_fee computed from the tip header (one value per block); crates/transaction-pool/src/pool/txpool.rs L2168 and L1796 compare the per-gas max_fee_per_gas with it; crates/transaction-pool/src/pool/state.rs L89–L93 BaseFee txs are parked until feeCap satisfies baseFee (acts as a floor).",
+   "weakPoint": "Repeats the base fee term almost word for word; AGENTS.md asks not to stack the same explanation in body and terms."
+  },
+  {
+   "id": "lesson:txpool:p3#2",
+   "claim": "取引には、ガス1単位に払ってよい手数料の上限（maxFeePerGas）がある",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L23 max cost = feeCap * gasLimit + value (so feeCap is per gas); L30 maxFeePerGas; crates/transaction-pool/src/pool/txpool.rs L2163 transaction.max_fee_per_gas()."
+  },
+  {
+   "id": "lesson:txpool:p3#3",
+   "claim": "プールの base fee はブロックが来たときに次のブロックの値へ変わる（流れ4の3段目の L446、流れ4の9段目の L738）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L444–L447 \"fees for the next block: tip+1\" → L502 into CanonicalStateUpdate; crates/transaction-pool/src/pool/mod.rs L535 update.block_info(); crates/transaction-pool/src/pool/txpool.rs L737–L738 update_pending_fees_only swaps all_transactions.pending_fees.base_fee (L629–L634). Both scene links resolve (maintain-commit, canonical-fees)."
+  },
+  {
+   "id": "lesson:txpool:p3#4",
+   "claim": "上限が届かなくなった取引は手数料の旗を外され、ほかの旗が変わらず blob でなければ Pending から BaseFee（流れ3の2段目の L1801）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1796 max_fee_per_gas().cmp(&(base_fee as u128)) Less → L1801 remove; top four still set → crates/transaction-pool/src/pool/state.rs L194 false, L196 false, L199 false → L202 BaseFee. Recorded by L1716/L1769 record_subpool_update, moved by crates/transaction-pool/src/pool/txpool.rs L695/L700 process_updates."
+  },
+  {
+   "id": "lesson:txpool:p3#5",
+   "claim": "同じ送り主の後ろの nonce の取引の行き先は、道によって違う",
+   "verdict": "pass",
+   "evidence": "Block path crates/transaction-pool/src/pool/txpool.rs L1761–L1762 (→ Queued) vs fee-only path crates/transaction-pool/src/pool/txpool.rs L332–L344 with crates/transaction-pool/src/pool/pending.rs L242–L247 (→ BaseFee); see the next two verdicts."
+  },
+  {
+   "id": "lesson:txpool:p3#6",
+   "claim": "ブロックの後に旗を付け直す道では、前の取引が Pending でなくなるので、blob でなければ Queued（流れ2の4段目の L1761–L1762）",
+   "verdict": "pass",
+   "evidence": "On the block path the new base fee is stored first (crates/transaction-pool/src/pool/txpool.rs L738), so crates/transaction-pool/src/pool/txpool.rs L1605 last_full_update_fees != pending_fees → L1609 update_txs over all txs; the first tx loses the fee flag (L1714 → L1801) → L1719 has_parked_ancestor = true → L1761–L1762 later txs lose NO_PARKED_ANCESTORS → crates/transaction-pool/src/pool/state.rs L199–L200 Queued; L1769 records the move."
+  },
+  {
+   "id": "lesson:txpool:p3#7",
+   "claim": "手数料だけを見直す道（流れ3の3段目から）では、後ろの取引も外され、上限が足りていても BaseFee（流れ3の5段目の L242–L246、流れ3の4段目の L340–L341）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L404 set_block_info calls self.update_basefee (TxPool, L322); L326–L327 swap, new.cmp(old) Greater → L335 self.pending_pool.update_base_fee (field type PendingPool<T>, crates/transaction-pool/src/pool/txpool.rs L98); crates/transaction-pool/src/pool/pending.rs L235–L238 removes the tx below the fee, L242–L247 drains every later tx of that sender regardless of its own cap; back in crates/transaction-pool/src/pool/txpool.rs L338–L341 each removed tx: remove ENOUGH_FEE_CAP_BLOCK, state.into(); later txs still carry NO_PARKED_ANCESTORS so crates/transaction-pool/src/pool/state.rs L202 BaseFee; L344 add_transaction_to_subpool.",
+   "weakPoint": "The block path also reaches update_basefee (crates/transaction-pool/src/pool/txpool.rs L745 → L671). It normally demotes nothing there only because step 2 already moved those txs out of Pending (L1605–L1609 all-tx pass). The lesson does not say this, so a reader who follows 流れ4の9段目 L745 into 流れ3 steps 4–5 can conclude descendants go to BaseFee on the block path too. Edge: if a fee-only update lowered the fee and the next block restores last_full_update_fees, the all-tx pass is skipped and L671 does send descendants to BaseFee on the block path."
+  },
+  {
+   "id": "lesson:txpool:p3#8",
+   "claim": "base fee が下がって上限に届けば旗を立て直し、ほかの旗がそろっていれば Pending へ戻る（流れ3の2段目の L1798）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1796–L1798 Greater|Equal → insert ENOUGH_FEE_CAP_BLOCK → crates/transaction-pool/src/pool/state.rs L194 Pending when the rest are set. The fee-only path does the same at crates/transaction-pool/src/pool/txpool.rs L349–L377 (insert L364, pending_pool.add_transaction L377)."
+  },
+  {
+   "id": "lesson:txpool:p4:heading",
+   "claim": "ブロックが来ると、通知を受けて3つの順に見直す",
+   "verdict": "pass",
+   "evidence": "crates/engine/tree/src/tree/mod.rs L2907 notify → crates/transaction-pool/src/maintain.rs L260/L439 → L508 → crates/transaction-pool/src/lib.rs L860 → crates/transaction-pool/src/pool/mod.rs L544 → crates/transaction-pool/src/pool/txpool.rs L724–L728 (1 prune), L741 (2 update_accounts), L745 (3 apply_fee_updates)."
+  },
+  {
+   "id": "lesson:txpool:p4#1",
+   "claim": "「ブロックが来た」とは、採用中の履歴の先端を新しいブロックへ進めること",
+   "verdict": "pass",
+   "evidence": "crates/engine/tree/src/tree/mod.rs L2876 on_canonical_chain_update; L2898–L2900 canonical_in_memory_state.update_chain + set_canonical_head(tip); crates/chain-state/src/notifications.rs L91–L95 Commit \"The canonical chain was extended\"."
+  },
+  {
+   "id": "lesson:txpool:p4#2",
+   "claim": "どのブロックを採用するかは、Reth とは別の合意側のソフトウェアが決めて伝える（レッスン「Rethは何を担当する？」）",
+   "verdict": "pass",
+   "evidence": "crates/engine/tree/src/tree/mod.rs L2875 \"invoked on a valid forkchoice update, or if we can make the target block canonical\"; L1647 BeaconEngineMessage::ForkchoiceUpdated → L1150 on_forkchoice_updated → L1172 apply_chain_update → L1353 on_canonical_chain_update. The named lesson exists (id reth, same title) and its paragraph 2 says the consensus client picks the history and talks over the Engine API.",
+   "weakPoint": "The sentence cites a lesson, not a code row, so the reader cannot check it in this lesson. make_canonical (crates/engine/tree/src/tree/mod.rs L1993–L1995) is a second entry, still aimed at the forkchoice target."
+  },
+  {
+   "id": "lesson:txpool:p4#3",
+   "claim": "履歴を進めた部品が通知を出すと、見直し役が受け取り、base fee・変わった口座・入った取引を集めてプールを呼ぶ",
+   "verdict": "pass",
+   "evidence": "crates/engine/tree/src/tree/mod.rs L2907 notify_canon_state → crates/chain-state/src/in_memory.rs L538–L539 broadcast send; crates/node/builder/src/components/pool.rs L278 canonical_state_stream subscribes the same in-memory state (crates/storage/provider/src/providers/blockchain_provider.rs L921–L922 subscribe_canon_state); crates/transaction-pool/src/maintain.rs L260 events.next(), L439 Commit, L445–L447 base fee, L483–L486 accounts, L489 tx hashes, L500–L508 CanonicalStateUpdate → pool.on_canonical_state_change.",
+   "weakPoint": "When depth > max_update_depth (crates/transaction-pool/src/maintain.rs L464–L479) only set_block_info is called; the paragraph describes the normal branch only (trail 4 step 4 shows the other)."
+  },
+  {
+   "id": "lesson:txpool:p4#4",
+   "claim": "プールは入った取引を消し、口座の nonce と残高、新しい base fee で旗を付け直して移し、最後に前の base fee と比べる",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L724–L728 prune mined; L737–L738 store new fees; L741 update_accounts → L686 update → L1609/L1616 update_txs (nonce L1676/L1685–L1689, balance L1691–L1696/L1751–L1757, fee L1714/L1768) → L695/L700 process_updates; L745 apply_fee_updates compares with prev (L661).",
+   "weakPoint": "Nonce and balance are re-checked only for senders whose account changed in the block (crates/transaction-pool/src/pool/txpool.rs L1674, L1751); in the all-transactions pass the other senders get only fee and ancestor re-flagging. A beginner can read this as \"every tx is re-checked against its balance\"."
+  },
+  {
+   "id": "lesson:txpool:terms:nonce#1",
+   "claim": "nonce は送り主ごとの取引の通し番号。口座の nonce は次に実行できる取引の番号",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/identifier.rs L92–L97 TransactionId = (sender, nonce); L90 \"nonce higher than the current state nonce depends on tx.nonce - 1\"; crates/transaction-pool/src/pool/state.rs L19 \"next transaction of the sender (on chain nonce == tx.nonce)\"; crates/transaction-pool/src/pool/txpool.rs L2492–L2493 SenderInfo.state_nonce."
+  },
+  {
+   "id": "lesson:txpool:terms:nonce#2",
+   "claim": "口座の nonce は取引が実行されるたびに1つ進む",
+   "verdict": "needs-review",
+   "evidence": "The increment happens in EVM execution (revm), outside the pinned tree. Pinned rows only show the pool expecting consecutive nonces (crates/transaction-pool/src/identifier.rs L127–L128 next_nonce = nonce + 1; crates/transaction-pool/src/pool/txpool.rs L1723–L1724) and discarding nonce < state nonce after a block (crates/transaction-pool/src/pool/txpool.rs L1676–L1682). Missing: a pinned row that increments the account nonce. Also EIP-7702 authorizations (tracked by the pool, crates/transaction-pool/src/pool/txpool.rs L2219–L2224) can advance an account nonce without that account sending a tx."
+  },
+  {
+   "id": "lesson:txpool:terms:base-fee#1",
+   "claim": "base fee はブロックごとに決まる、ガス1単位あたりの手数料の最低額",
+   "verdict": "pass",
+   "evidence": "Same evidence as lesson:txpool:p3#1: crates/transaction-pool/src/maintain.rs L444–L447; crates/transaction-pool/src/pool/txpool.rs L1796, L2168; crates/transaction-pool/src/pool/state.rs L89–L93."
+  },
+  {
+   "id": "lesson:txpool:terms:base-fee#2",
+   "claim": "前のブロックが目標より混んでいれば上がり、空いていれば下がる",
+   "verdict": "needs-review",
+   "evidence": "Pinned tree only delegates the rule: crates/transaction-pool/src/maintain.rs L445–L446 chain_spec.next_block_base_fee → crates/chainspec/src/api.rs L67–L68 parent.next_block_base_fee(base_fee_params) (alloy, outside the pinned tree). crates/transaction-pool/src/traits.rs L1043 says the base fee \"depends on the utilization of the last block and its base fee\", which gives no direction relative to a target. True per EIP-1559 but not settled by pinned rows."
+  },
+  {
+   "id": "lesson:txpool:terms:SubPool",
+   "claim": "Reth のプールの区画。取引は Pending、Queued、BaseFee、Blob のどれか1つに入る",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L146–L158 enum SubPool (four variants); crates/transaction-pool/src/pool/txpool.rs L2470 one subpool per tx; TxPool fields crates/transaction-pool/src/pool/txpool.rs L98 pending_pool, L107 queued_pool, L112 basefee_pool, L119 blob_pool."
+  },
+  {
+   "id": "lesson:txpool:terms:TxState",
+   "claim": "Reth が取引ごとに持つ旗の組。条件を1つずつ記録",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2471–L2473 PoolInternalTransaction.state: TxState per tx; crates/transaction-pool/src/pool/state.rs L16–L35 one bit per condition."
+  },
+  {
+   "id": "lesson:txpool:terms:blob",
+   "claim": "blob 取引はデータの塊を運ぶ（EIP-4844）。blob fee がブロックごとにあり、取引は blob 用の上限を別に持つ",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/blobstore/mod.rs L1 \"Storage for blob data of EIP4844 transactions\"; crates/transaction-pool/src/pool/state.rs L32–L34 maxBlobFeePerGas vs pending block; crates/transaction-pool/src/pool/txpool.rs L2145–L2147 max_fee_per_blob_gas vs pending_fees.blob_fee; crates/transaction-pool/src/maintain.rs L448–L450 next-block blob fee from the tip header."
+  },
+  {
+   "id": "lesson:txpool:terms:SenderId",
+   "claim": "プールが送り主のアドレスに割り当てる番号（identifier.rs L7）。番号と nonce の組 TransactionId（L92–L97）で見分ける",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/identifier.rs L7 \"assigns a unique SenderId for a new Address\"; L61 SenderId(u64); L92–L97 TransactionId { sender, nonce }; crates/transaction-pool/src/pool/txpool.rs L1455–L1456 txs: BTreeMap<TransactionId, PoolInternalTransaction<T>>."
+  },
+  {
+   "id": "lesson:txpool:check:a#1",
+   "claim": "6 は抜けなしの旗が立たず、上位4つがそろわないので Queued（流れ1の2段目の L199）",
+   "verdict": "pass",
+   "evidence": "At insert 6 has NOT_TOO_MUCH_GAS, ENOUGH_BLOB_FEE_CAP_BLOCK, maybe ENOUGH_FEE_CAP_BLOCK; lacks NO_NONCE_GAPS, NO_PARKED_ANCESTORS (crates/transaction-pool/src/pool/txpool.rs L2157), ENOUGH_BALANCE → crates/transaction-pool/src/pool/state.rs L199–L200 Queued. Link resolves to txpool:subpool-from."
+  },
+  {
+   "id": "lesson:txpool:check:a#2",
+   "claim": "5 が届くと nonce 5 からたどり 5 と 6 に抜けなしの旗（流れ2の2段目の L2252）",
+   "verdict": "pass",
+   "evidence": "Same as lesson:txpool:p2#2."
+  },
+  {
+   "id": "lesson:txpool:check:a#3",
+   "claim": "5 が残高と手数料の旗もそろえて Pending（L2260・L2274）、6 のほかの旗もそろえば 6 も Pending",
+   "verdict": "pass",
+   "evidence": "Same as lesson:txpool:p2#3 and p2#4."
+  },
+  {
+   "id": "lesson:txpool:check:a#4",
+   "claim": "5 が Pending でなければ、6 は前の取引の旗を外され Queued のまま（L2268–L2269）",
+   "verdict": "pass",
+   "evidence": "Same as lesson:txpool:p2#5."
+  },
+  {
+   "id": "lesson:txpool:check:a#5",
+   "claim": "nonce 5 がブロックに入り口座 nonce が6に進むと、ブロック後の見直しが 6 に同じ旗（流れ2の3段目の L1687–L1688）",
+   "verdict": "pass",
+   "evidence": "Same as lesson:txpool:p2#6."
+  },
+  {
+   "id": "lesson:txpool:bridge",
+   "claim": "次のレッスンでは、RPC やプールなどの部品をノードの起動時にどの呼び出しから用意し始めるかを読む",
+   "verdict": "pass",
+   "evidence": "Next lesson is startup (\"RPCやプールは、いつ、どこで準備される？\"). The pool is built at startup: crates/ethereum/node/src/node.rs L698–L705 EthereumPoolBuilder::build_pool → crates/node/builder/src/components/pool.rs L267–L294 spawn_pool_maintenance_task."
+  },
+  {
+   "id": "lesson:send:bridge",
+   "claim": "プールに追加できた取引がすぐブロックへ入るとは限らない。次のレッスンで待つ理由と動き出すきっかけを読む",
+   "verdict": "pass",
+   "evidence": "Next lesson after send is txpool. crates/transaction-pool/src/pool/state.rs L147–L152 Queued/BaseFee txs are \"not ready to be included in the next block\"; even Pending only means ready (crates/transaction-pool/src/pool/state.rs L156)."
+  },
+  {
+   "id": "trails:txpool:question",
+   "claim": "SubPool は TxState のどの旗で決まり、届いたときとブロックで、どの行で旗と SubPool が変わるか。base fee はどの行で取引を動かすか",
+   "verdict": "pass",
+   "evidence": "Question; each part has rows in the trails: crates/transaction-pool/src/pool/state.rs L192–L204; crates/transaction-pool/src/pool/txpool.rs L2252/L2277; L1688/L1716; L1801/L340."
+  },
+  {
+   "id": "trail:subpool:title",
+   "claim": "TxState の旗から、SubPool を決める",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L16–L43 flags, L192–L204 From<TxState> for SubPool."
+  },
+  {
+   "id": "trail:nonce:title",
+   "claim": "届いたときとブロックの後に、nonce の抜け・残高・前の取引で旗を付け直す",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2243–L2296 (insert) and L1660–L1775 (update_txs) re-set NO_NONCE_GAPS, ENOUGH_BALANCE, NO_PARKED_ANCESTORS."
+  },
+  {
+   "id": "trail:basefee:title",
+   "claim": "手数料の旗を付け直す（手数料だけを見直す道は3段目から）",
+   "verdict": "pass",
+   "evidence": "Steps 1–2 crates/transaction-pool/src/pool/txpool.rs L1598–L1623 and L1795–L1803 (update path); steps 3–5 crates/transaction-pool/src/pool/txpool.rs L400–L416 → L332–L348 → crates/transaction-pool/src/pool/pending.rs L223–L265 (set_block_info, fee only: BlockInfo carries no accounts)."
+  },
+  {
+   "id": "trail:block:title",
+   "claim": "ブロックが来たという通知から、TxPool の見直しまで",
+   "verdict": "pass",
+   "evidence": "crates/engine/tree/src/tree/mod.rs L2907 → crates/transaction-pool/src/maintain.rs L439–L508 → crates/transaction-pool/src/lib.rs L860 → crates/transaction-pool/src/pool/mod.rs L544 → crates/transaction-pool/src/pool/txpool.rs L712–L746."
+  },
+  {
+   "id": "via:txpool:subpool-from",
+   "claim": "related（呼び出しではない）: state.into() の行（流れ2の1段目の L2177 など）で使われる",
+   "verdict": "pass",
+   "evidence": "TxState constants scene does not call From; related is right. crates/transaction-pool/src/pool/txpool.rs L2177 subpool: state.into() resolves to impl From<TxState> for SubPool (crates/transaction-pool/src/pool/state.rs L192) because the field is SubPool (crates/transaction-pool/src/pool/txpool.rs L2470); also L2277, L341, L1784. Link resolves to txpool:insert-state."
+  },
+  {
+   "id": "via:txpool:is-pending",
+   "claim": "call: subpool-from L194 value.is_pending()",
+   "verdict": "pass",
+   "evidence": "Receiver value: TxState (crates/transaction-pool/src/pool/state.rs L193) → TxState::is_pending at crates/transaction-pool/src/pool/state.rs L58 (not SubPool::is_pending L163). Direct call."
+  },
+  {
+   "id": "via:txpool:insert-loop",
+   "claim": "continue: insert_tx の後の部分",
+   "verdict": "pass",
+   "evidence": "Excerpt L2241–L2304 lies inside AllTransactions::insert_tx (crates/transaction-pool/src/pool/txpool.rs L2113–L2305)."
+  },
+  {
+   "id": "via:txpool:update-txs",
+   "claim": "related: このファイルの L1609・L1616 の AllTransactions::update が呼ぶ",
+   "verdict": "pass",
+   "evidence": "insert_tx does not call update_txs, so related is right. crates/transaction-pool/src/pool/txpool.rs L1609 and L1616 Self::update_txs inside AllTransactions::update (L1598, impl AllTransactions L1495)."
+  },
+  {
+   "id": "via:txpool:update-txs-next",
+   "claim": "continue: update_txs の後の部分",
+   "verdict": "pass",
+   "evidence": "Excerpt L1723–L1774 is inside update_txs (crates/transaction-pool/src/pool/txpool.rs L1640–L1776)."
+  },
+  {
+   "id": "via:txpool:tx-fees",
+   "claim": "related: update_txs が取引ごとに呼ぶ（流れ2の3段目の L1714、4段目の L1768）",
+   "verdict": "pass",
+   "evidence": "AllTransactions::update does not call update_tx_fees directly; related is right. crates/transaction-pool/src/pool/txpool.rs L1714 and L1768 Self::update_tx_fees(pending_fees, tx) (also from insert_tx L2274). Links resolve to update-txs and update-txs-next."
+  },
+  {
+   "id": "via:txpool:set-block-info",
+   "claim": "related: 手数料だけを見直す道",
+   "verdict": "pass",
+   "evidence": "update_tx_fees does not call set_block_info. crates/transaction-pool/src/pool/txpool.rs L400 takes only BlockInfo; L404/L408 adjust base/blob fee subpools; no account or mined-tx input."
+  },
+  {
+   "id": "via:txpool:update-basefee",
+   "claim": "call: set-block-info L404 self.update_basefee",
+   "verdict": "pass",
+   "evidence": "Receiver self: TxPool<T> (impl at crates/transaction-pool/src/pool/txpool.rs L128); TxPool::update_basefee at L322. Direct call."
+  },
+  {
+   "id": "via:txpool:pending-basefee",
+   "claim": "call: update-basefee L335 self.pending_pool.update_base_fee",
+   "verdict": "pass",
+   "evidence": "Receiver self.pending_pool: PendingPool<T> (crates/transaction-pool/src/pool/txpool.rs L98) → PendingPool::update_base_fee crates/transaction-pool/src/pool/pending.rs L223. Direct call returning Vec of removed txs (L264)."
+  },
+  {
+   "id": "via:txpool:pool-spawn",
+   "claim": "related: 前の場面の L2907 が送る種類の通知を、見直し役へ渡す場所",
+   "verdict": "pass",
+   "evidence": "Spawn code is not called by the engine tree; related is right. crates/engine/tree/src/tree/mod.rs L2884 notification = chain_update.to_chain_notification() → CanonStateNotification (crates/chain-state/src/in_memory.rs L960–L969); crates/node/builder/src/components/pool.rs L278 stream of that type, L286 passed to the task.",
+   "weakPoint": "This code runs once when the node builds the pool and hands over the receiving stream; it does not relay each notification. \"通知を…渡す場所\" can read as a per-block relay."
+  },
+  {
+   "id": "via:txpool:maintain-commit",
+   "claim": "notify: tree-notify L2907 notify_canon_state(notification) から通知が届く（返事は待たない）",
+   "verdict": "pass",
+   "evidence": "crates/chain-state/src/in_memory.rs L538–L539 canon_state_notification_sender.send(event).ok() on a tokio broadcast::Sender (crates/chain-state/src/notifications.rs L24–L25); receiver side crates/storage/provider/src/providers/blockchain_provider.rs L921–L922 subscribe_canon_state on the same CanonicalInMemoryState used by the engine (crates/engine/tree/src/launch.rs L137); crates/transaction-pool/src/maintain.rs L260 events.next(), L320 match, L439 Commit. No reply channel."
+  },
+  {
+   "id": "via:txpool:maintain-depth",
+   "claim": "continue: maintain_transaction_pool の後の部分",
+   "verdict": "pass",
+   "evidence": "Excerpt crates/transaction-pool/src/maintain.rs L461–L489 is in the same Commit arm of maintain_transaction_pool (L125)."
+  },
+  {
+   "id": "via:txpool:maintain-update",
+   "claim": "continue: maintain_transaction_pool の後の部分",
+   "verdict": "pass",
+   "evidence": "Excerpt crates/transaction-pool/src/maintain.rs L499–L508 follows in the same arm."
+  },
+  {
+   "id": "via:txpool:pool-forward",
+   "claim": "call: maintain-update L508 pool.on_canonical_state_change(update)",
+   "verdict": "pass",
+   "evidence": "Receiver pool: P: TransactionPoolExt (crates/transaction-pool/src/maintain.rs L138); in the Ethereum node P = EthTransactionPool = Pool<…> (crates/ethereum/node/src/node.rs L698, crates/transaction-pool/src/lib.rs L342) → impl TransactionPoolExt for Pool (crates/transaction-pool/src/lib.rs L844), fn at L859. Synchronous call."
+  },
+  {
+   "id": "via:txpool:inner-forward",
+   "claim": "call: pool-forward L860 self.pool.on_canonical_state_change(update)",
+   "verdict": "pass",
+   "evidence": "Receiver self.pool: Arc<PoolInner<V,T,S>> (crates/transaction-pool/src/lib.rs L352), auto-deref → PoolInner::on_canonical_state_change crates/transaction-pool/src/pool/mod.rs L532. Synchronous call."
+  },
+  {
+   "id": "via:txpool:canonical-prune",
+   "claim": "call: inner-forward L544 self.pool.write().on_canonical_state_change",
+   "verdict": "pass",
+   "evidence": "self.pool: RwLock<TxPool<T>> (crates/transaction-pool/src/pool/mod.rs L151, parking_lot L95); write() guard derefs to TxPool → TxPool::on_canonical_state_change crates/transaction-pool/src/pool/txpool.rs L712. Synchronous call."
+  },
+  {
+   "id": "via:txpool:canonical-fees",
+   "claim": "continue: on_canonical_state_change の後の部分",
+   "verdict": "pass",
+   "evidence": "Excerpt crates/transaction-pool/src/pool/txpool.rs L737–L746 inside TxPool::on_canonical_state_change (L712–L759)."
+  },
+  {
+   "id": "landmarks:txpool:txstate",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/state.rs L18–L43 constants as condition: correct."
+  },
+  {
+   "id": "landmarks:txpool:subpool-from",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/state.rs L193 input, L194/L196/L199 condition, L195/L198/L200/L202 result: correct."
+  },
+  {
+   "id": "landmarks:txpool:is-pending",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/state.rs L58 input, L59 result (return expression): correct."
+  },
+  {
+   "id": "landmarks:txpool:insert-state",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/txpool.rs L2121 call ensure_valid (with Result ?), L2132 call TransactionId::ancestor, L2157/L2168 condition, inserts as result, L2177 result: correct."
+  },
+  {
+   "id": "landmarks:txpool:insert-loop",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/txpool.rs L2243 call descendant_txs_mut, L2247/L2260/L2268/L2285 condition, L2274 call update_tx_fees, L2304 result Ok(InsertOk{…}): correct."
+  },
+  {
+   "id": "landmarks:txpool:update-txs",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/txpool.rs L1674/L1676/L1687/L1691/L1705 condition, L1714/L1716 call, L1719 result: correct."
+  },
+  {
+   "id": "landmarks:txpool:update-txs-next",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/txpool.rs L1727/L1733/L1751/L1761 condition, L1768/L1769 call: correct."
+  },
+  {
+   "id": "landmarks:txpool:fees-all",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/txpool.rs L1600 param input, L1603 field read marked input (acceptable), L1605 condition, L1609/L1616 call: correct."
+  },
+  {
+   "id": "landmarks:txpool:tx-fees",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/txpool.rs L1795 input, L1796 condition, L1798/L1801 result: correct."
+  },
+  {
+   "id": "landmarks:txpool:set-block-info",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/txpool.rs L400 input, L404/L408/L413 call, L407 condition: correct."
+  },
+  {
+   "id": "landmarks:txpool:update-basefee",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/txpool.rs L332 condition, L335/L344 call, L340/L341 result: correct."
+  },
+  {
+   "id": "landmarks:txpool:pending-basefee",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/pending.rs L231 call clear_transactions, L235/L242 condition, L238/L246/L251/L259 result: correct."
+  },
+  {
+   "id": "landmarks:txpool:tree-notify",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/engine/tree/src/tree/mod.rs L2899/L2900 call, L2907 notify (broadcast send, no reply): correct."
+  },
+  {
+   "id": "landmarks:txpool:pool-spawn",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/node/builder/src/components/pool.rs L278 channel (subscribes a broadcast receiver), L281 call spawn_critical_task, L283 call maintain_transaction_pool_future: correct. Calling L283 only builds the future; it runs as a tokio task (crates/tasks/src/runtime.rs L662–L667, TaskKind::Default), which the intro states."
+  },
+  {
+   "id": "landmarks:txpool:maintain-commit",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/maintain.rs L439/L441 input, L446 call next_block_base_fee: correct."
+  },
+  {
+   "id": "landmarks:txpool:maintain-depth",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/maintain.rs L464 condition, L474 call set_block_info, L483 input, L486/L489 result: correct."
+  },
+  {
+   "id": "landmarks:txpool:maintain-update",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/maintain.rs L500 result (struct build), L508 call: correct."
+  },
+  {
+   "id": "landmarks:txpool:pool-forward",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/lib.rs L859 input, L860 call: correct."
+  },
+  {
+   "id": "landmarks:txpool:inner-forward",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/mod.rs L532 input, L535/L541 result, L544 call: correct."
+  },
+  {
+   "id": "landmarks:txpool:canonical-prune",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/txpool.rs L712 input, L725 call prune_transaction_by_hash: correct."
+  },
+  {
+   "id": "landmarks:txpool:canonical-fees",
+   "claim": "landmark rows and roles",
+   "verdict": "pass",
+   "evidence": "All match strings found on the named pinned lines (scripted check, 222/222). crates/transaction-pool/src/pool/txpool.rs L738/L741/L745 call: correct."
+  },
+  {
+   "id": "txpool:txstate:title",
+   "claim": "TxState の旗",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L16 struct TxState: u8 inside bitflags!."
+  },
+  {
+   "id": "txpool:txstate:intro",
+   "claim": "取引ごとに条件を1ビットずつ記録。上に書かれた旗ほど2進数の上位の桁",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L18 0b10000000 … L35 0b00000100, strictly descending with source order."
+  },
+  {
+   "id": "txpool:txstate:L18",
+   "claim": "同じ送り主の前の nonce の取引がすべて Pending のとき1（L17）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L17 \"Set to 1 if all ancestor transactions are pending.\""
+  },
+  {
+   "id": "txpool:txstate:L20",
+   "claim": "口座の次の nonce の取引か、前の nonce の取引がすべてプールにあるとき1（L19）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L19 \"either the next transaction of the sender (on chain nonce == tx.nonce) or all prior transactions are also present in the pool.\""
+  },
+  {
+   "id": "txpool:txstate:L25",
+   "claim": "この取引と前の nonce の取引の最大費用の合計を残高で払えるとき1（L23–L24）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L23 maximum cost feeCap * gasLimit + value; L24 \"includes cumulative costs of prior transactions\"."
+  },
+  {
+   "id": "txpool:txstate:L27",
+   "claim": "L26 のコメントは gas limit がブロックの gas limit より小さいとき1。立てる行は流れ2の1段目の L2128",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L26 \"lower gas limit than the block's gas limit\"; crates/transaction-pool/src/pool/txpool.rs L2128 state.insert(NOT_TOO_MUCH_GAS) is the only non-test insert (git grep); scene link resolves to insert-state.",
+   "weakPoint": "The comment says \"lower\", while ensure_valid rejects only gas_limit > block_gas_limit (crates/transaction-pool/src/pool/txpool.rs L2006), so equal passes. The note quotes the comment faithfully; minor."
+  },
+  {
+   "id": "txpool:txstate:L31",
+   "claim": "L30 のコメント: maxFeePerGas が次のブロックの条件を満たすとき1。このレッスンでは L2168、L1798・L1801、L340 で立てたり外したり",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L30 \"maxFeePerGas … meets the requirement of the pending block\"; crates/transaction-pool/src/pool/txpool.rs L2168–L2169 (insert-state), L1798/L1801 (tx-fees), L340 (update-basefee) all touch ENOUGH_FEE_CAP_BLOCK; all three scene links resolve. Other sites (L282, L303, L364) are outside the lesson, as \"このレッスンでは\" says.",
+   "weakPoint": "L2168 is the if-line; the insert is L2169 (inside the same excerpt)."
+  },
+  {
+   "id": "txpool:txstate:L35",
+   "claim": "blob 取引だけに関係する旗（L32）。blob でない取引には入れるときに立てる（L2150–L2151）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L32 \"only relevant for EIP-4844 blob transactions\"; crates/transaction-pool/src/pool/txpool.rs L2149–L2151 else-branch inserts it for non-EIP4844."
+  },
+  {
+   "id": "txpool:txstate:L41",
+   "claim": "L18–L35 の6つの旗。L39 は blob かどうかの印で条件の旗ではない。Pending でない blob を Blob に分ける（次の場面の L196）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L41 ORs exactly L18…L35; L36–L39 BLOB_TRANSACTION \"Marks whether the transaction is a blob transaction\"; L196 is_blob() used after is_pending. Next scene = subpool-from."
+  },
+  {
+   "id": "txpool:txstate:L43",
+   "claim": "上位4つの旗（L18–L27）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L43 NO_PARKED_ANCESTORS | NO_NONCE_GAPS | ENOUGH_BALANCE | NOT_TOO_MUCH_GAS."
+  },
+  {
+   "id": "txpool:subpool-from:title",
+   "claim": "TxState から SubPool を決める",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L192–L204 impl From<TxState> for SubPool."
+  },
+  {
+   "id": "txpool:subpool-from:intro",
+   "claim": "上から順に調べて SubPool を返す",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L194–L203 if / else if / else if / else, first match returns."
+  },
+  {
+   "id": "txpool:subpool-from:L194",
+   "claim": "条件の旗（前の場面の L41）がすべて立っていれば Pending",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L194 value.is_pending() → L59 bits >= PENDING_POOL_BITS (L41); L195 Self::Pending."
+  },
+  {
+   "id": "txpool:subpool-from:L199",
+   "claim": "blob は L196 で先に Blob。残りは上位4つ（前の場面の L43）のどれかが欠ければ Queued、そろえば BaseFee（L202）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L196–L198 Blob for non-pending blob; L199 bits() < BASE_FEE_POOL_BITS (0b11110000) true iff one of the top four is missing → L200 Queued; else L202 BaseFee."
+  },
+  {
+   "id": "txpool:is-pending:title",
+   "claim": "is_pending：旗がすべてそろっているか",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L58 pub(crate) const fn is_pending(&self) -> bool."
+  },
+  {
+   "id": "txpool:is-pending:intro",
+   "claim": "TxState の旗を2進数の1つの値として比べる",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L59 self.bits() >= Self::PENDING_POOL_BITS.bits() (u8 compare)."
+  },
+  {
+   "id": "txpool:is-pending:L59",
+   "claim": "PENDING_POOL_BITS の6つの旗は上位の6桁。どれか1つでも欠けると値がこれより小さくなる",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L41 = 0b11111100; missing any of bits 7..2 leaves at most 252 − 4 + 3 = 251 < 252."
+  },
+  {
+   "id": "txpool:insert-state:title",
+   "claim": "届いた取引の、最初の旗",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2124 TxState::default(), then L2128–L2170 inserts before the tx is stored (L2175–L2188)."
+  },
+  {
+   "id": "txpool:insert-state:intro",
+   "claim": "検証を通った取引（L2115）を入れる関数 insert_tx。旗のない状態（L2124）から、分かる旗を立てる",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2113 AllTransactions::insert_tx; L2115 transaction: ValidPoolTransaction<T>; L2124 let mut state = TxState::default() (empty bitflags)."
+  },
+  {
+   "id": "txpool:insert-state:L2128",
+   "claim": "L2121 の検査（ensure_valid）を通った取引に立てる。L2127 のコメントは検査の後なのでブロックの gas limit を超えない",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2121 self.ensure_valid(…)? returns early on Err; ensure_valid L2006–L2011 rejects gas_limit > block_gas_limit; L2127 comment; L2128 insert."
+  },
+  {
+   "id": "txpool:insert-state:L2132",
+   "claim": "L2130–L2131 のコメント: 送り主の次の取引なら None",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2130–L2131 comment; crates/transaction-pool/src/identifier.rs L111 (transaction_nonce > on_chain_nonce).then(…) → None when equal."
+  },
+  {
+   "id": "txpool:insert-state:L2151",
+   "claim": "blob でない取引に立てる。L2150 のコメント: 常に条件を満たす",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2149 else of L2140 is_eip4844; L2150 \"Non-EIP4844 transaction always satisfy the blob fee cap condition\"; L2151 insert."
+  },
+  {
+   "id": "txpool:insert-state:L2157",
+   "claim": "ancestor がない（L2156）なら抜けなしと前の取引の旗（L2158–L2159）。あればどちらも立てない",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2156 comment, L2157 if ancestor.is_none(), L2158–L2159 inserts, no else branch."
+  },
+  {
+   "id": "txpool:insert-state:L2168",
+   "claim": "手数料の上限が次のブロックの base fee（pending_fees.base_fee）以上なら立てる",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2163 fee_cap = transaction.max_fee_per_gas(); L2168 fee_cap >= self.pending_fees.base_fee as u128 → L2169 insert; PendingFees doc crates/transaction-pool/src/pool/txpool.rs L2398 \"updated fees for the pending block\", L1469 \"Expected … base fee for the pending block\"."
+  },
+  {
+   "id": "txpool:insert-state:L2177",
+   "claim": "旗から決める（流れ1の2段目）。残高の旗はまだないので Queued（blob は Blob）。続いていれば次の場面のループで付け直し（L2282）、続かなければこの旗のまま（L2304）",
+   "verdict": "pass",
+   "evidence": "At L2177 ENOUGH_BALANCE is never set (only L2262/L2264 set it later) → crates/transaction-pool/src/pool/state.rs L194 false → blob L196 Blob else L199 bits < 0b11110000 → Queued. Gapless case: the loop reaches the inserted id and L2280–L2282 state = tx.state; gapped case: loop breaks at L2247 before it and L2304 uses the initial state. Links resolve (subpool-from, insert-loop)."
+  },
+  {
+   "id": "txpool:insert-loop:title",
+   "claim": "送り主の取引を nonce の順にたどる",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2243 descendant_txs_mut over BTreeMap keyed by (sender, nonce) (L1456, L1864–L1868), take_while same sender."
+  },
+  {
+   "id": "txpool:insert-loop:intro",
+   "claim": "口座の nonce の取引から同じ送り主の取引を1つずつたどり（L2243）旗と SubPool を付け直す。すでにプールにある取引も対象（L2241–L2242）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2230 on_chain_id; L2243 inclusive range from it; L2241–L2242 comment \"update existing transactions: [on_chain_nonce,..]\"; L2252–L2277 re-flag."
+  },
+  {
+   "id": "txpool:insert-loop:L2247",
+   "claim": "次に来るはずの nonce（L2295 で1つ進める）と違えば抜けなので、後ろは見ない",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2247 if next_nonce != id.nonce { break }; L2295 next_nonce = id.next_nonce() (crates/transaction-pool/src/identifier.rs L127–L128 nonce + 1)."
+  },
+  {
+   "id": "txpool:insert-loop:L2252",
+   "claim": "ここまで nonce が続いているので立てる",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2251 comment \"close the nonce gap\", L2252 insert NO_NONCE_GAPS after the L2247 check."
+  },
+  {
+   "id": "txpool:insert-loop:L2260",
+   "claim": "前の取引までの費用にこの取引の費用を足した合計（L2258、L2485）が残高を超えれば外し（L2262）、超えなければ立てる（L2264）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2255 tx.cumulative_cost = cumulative_cost (previous total); L2258 cumulative_cost = tx.next_cumulative_cost(); L2484–L2485 self.cumulative_cost + self.transaction.cost(); L2260 > on_chain_balance → L2262 remove else L2264 insert."
+  },
+  {
+   "id": "txpool:insert-loop:L2268",
+   "claim": "前の取引が Pending でなければ前の取引の旗を外す（L2269）。外れると blob でなければ Queued（流れ1の2段目の L199）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2278 sets has_parked_ancestor = !prev.is_pending(); L2268–L2269 remove NO_PARKED_ANCESTORS (top bit) → crates/transaction-pool/src/pool/state.rs L199 bits < 0b11110000 → Queued for non-blob."
+  },
+  {
+   "id": "txpool:insert-loop:L2274",
+   "claim": "次のブロックの base fee で付け直す（流れ3の2段目）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2231 pending_fees = self.pending_fees; L2274 Self::update_tx_fees(pending_fees, tx) → L1795–L1803 (tx-fees scene)."
+  },
+  {
+   "id": "txpool:insert-loop:L2277",
+   "claim": "付け直した旗から決める",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2277 tx.subpool = tx.state.into() → crates/transaction-pool/src/pool/state.rs L192."
+  },
+  {
+   "id": "txpool:insert-loop:L2278",
+   "claim": "この取引が Pending でなければ、次の取引では L2268 の条件が成り立つ",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2278 has_parked_ancestor = !tx.state.is_pending(); read at L2268 in the next iteration."
+  },
+  {
+   "id": "txpool:insert-loop:L2282",
+   "claim": "届いた取引自身の旗はここで state に記録",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2280 if inserted_tx_id.eq(id), L2282 state = tx.state."
+  },
+  {
+   "id": "txpool:insert-loop:L2286",
+   "claim": "すでにあった取引の SubPool が変われば記録。移動は呼び出し元 TxPool::add_transaction（L847、L849）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2283–L2291 else-branch pushes PoolUpdate when current_pool != tx.subpool; caller L833 insert_tx inside TxPool::add_transaction (L787); L847 and L849 process_updates → L1052–L1054 move_transaction."
+  },
+  {
+   "id": "txpool:insert-loop:L2304",
+   "claim": "move_to は、ループが届けば L2282 の旗から、届かなければ最初の旗（前の場面）から",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2304 move_to: state.into(); state is overwritten only at L2282; otherwise it is the L2124–L2170 state. 前の場面 = insert-state."
+  },
+  {
+   "id": "txpool:update-txs:title",
+   "claim": "ブロックの後に、旗を付け直す",
+   "verdict": "pass",
+   "evidence": "update_txs (crates/transaction-pool/src/pool/txpool.rs L1640) runs from AllTransactions::update (L1609/L1616) ← update_accounts (L686) ← on_canonical_state_change (L741)."
+  },
+  {
+   "id": "txpool:update-txs:intro",
+   "claim": "update_txs は送り主ごとに最初の取引から見る",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1636–L1637 input \"must start at the lowest tracked nonce of the first sender\"; L1658–L1660 outer loop handles the first tx of each sender; L1727–L1731 inner loop stops at the next sender."
+  },
+  {
+   "id": "txpool:update-txs:L1687",
+   "claim": "前の取引がなければ送り主の次の取引。抜けなしと前の取引の旗を立てる（L1688–L1689）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1685 ancestor(id.nonce, info.state_nonce, sender); L1687 is_none → L1688 NO_NONCE_GAPS, L1689 NO_PARKED_ANCESTORS.",
+   "weakPoint": "This block runs only when the sender is in changed_accounts (crates/transaction-pool/src/pool/txpool.rs L1674); the note does not say so, though \"ブロックの後の残高（info.balance）\" in the next note hints at it."
+  },
+  {
+   "id": "txpool:update-txs:L1691",
+   "claim": "費用がブロックの後の残高（info.balance）を超えれば外し（L1693）、超えなければ立てる（L1695）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1690 cumulative_cost = 0; L1691 tx.transaction.cost() > &info.balance → L1693 remove else L1695 insert; info from changed_accounts (block state, crates/transaction-pool/src/maintain.rs L483)."
+  },
+  {
+   "id": "txpool:update-txs:L1705",
+   "claim": "まだ抜けがある: 付け直さず次の送り主へ",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1705 tx.state.has_nonce_gap() (crates/transaction-pool/src/pool/state.rs L70–L71) → L1706 next_sender!(iter) skips the sender (L1663–L1668), L1707 continue."
+  },
+  {
+   "id": "txpool:update-txs:L1714",
+   "claim": "次のブロックの base fee で付け直す（流れ3の2段目）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1603 pending_fees = self.pending_fees (already the next block value, set at L738); L1714 Self::update_tx_fees."
+  },
+  {
+   "id": "txpool:update-txs:L1716",
+   "claim": "SubPool が変われば記録。記録を見て移すのは update_accounts（L686、L695・L700）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1782–L1791 record_subpool_update pushes PoolUpdate on change; L686 updates = all_transactions.update(…); L695/L700 process_updates."
+  },
+  {
+   "id": "txpool:update-txs:L1719",
+   "claim": "この取引が Pending でなければ後ろの取引の前の取引の旗を外す（次の場面の L1761）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1719 has_parked_ancestor = !tx.state.is_pending(); L1761–L1762 in update-txs-next."
+  },
+  {
+   "id": "txpool:update-txs-next:title",
+   "claim": "後ろの nonce の取引を付け直す",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1726 comment \"Update all consecutive transaction of this sender\", L1727–L1774."
+  },
+  {
+   "id": "txpool:update-txs-next:intro",
+   "claim": "続く取引を nonce の順に見る（L1727）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1727 while let Some((peek, tx)) = iter.peek_mut(); iterator ordered by TransactionId; L1773 iter.next()."
+  },
+  {
+   "id": "txpool:update-txs-next:L1733",
+   "claim": "直前の nonce + 1（L1724、L1743）と同じなら抜けなしを立てる（L1735）。違えば残りは付け直さない（L1738–L1739）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1724 next_nonce_in_line = nonce + 1; L1733 == → L1735 insert; else L1738 next_sender!, L1739 continue; L1743 +1."
+  },
+  {
+   "id": "txpool:update-txs-next:L1751",
+   "claim": "口座が変わった送り主なら、前までの費用＋この費用の合計（L1748）と残高を比べて付け直す（L1752–L1757）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1699 changed_balance = Some(&info.balance) only for changed accounts; L1746 tx.cumulative_cost = cumulative_cost; L1748 cumulative_cost = next_cumulative_cost(); L1751–L1757."
+  },
+  {
+   "id": "txpool:update-txs-next:L1761",
+   "claim": "前の取引が Pending でなければ前の取引の旗を外す（L1762）。blob でなければ Queued（流れ1の2段目の L199）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1761–L1762; crates/transaction-pool/src/pool/state.rs L199–L200.",
+   "weakPoint": "\"Queued へ移ります\" happens through L1769 record + process_updates, and only if the tx was not already Queued."
+  },
+  {
+   "id": "txpool:update-txs-next:L1768",
+   "claim": "次のブロックの base fee で付け直す（流れ3の2段目）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1768 Self::update_tx_fees(pending_fees, tx)."
+  },
+  {
+   "id": "txpool:update-txs-next:L1769",
+   "claim": "SubPool が変われば記録",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1769 Self::record_subpool_update → L1782–L1791."
+  },
+  {
+   "id": "txpool:update-txs-next:L1770",
+   "claim": "Pending かどうかを次の取引の L1761 で使う",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1770 has_parked_ancestor = !tx.state.is_pending(); read at L1761 next iteration."
+  },
+  {
+   "id": "txpool:fees-all:title",
+   "claim": "どの取引を付け直すか",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1605–L1622 chooses all txs (L1609) or changed senders (L1614–L1621)."
+  },
+  {
+   "id": "txpool:fees-all:intro",
+   "claim": "AllTransactions::update（L1598）。ブロックが来たときは update_accounts が呼ぶ（L741、L686）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1598 in impl AllTransactions (L1495); L741 self.update_accounts → L686 self.all_transactions.update(&changed_senders); no other non-test caller (grep)."
+  },
+  {
+   "id": "txpool:fees-all:L1605",
+   "claim": "次のブロックの base fee などが前にすべてを付け直したとき（last_full_update_fees）と違えば全取引。変わった送り主が多いときも同じ（L1606、L1628–L1633）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1605 last_full_update_fees != pending_fees || L1606 should_update_all_senders; L1471–L1478 doc \"Snapshot … after the most recent all-transactions pass\"; L1629–L1633 sender-count thresholds."
+  },
+  {
+   "id": "txpool:fees-all:L1609",
+   "claim": "update_txs（流れ2の3段目）にプールのすべての取引を渡す",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1609 Self::update_txs(…, self.txs.iter_mut()); L1610 snapshot updated."
+  },
+  {
+   "id": "txpool:fees-all:L1616",
+   "claim": "どちらでもなければ口座が変わった送り主の取引だけ（L1612–L1613）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1614 for sender in changed_accounts.keys(); L1615 range (sender,0)..=(sender,MAX); L1616–L1621."
+  },
+  {
+   "id": "txpool:tx-fees:title",
+   "claim": "update_tx_fees：手数料の旗",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1794–L1795 \"Rechecks the transaction's dynamic fee conditions.\""
+  },
+  {
+   "id": "txpool:tx-fees:intro",
+   "claim": "上限（L1796 の左）を base fee（右）と比べる",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1796 tx.transaction.max_fee_per_gas().cmp(&(pending_fees.base_fee as u128))."
+  },
+  {
+   "id": "txpool:tx-fees:L1798",
+   "claim": "下がって上限に届けばここで立つ。ほかの旗が変わらなければ BaseFee の取引は Pending へ（流れ1の2段目の L194）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1797–L1798; non-blob BaseFee tx has top four + blob-fee flag (L1809–L1810) → crates/transaction-pool/src/pool/state.rs L194 Pending."
+  },
+  {
+   "id": "txpool:tx-fees:L1801",
+   "claim": "上がって届かなくなればここで外れる。ほかの旗が変わらなければ Pending の取引は blob でなければ BaseFee（L196・L202）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1800–L1801; crates/transaction-pool/src/pool/state.rs L196 false, L199 false, L202 BaseFee."
+  },
+  {
+   "id": "txpool:set-block-info:title",
+   "claim": "手数料とブロックの情報を変える",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L404–L411 fee subpool updates, L413 all_transactions.set_block_info."
+  },
+  {
+   "id": "txpool:set-block-info:intro",
+   "claim": "受け取るのは BlockInfo だけで、変わった口座と入った取引は受け取らない",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L400 fn set_block_info(&mut self, info: BlockInfo); BlockInfo fields at crates/transaction-pool/src/pool/txpool.rs L1555–L1561 have no accounts or tx hashes."
+  },
+  {
+   "id": "txpool:set-block-info:L400",
+   "claim": "見直し役が起動時（maintain.rs L158）と離れすぎていたとき（流れ4の4段目の L474）に呼ぶ。間に Pool（lib.rs L856）と PoolInner（mod.rs L212）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L158 and L474 are the only non-test pool.set_block_info calls (git grep); crates/transaction-pool/src/lib.rs L856 self.pool.set_block_info(info); crates/transaction-pool/src/pool/mod.rs L212 self.pool.write().set_block_info(info) → crates/transaction-pool/src/pool/txpool.rs L400."
+  },
+  {
+   "id": "txpool:set-block-info:L404",
+   "claim": "新しい base fee（info.pending_basefee）を渡して update_basefee を呼ぶ（次の場面）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L404 self.update_basefee(info.pending_basefee, …) → L322."
+  },
+  {
+   "id": "txpool:set-block-info:L407",
+   "claim": "blob fee があれば update_blob_fee（L408）。扱わない",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L407 if let Some(blob_fee) = info.pending_blob_fee, L408 self.update_blob_fee(…)."
+  },
+  {
+   "id": "txpool:set-block-info:L413",
+   "claim": "最後に見たブロックの番号とハッシュ、gas limit、base fee、あれば blob fee を記録（L1554–L1573）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L413 → AllTransactions::set_block_info L1554–L1573 assigns last_seen_block_number/hash, pending_fees.base_fee, block_gas_limit, optional blob_fee."
+  },
+  {
+   "id": "txpool:update-basefee:title",
+   "claim": "base fee が上がったとき",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L332 Ordering::Greater after L326 swap (new) cmp old (L327)."
+  },
+  {
+   "id": "txpool:update-basefee:intro",
+   "claim": "update_basefee のうち base fee が上がったときの分岐（L333 のコメント）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L333 \"increased base fee: recheck pending pool and remove all that are no longer valid\"."
+  },
+  {
+   "id": "txpool:update-basefee:L335",
+   "claim": "新しい base fee で Pending から外す取引を受け取る（次の場面）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L334–L335 removed = self.pending_pool.update_base_fee(new base fee) → crates/transaction-pool/src/pool/pending.rs L223, returns removed (L264)."
+  },
+  {
+   "id": "txpool:update-basefee:L341",
+   "claim": "受け取った取引すべての手数料の旗を外し（L340）、決め直して入れる（L344）。Pending にあったので blob でなければ BaseFee（L196・L202）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L336 for tx in removed; L339 txs.get_mut; L340 remove ENOUGH_FEE_CAP_BLOCK; L341 tx.state.into(); L344 add_transaction_to_subpool(to, tx). Pending txs carried all six flags, so → crates/transaction-pool/src/pool/state.rs L202 BaseFee (non-blob)."
+  },
+  {
+   "id": "txpool:pending-basefee:title",
+   "claim": "Pending から外す取引を選ぶ",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/pending.rs L223 PendingPool::update_base_fee; doc L215–L222."
+  },
+  {
+   "id": "txpool:pending-basefee:intro",
+   "claim": "Pending をすべて取り出し、新しい base fee を払える取引だけ戻す。前の取引が外れればいっしょに外す（L242–L248）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/pending.rs L231 clear_transactions (L79–L84 takes by_id); L235–L238 remove; L242–L248 drain same sender; L249–L259 re-insert others."
+  },
+  {
+   "id": "txpool:pending-basefee:L231",
+   "claim": "送り主ごとに nonce の小さい順に取り出す（L270）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/pending.rs L35/L83 by_id: OrdMap<TransactionId, …> ordered by (sender, nonce); L270 comment \"drained in ascending (sender, nonce) order\".",
+   "weakPoint": "crates/transaction-pool/src/pool/pending.rs L218 says \"the transactions are not returned in a particular order\" — that is about the returned removed list, not the drain; a reader who opens the doc may be confused."
+  },
+  {
+   "id": "txpool:pending-basefee:L235",
+   "claim": "上限が新しい base fee より低ければ removed に入れる。比べ方は L1796 と同じ",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/pending.rs L235 tx.transaction.max_fee_per_gas() < base_fee as u128 → L238 push; crates/transaction-pool/src/pool/txpool.rs L1796/L1800 Less is the same test."
+  },
+  {
+   "id": "txpool:pending-basefee:L242",
+   "claim": "同じ送り主の残りは自分の上限が足りていてもいっしょに外す（L246）。L240–L241: 依存する取引（identifier.rs L90）をすべて外せば highest が正しく保たれる",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/pending.rs L242–L248 loop has no fee test; L240–L241 comment; crates/transaction-pool/src/identifier.rs L90 dependency definition; crates/transaction-pool/src/pool/pending.rs L267–L274 flush_highest_nonce relies on this."
+  },
+  {
+   "id": "txpool:pending-basefee:L251",
+   "claim": "新しい base fee での優先度を計算し直して Pending に戻す（L259）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/pending.rs L251 tx.priority = self.ordering.priority(…, base_fee); L259 self.by_id.insert(id, tx)."
+  },
+  {
+   "id": "txpool:tree-notify:title",
+   "claim": "採用中の履歴を進め、通知する",
+   "verdict": "pass",
+   "evidence": "crates/engine/tree/src/tree/mod.rs L2899–L2900 then L2907."
+  },
+  {
+   "id": "txpool:tree-notify:intro",
+   "claim": "on_canonical_chain_update（L2876）の中で、採用中の履歴の先端を新しいブロックへ進める",
+   "verdict": "pass",
+   "evidence": "crates/engine/tree/src/tree/mod.rs L2876 fn on_canonical_chain_update; L2881 tree_state.set_canonical_head; L2899–L2900."
+  },
+  {
+   "id": "txpool:tree-notify:L2899",
+   "claim": "メモリー上の採用中の履歴と状態を新しいブロックまで進め（L2898）、L2900 で先端を記録",
+   "verdict": "pass",
+   "evidence": "crates/engine/tree/src/tree/mod.rs L2898 comment \"update the tracked in-memory state with the new chain\"; crates/chain-state/src/in_memory.rs L304–L311 update_chain → update_blocks; crates/engine/tree/src/tree/mod.rs L2900 set_canonical_head(tip) → crates/chain-state/src/in_memory.rs L443–L444."
+  },
+  {
+   "id": "txpool:tree-notify:L2907",
+   "claim": "購読している部品すべてに知らせる（L2906）。送るだけで返事は待たない（in_memory.rs L537–L539）",
+   "verdict": "pass",
+   "evidence": "crates/engine/tree/src/tree/mod.rs L2906 \"sends an event to all active listeners\"; crates/chain-state/src/in_memory.rs L537 doc, L538–L539 send(event).ok() on broadcast::Sender (crates/chain-state/src/notifications.rs L24–L25); result discarded, nothing awaited."
+  },
+  {
+   "id": "txpool:pool-spawn:title",
+   "claim": "見直し役を起動し、通知の受け口を渡す",
+   "verdict": "pass",
+   "evidence": "crates/node/builder/src/components/pool.rs L278 stream, L281–L294 spawn with chain_events."
+  },
+  {
+   "id": "txpool:pool-spawn:intro",
+   "claim": "見直し役をタスクとして起動する（L281–L283）",
+   "verdict": "pass",
+   "evidence": "crates/node/builder/src/components/pool.rs L281 ctx.task_executor().spawn_critical_task(\"txpool maintenance task\", maintain_transaction_pool_future(…)); crates/tasks/src/runtime.rs L662–L667 spawns onto the runtime (TaskKind::Default), not an OS thread."
+  },
+  {
+   "id": "txpool:pool-spawn:L278",
+   "claim": "canonical_state_stream は CanonStateNotification を受け取る Stream を返す（notifications.rs L32–L41）",
+   "verdict": "pass",
+   "evidence": "crates/chain-state/src/notifications.rs L32–L42 default method wraps BroadcastStream of subscribe_to_canonical_state; crates/storage/provider/src/providers/blockchain_provider.rs L921–L922 subscribe_canon_state on the in-memory state."
+  },
+  {
+   "id": "txpool:pool-spawn:L286",
+   "claim": "L278 の受け口を見直し役に渡す。見直し役は events として受け取る（maintain.rs L117、L128）",
+   "verdict": "pass",
+   "evidence": "crates/node/builder/src/components/pool.rs L286 chain_events as 3rd arg; crates/transaction-pool/src/maintain.rs L101 events: St; L117 maintain_transaction_pool(client, pool, events, …); L128 mut events: St."
+  },
+  {
+   "id": "txpool:maintain-commit:title",
+   "claim": "見直し役が通知を受け取る",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L260 events.next(), L439 Commit arm."
+  },
+  {
+   "id": "txpool:maintain-commit:intro",
+   "claim": "maintain_transaction_pool の Commit の分岐",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L125 fn maintain_transaction_pool; L439 CanonStateNotification::Commit { new } =>."
+  },
+  {
+   "id": "txpool:maintain-commit:L439",
+   "claim": "通知を1つずつ受け取り（L260）、種類で分ける（L320）。Commit は履歴が延びた通知（notifications.rs L91）。Reorg（L321）は扱わない",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L256–L265 select with events.next(); L319–L320 match event; crates/chain-state/src/notifications.rs L91–L95 Commit \"canonical chain was extended\"; L102 Reorg (only two variants, L90–L111); crates/transaction-pool/src/maintain.rs L321 Reorg arm."
+  },
+  {
+   "id": "txpool:maintain-commit:L446",
+   "claim": "先端（tip、L441）のヘッダーから次のブロック（tip+1）の base fee を計算（L444）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L441 tip = blocks.tip(); L444 comment \"fees for the next block: tip+1\"; L445–L447 chain_spec.next_block_base_fee(tip.header(), tip.timestamp())."
+  },
+  {
+   "id": "txpool:maintain-depth:title",
+   "claim": "口座と取引を集める",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L482–L489."
+  },
+  {
+   "id": "txpool:maintain-depth:intro",
+   "claim": "前の場面に続く Commit の分岐の中",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L461–L489 inside the L439 arm."
+  },
+  {
+   "id": "txpool:maintain-depth:L464",
+   "claim": "最後に見たブロックから離れすぎていれば（同期の直後など、L461–L462）、口座の変化と入った取引は渡さない",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L189 pool_info = pool.block_info(); L463 depth = tip.number().abs_diff(last_seen_block_number); L464 > max_update_depth; L461–L462 \"after initial sync or long re-sync\"; branch builds only BlockInfo (L467–L473)."
+  },
+  {
+   "id": "txpool:maintain-depth:L474",
+   "claim": "次のブロックの base fee などだけを渡し（流れ3の3段目）、この通知の処理を終える（L479）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L474 pool.set_block_info(info) → crates/transaction-pool/src/lib.rs L856 → crates/transaction-pool/src/pool/mod.rs L212 → crates/transaction-pool/src/pool/txpool.rs L400; L479 continue."
+  },
+  {
+   "id": "txpool:maintain-depth:L483",
+   "claim": "ブロックで変わった口座を集める",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L483 for acc in state.changed_accounts(), L486 push."
+  },
+  {
+   "id": "txpool:maintain-depth:L489",
+   "claim": "ブロックに入った取引のハッシュを集める",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L489 blocks.transaction_hashes_vec()."
+  },
+  {
+   "id": "txpool:maintain-update:title",
+   "claim": "集めた材料で、プールを呼ぶ",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L500–L508."
+  },
+  {
+   "id": "txpool:maintain-update:intro",
+   "claim": "材料を1つにまとめ（L500）プールを呼ぶ",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L500 CanonicalStateUpdate { … }; L508 pool.on_canonical_state_change(update)."
+  },
+  {
+   "id": "txpool:maintain-update:L500",
+   "claim": "次のブロックの base fee（L502）、変わった口座（L504）、入った取引（L505）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L501–L506 new_tip, pending_block_base_fee, pending_block_blob_fee, changed_accounts, mined_transactions, update_kind; crates/transaction-pool/src/traits.rs L1041 \"Base fee of the _next_ (pending) block\"."
+  },
+  {
+   "id": "txpool:maintain-update:L508",
+   "claim": "pool は TransactionPoolExt を実装した型（L138）。Ethereum のノードでは Pool（次の場面）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L138 P: TransactionPoolExt<…>; crates/ethereum/node/src/node.rs L698 type Pool = EthTransactionPool; crates/transaction-pool/src/lib.rs L342 = Pool<…>; Ethereum build_pool uses TxPoolBuilder::build_and_spawn_maintenance_task (crates/node/builder/src/components/pool.rs L164 → L202 spawn_maintenance_tasks → L300–L311)."
+  },
+  {
+   "id": "txpool:pool-forward:title",
+   "claim": "Pool から PoolInner へ渡す",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/lib.rs L859–L861."
+  },
+  {
+   "id": "txpool:pool-forward:intro",
+   "claim": "Pool はプールの窓口で、更新を PoolInner へそのまま渡す",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/lib.rs L348–L353 Pool wraps Arc<PoolInner>; L860 forwards update unchanged."
+  },
+  {
+   "id": "txpool:pool-forward:L859",
+   "claim": "Ethereum のノードのプール（node.rs L698）はこの Pool（L342）",
+   "verdict": "pass",
+   "evidence": "crates/ethereum/node/src/node.rs L698 type Pool = EthTransactionPool<…>; crates/transaction-pool/src/lib.rs L342 pub type EthTransactionPool<…> = Pool<…>."
+  },
+  {
+   "id": "txpool:pool-forward:L860",
+   "claim": "self.pool は PoolInner（L352）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/lib.rs L352 pool: Arc<PoolInner<V, T, S>>; method call auto-derefs to PoolInner::on_canonical_state_change (crates/transaction-pool/src/pool/mod.rs L532).",
+   "weakPoint": "Strictly an Arc<PoolInner>; the note drops the Arc, which matters if the reader later meets shared ownership."
+  },
+  {
+   "id": "txpool:inner-forward:title",
+   "claim": "PoolInner が TxPool を呼ぶ",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/mod.rs L544."
+  },
+  {
+   "id": "txpool:inner-forward:intro",
+   "claim": "材料をまとめて TxPool を呼ぶ",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/mod.rs L535 block_info, L536–L538 destructure, L541 changed_senders, L544–L549 call."
+  },
+  {
+   "id": "txpool:inner-forward:L541",
+   "claim": "変わった口座のうち SenderId を割り当てた送り主だけを nonce と残高の組にする（L248–L259）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/mod.rs L254–L257 filter_map: identifiers.sender_id(&address)? then SenderInfo { state_nonce: nonce, balance }."
+  },
+  {
+   "id": "txpool:inner-forward:L544",
+   "claim": "self.pool は TxPool を入れた RwLock（L151）。write() で書き換える権利を取ってから呼ぶ",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/mod.rs L151 pool: RwLock<TxPool<T>> (parking_lot, L95); L544 self.pool.write().on_canonical_state_change(…)."
+  },
+  {
+   "id": "txpool:canonical-prune:title",
+   "claim": "TxPool：1. ブロックに入った取引を消す",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L722–L728."
+  },
+  {
+   "id": "txpool:canonical-prune:intro",
+   "claim": "ブロックの情報、入った取引、変わった送り主を受け取る（L714–L716）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L714 block_info: BlockInfo, L715 mined_transactions: Vec<TxHash>, L716 changed_senders."
+  },
+  {
+   "id": "txpool:canonical-prune:L725",
+   "claim": "入った取引を1つずつ（L724）、どの SubPool にあってもプールから消す（L722、L1186–L1187、L1209–L1214）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L722 comment; L724 for tx_hash in &mined_transactions; L725 prune_transaction_by_hash → L1186 all_transactions.remove_transaction_by_hash returns (tx, pool), L1187 remove_from_subpool; L1209–L1214 match all four subpools."
+  },
+  {
+   "id": "txpool:canonical-fees:title",
+   "claim": "TxPool：2. 付け直す、3. 比べる",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L741, L745."
+  },
+  {
+   "id": "txpool:canonical-fees:intro",
+   "claim": "新しい base fee などを先に記録し（L737–L738）、2. で使う（前の場面の L733–L734）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L737–L738 update_pending_fees_only (swap, L629–L644); L733–L734 comment \"must happen before we update the changed so that all account updates use the new fee\" (inside canonical-prune excerpt L712–L736)."
+  },
+  {
+   "id": "txpool:canonical-fees:L741",
+   "claim": "変わった口座の取引の旗を付け直して移す（L686、L695・L700）。base fee などが前にすべてを付け直したときと違えば全取引（流れ3の1段目の L1605–L1609）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L741 → L686 update, L695/L700 process_updates; L1605–L1609 update_all branch. Link resolves to fees-all."
+  },
+  {
+   "id": "txpool:canonical-fees:L745",
+   "claim": "base fee か blob fee が前と違えば update_basefee などを呼ぶ（L661、L671・L675）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L661 early return only when both equal; L668–L669 restore prev; L671 update_basefee, L675 update_blob_fee.",
+   "weakPoint": "Same update_basefee as 流れ3の4段目; the note does not say why on this path it usually finds nothing left to demote (step 2 already moved those txs)."
+  },
+  {
+   "id": "figure:subpool:title+caption",
+   "claim": "TxPool の中の SubPool と移る主な条件。矢印はほかの旗がそろっている場合の主な移動",
+   "verdict": "pass",
+   "evidence": "SubPools are TxPool fields (crates/transaction-pool/src/pool/txpool.rs L98, L107, L112, L119); every edge below holds with the other flags set."
+  },
+  {
+   "id": "figure:subpool:queued",
+   "claim": "Queued = nonce の抜け、残高不足、前の取引が Pending でない、のどれか（at L199）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L199–L200; of the four top flags only these three can be missing at runtime (NOT_TOO_MUCH_GAS only inserted, crates/transaction-pool/src/pool/txpool.rs L2128). crates/transaction-pool/src/pool/state.rs L104–L117 determine_queued_reason checks the same three first and TooMuchGas (L112) only as a defensive fourth.",
+   "weakPoint": "Paragraph 1 says \"上位4つのどれか\"; the figure lists three without saying the gas flag is always set."
+  },
+  {
+   "id": "figure:subpool:pending",
+   "claim": "Pending = 条件の旗がすべてそろっている（at L194）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L194, L58–L59."
+  },
+  {
+   "id": "figure:subpool:basefee",
+   "claim": "BaseFee = 手数料の旗だけが欠けている（at L202）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L199–L202; non-blob blob-fee flag always set (crates/transaction-pool/src/pool/txpool.rs L2151, L1809–L1810)."
+  },
+  {
+   "id": "figure:subpool:blob",
+   "claim": "Blob = Pending でない blob 取引（at L196）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L196–L198, L154 \"all blob transactions that are not pending\"."
+  },
+  {
+   "id": "figure:subpool:e-gap-arrive",
+   "claim": "Queued→Pending: 抜けていた nonce の取引が届いた（at insert-loop L2252）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2252 then L2277 and L2285–L2291 record the move of the later tx."
+  },
+  {
+   "id": "figure:subpool:e-gap-block",
+   "claim": "Queued→Pending: ブロックの後、抜けが埋まった（at update-txs L1688）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1685–L1688, L1716 record."
+  },
+  {
+   "id": "figure:subpool:e-balance-up",
+   "claim": "Queued→Pending: ブロックの後、残高が足りた（at L1695）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1691–L1695 (first tx of a changed sender), L1716; followers L1756."
+  },
+  {
+   "id": "figure:subpool:e-balance-down",
+   "claim": "Pending→Queued: ブロックの後、残高が足りない（at L1693）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1693 remove ENOUGH_BALANCE → crates/transaction-pool/src/pool/state.rs L199 Queued."
+  },
+  {
+   "id": "figure:subpool:e-parked",
+   "claim": "Pending→Queued: ブロックの後、前の取引が Pending でない（at L1762）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1761–L1762 → crates/transaction-pool/src/pool/state.rs L199."
+  },
+  {
+   "id": "figure:subpool:e-fee-up",
+   "claim": "Pending→BaseFee: base fee が上がり上限に届かない（at L1801）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1800–L1801 → crates/transaction-pool/src/pool/state.rs L202."
+  },
+  {
+   "id": "figure:subpool:e-fee-down",
+   "claim": "BaseFee→Pending: base fee が下がり上限に届く（at L1798）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1797–L1798 → crates/transaction-pool/src/pool/state.rs L194."
+  },
+  {
+   "id": "figure:block:title+caption",
+   "claim": "ブロックが来たときプールが見直すまで。実線は関数呼び出し、点線は返事を待たない通知。TxPool の 1、2、3 は一つの関数の中の順番",
+   "verdict": "pass",
+   "evidence": "Edge kinds verified below; 1/2/3 = crates/transaction-pool/src/pool/txpool.rs L724, L741, L745 inside on_canonical_state_change (L712–L759)."
+  },
+  {
+   "id": "figure:block:tree",
+   "claim": "履歴を進める部品: 採用中の履歴を新しいブロックへ進め通知する（engine tree, at L2899）",
+   "verdict": "pass",
+   "evidence": "crates/engine/tree/src/tree/mod.rs L2899–L2900, L2907."
+  },
+  {
+   "id": "figure:block:maint",
+   "claim": "見直し役: 通知を受け取り base fee・口座・取引を集める（txpool maintenance task, at L439）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L439–L489; task name crates/node/builder/src/components/pool.rs L282 \"txpool maintenance task\"."
+  },
+  {
+   "id": "figure:block:pool",
+   "claim": "Pool → PoolInner: 窓口 Pool が更新を PoolInner へそのまま渡す（at L860）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/lib.rs L859–L860."
+  },
+  {
+   "id": "figure:block:prune",
+   "claim": "1. 取引を消す: ブロックに入った取引（at L725）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L724–L728."
+  },
+  {
+   "id": "figure:block:accounts",
+   "claim": "2. 変わった口座の取引か、base fee などが前と違えばすべての取引の旗を、nonce・残高・新しい base fee で付け直して移す（at L741）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L741 → L686 → L1605–L1621 → update_txs; L695/L700 process_updates.",
+   "weakPoint": "In the all-transactions pass, balance is re-checked only for changed senders (crates/transaction-pool/src/pool/txpool.rs L1751) and nonce only via changed_accounts or continuity; \"すべての取引の旗を nonce・残高 … で\" over-reads. Also omits the many-senders trigger (L1606)."
+  },
+  {
+   "id": "figure:block:fees",
+   "claim": "3. 前の base fee と比べる: base fee か blob fee が前と違えば update_basefee などを呼ぶ（at L745）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L652–L677."
+  },
+  {
+   "id": "figure:block:e-notify",
+   "claim": "tree→maint notify: 通知（返事を待たない）（at L2907）",
+   "verdict": "pass",
+   "evidence": "crates/chain-state/src/in_memory.rs L538–L539 broadcast send(...).ok(); crates/transaction-pool/src/maintain.rs L260 receive. Kind notify is right."
+  },
+  {
+   "id": "figure:block:e-call-pool",
+   "claim": "maint→pool call: 呼ぶ（at L508）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L508 synchronous trait call → crates/transaction-pool/src/lib.rs L859."
+  },
+  {
+   "id": "figure:block:e-call-txpool",
+   "claim": "pool→TxPool call: 書き換える権利を取って呼ぶ（at L544）",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/mod.rs L544 self.pool.write().on_canonical_state_change → crates/transaction-pool/src/pool/txpool.rs L712."
+  },
+  {
+   "id": "routes:txpool",
+   "claim": "ui/path-routes.json has no route for lesson txpool",
+   "verdict": "pass",
+   "evidence": "Only route is error-return for lesson send; nothing to judge for txpool."
+  },
+  {
+   "id": "term:lesson:ethereum:0",
+   "claim": "アカウント: アドレスで識別され残高などを持つ。鍵で操作するものとプログラムを持つものがある",
+   "verdict": "pass",
+   "evidence": "crates/evm/execution-types/src/execution_outcome.rs L27–L33 ChangedAccount { address, nonce, balance }; crates/transaction-pool/src/validate/eth.rs L736–L741 signer must be an EOA, accounts with bytecode otherwise."
+  },
+  {
+   "id": "term:lesson:ethereum:1",
+   "claim": "ガス: 処理に必要な計算などの量を数える単位。上限があり、手数料にも関わる",
+   "verdict": "pass",
+   "evidence": "Limit: crates/transaction-pool/src/pool/txpool.rs L2006 gas_limit > block_gas_limit rejected; fee: crates/transaction-pool/src/pool/state.rs L23 feeCap * gasLimit + value. The metering itself is in revm, outside the pinned tree; the definition is consistent with these rows."
+  },
+  {
+   "id": "term:for-implementation",
+   "claim": "impl … for … は型が約束を実装する書き方。繰り返しではない",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L192 impl From<TxState> for SubPool; crates/transaction-pool/src/lib.rs L844 impl TransactionPoolExt for Pool."
+  },
+  {
+   "id": "term:option",
+   "claim": "Option・Some・None: 値がある・ない。ResultのErrという読取失敗とは別",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2132 ancestor: Option<TransactionId>; L1674 changed_accounts.get(..) → Option.",
+   "weakPoint": "\"ResultのErrという読取失敗\" narrows Err to read failures; here ensure_valid (L2121) returns Err for capacity, gas or type conflicts."
+  },
+  {
+   "id": "term:for-loop",
+   "claim": "for … in: 値を一つずつ取り出し繰り返す",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L2243 for (id, tx) in …; L336 for tx in removed; L724 for tx_hash in &mined_transactions."
+  },
+  {
+   "id": "term:while-let",
+   "claim": "while let Some(x) = …: 取り出せる間くり返し、None で終える",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1727; crates/transaction-pool/src/pool/pending.rs L233, L242.",
+   "weakPoint": "At crates/transaction-pool/src/pool/txpool.rs L1727 and crates/transaction-pool/src/pool/pending.rs L242 the pattern is on peek_mut()/peek(), which do not take the item (iter.next() does, L1773 / L247), and both loops also exit early (continue 'transactions, break 'this). \"取り出せる間\" is loose for these lines."
+  },
+  {
+   "id": "term:boolean",
+   "claim": "true・false",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/state.rs L58 is_pending -> bool."
+  },
+  {
+   "id": "term:ordering",
+   "claim": "cmp と Ordering（Greater/Equal/Less）と match",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/txpool.rs L1796–L1802; L327–L332."
+  },
+  {
+   "id": "term:block",
+   "claim": "ブロック: 要求とまとめる情報。順に並んだ取引と前のブロックを指す値",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L489 blocks.transaction_hashes_vec(); L492 first_block.parent_hash()."
+  },
+  {
+   "id": "term:state",
+   "claim": "状態: ある時点の残高やプログラムのデータなど",
+   "verdict": "pass",
+   "evidence": "crates/engine/tree/src/tree/mod.rs L2898 in-memory state; ChangedAccount nonce/balance from block state (crates/transaction-pool/src/maintain.rs L483)."
+  },
+  {
+   "id": "term:thread",
+   "claim": "スレッドと非同期タスクは別、一対一とは限らない",
+   "verdict": "pass",
+   "evidence": "crates/node/builder/src/components/pool.rs L281 spawn_critical_task → crates/tasks/src/runtime.rs L662–L667 runtime task (TaskKind::Default); OS-thread spawning is a separate API (crates/tasks/src/runtime.rs L684 spawn_critical_os_thread)."
+  },
+  {
+   "id": "term:trait",
+   "claim": "trait・Self",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/maintain.rs L138 P: TransactionPoolExt; crates/transaction-pool/src/lib.rs L844."
+  },
+  {
+   "id": "term:rwlock",
+   "claim": "RwLock・write(): 読むのは同時、書くのは一つずつ。空くまで待つ",
+   "verdict": "pass",
+   "evidence": "crates/transaction-pool/src/pool/mod.rs L95 parking_lot::RwLock; L151; L544 write()."
+  },
+  {
+   "id": "term:function",
+   "claim": "関数・呼び出し",
+   "verdict": "pass",
+   "evidence": "General; e.g. crates/transaction-pool/src/pool/txpool.rs L1795 fn update_tx_fees(…), called at L1714."
+  }
+ ]
+}

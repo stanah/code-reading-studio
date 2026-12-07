@@ -1,0 +1,82 @@
+{
+ "candidate": "240f318",
+ "lesson": "txpool（ホームの6番目）",
+ "conditions": "docs/redesign/txpool-lesson.md と、その補正（2026-12-06、第1回評価の後）。criteria.json v6",
+ "runtime": {
+  "commit": "240f318",
+  "dataSha256": "e1114ac220cf792103fe2cf333880701eef466730a5fa93b5c037bc6b357b6c2",
+  "reth": "3d592ece6de8c4559987416a544fc215fd6d6921",
+  "server": "local-app/server.mjs（コードを開く・Claude に聞くが有効）",
+  "node": "v22.23.5"
+ },
+ "sourceAlignment": {
+  "result": "fail",
+  "runs": {
+   "review-240f318-a": {
+    "reviewer": "独立AI（Opus）",
+    "claims": 226, "pass": 225, "needs-review": 0, "fail": 1,
+    "fails": ["txpool:set-block-info:intro「口座と取引は見ません。」。L404 の update_basefee が L335 と pending.rs L231–L235 で Pending の取引を調べて移す"]
+   },
+   "review-240f318-b": {
+    "reviewer": "独立AI（Fable）",
+    "claims": 215, "pass": 213, "needs-review": 1, "fail": 1,
+    "fails": ["txpool:set-block-info:intro（A と同じ）"],
+    "needsReview": ["txpool:canonical-fees:L745#2「2. ですべてを付け直した後なら、移る取引は残らないはず」。update_txs は nonce の抜けで送り主を飛ばす（L1705–L1708、L1736–L1740）ため、推論が成り立たない状態を否定できない"]
+   }
+  },
+  "note": "親セッションが固定した版の ui/path-contexts.json で intro の全文が「口座と取引は見ません。」であることを確かめた。両方に不合格があるため、この版は合格に数えない。"
+ },
+ "uiBehavior": {
+  "result": "pass (mechanical)",
+  "detail": "npm --prefix local-app test 51/51（修正担当が2回、親セッションが1回）。browser contrast は両方の模擬で測った場面すべて0件。"
+ },
+ "aiSimulated": {
+  "result": "pass (2 runs)",
+  "grader": "親セッション（候補を作った側）が txpool-lesson.md の根拠行（補正を含む）で採点",
+  "runs": {
+   "ai-240f318-a": {
+    "viewport": "1280x720（P4 を 1920×1080 で繰り返し、12操作）",
+    "P1": [2, "pass"],
+    "P2": [5, "pass（場面11の L1688 は到着時にコード欄の下端で半分切れ、スクロールで読んだ）"],
+    "P3": [6, "pass"],
+    "P4": [12, "pass"]
+   },
+   "ai-240f318-b": {
+    "viewport": "1920x1080（P4 を 1280×720 で繰り返し、12操作）",
+    "P1": [5, "pass（答えられたのは2操作目）"],
+    "P2": [7, "pass"],
+    "P3": [7, "pass（主な答えは5操作目）"],
+    "P4": [13, "pass（答えられたのは12操作目）"]
+   }
+  },
+  "note": "AIの模擬であり、人間の理解の証拠ではない。両方とも Claude に聞く回答なしで答えた。"
+ },
+ "human": {"result": "not-measured", "participants": 0},
+ "loop": {"consecutivePasses": 0, "verdict": "未完了。原文との整合が不合格のため、修正版で数え直す。"},
+ "carriedToNextVersion": [
+  "set-block-info の intro「口座と取引は見ません。」（受け取らないのは変わった口座とブロックに入った取引。手数料の上限で取引を移す）",
+  "canonical-fees L745 の推論「移る取引は残らないはず」は、update_txs が送り主を飛ばす場合（L1705–L1708、L1736–L1740）を否定できない。L733–L736 が述べる範囲に戻す",
+  "insert-loop L2268 と tx-fees L1801 の説明に「blob 取引でなければ」がない",
+  "txstate L27・L31 の旗の説明が変わらない決まりに読める（ガス上限が下がっても見直さない L1568、後ろの取引の旗は自分の上限と関係なく外れる）",
+  "図の2段目「変わった口座の取引」は、base fee が変わったときの全取引の付け直し（L1605–L1609）を示さない",
+  "役割の札：L446（呼び出しに結果）、L479 の continue（結果）、L737",
+  "update-basefee の intro の「2段目と違い」が流れ名も場面名もなく、リンクでない",
+  "抜粋が説明の根拠の行を切る（update-basefee の L322・L326–L327・L358–L378、tx-fees の L1805–L1812、insert-state の L2113）",
+  "ファイル名だけの参照（node.rs、txpool.rs、notifications.rs）がどのファイルか分からない",
+  "通知の受け取り側（maintain.rs L260、components/pool.rs L278）が抜粋にない",
+  "pending-basefee L242 の理由が帳簿の都合だけ（後ろの nonce は前より先に実行できない、が抜けている）",
+  "目標の「このレッスンが扱わないきっかけ」が全部の一覧に読める（Reorg、同じ nonce の置き換え、大きさの上限による追い出し、blob fee）",
+  "図の e-mined が Pending からだけ出る（L1209–L1214 はどの SubPool からも消す）",
+  "set-block-info L400 までの転送（lib.rs L856、pool/mod.rs L212）と canonical-prune L725 の一段下の参照",
+  "insert-loop の intro が、前からある低い nonce の取引も付け直されること（L839）を言わない",
+  "図の矢印「前の取引と外れた（手数料だけを見直す道）」が分かりにくく、後ろの取引だけが移るように読める",
+  "場面に着いたとき、コード欄の下端で切れる：場面11 L1688、場面16 の L341 の説明（1280×720）、場面25 の L745 の説明の最後の行（両サイズ）",
+  "行を選ぶと質問の行がコードの中に入り、下の行を押し出す",
+  "折り返しの印「↪」がすべてのコード行で読み上げられる（ARIA に12個ずつ）",
+  "印のない長い行が「…」で切れたまま（L1685、L2901）",
+  "場面5の図で別々のファイルがどちらも「mod.rs」",
+  "場面1の nonce・base fee、図の英語名（engine tree、txpool maintenance task）が説明より先",
+  "質問欄が場面の見出しと本文を隠す。送った質問が回答の横に出ない",
+  "場面11の本文が、まだ読んでいない流れ3（場面13）を先に参照する"
+ ]
+}

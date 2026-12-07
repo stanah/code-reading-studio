@@ -40,6 +40,7 @@ export function askPrompt({commit,path,start,end,lines,question,scene}){
   `質問：${question||'この部分は何をしていますか。Ethereum の仕組みのどこに当たりますか。'}`,
   '答え方：',
   '- 日本語で、画面共有で読める短さにする（目安 10 行以内）。',
+  '- 画面には文字のまま表示されるので、Markdown の記法（**、`、# など）を使わない。箇条は「・」で始める。',
   '- 主張ごとに根拠のファイルと行を「path L123」の形で示す。必要なら呼び出し先を読んでから答える。',
   '- 読んでいない行について述べるときは「推測」と書く。',
   '- その場で処理が進む呼び出しと、チャネルなどを通した依頼・返答（非同期）を区別する。',
@@ -80,8 +81,9 @@ export async function createServer({port=4317,host='127.0.0.1',repo=join(here,'.
   });
   child.stdin.end(prompt);
  });
- const readBody=req=>new Promise((ok,no)=>{let size=0,chunks=[];req.on('data',c=>{size+=c.length;if(size>MAX_BODY){no(Error('too large'));req.destroy();}else chunks.push(c);});req.on('end',()=>ok(Buffer.concat(chunks).toString('utf8')));req.on('error',no);});
- const sourceLines=async path=>{const buf=await git(repo,['show',`${commit}:${path}`]);if(buf.includes(0))throw Error('binary');return buf.toString('utf8').split('\n');};
+ // An oversized body is read to its end and dropped, so the page gets a 413 instead of a reset connection.
+ const readBody=req=>new Promise((ok,no)=>{let size=0,chunks=[];req.on('data',c=>{size+=c.length;if(size<=MAX_BODY)chunks.push(c);});req.on('end',()=>ok(size>MAX_BODY?null:Buffer.concat(chunks).toString('utf8')));req.on('error',no);});
+ const sourceLines=async path=>{const buf=await git(repo,['show',`${commit}:${path}`]);if(buf.includes(0))throw Error('binary');const lines=buf.toString('utf8').split('\n');if(lines.at(-1)==='')lines.pop();return lines;};
 
  const server=http.createServer(async(req,res)=>{
   const send=(status,body,type='text/plain; charset=utf-8')=>{if(res.headersSent)return;res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});res.end(body);};
@@ -96,7 +98,9 @@ export async function createServer({port=4317,host='127.0.0.1',repo=join(here,'.
     // sends a different Origin or needs a CORS preflight, which this server never grants.
     if(!origins.includes(req.headers.origin)||!/^application\/json\b/.test(req.headers['content-type']||''))return send(403,'Origin rejected');
     if(!caps.ask)return json(503,{error:caps.reason||'質問は使えません'});
-    let body;try{body=JSON.parse(await readBody(req));}catch{return json(400,{error:'要求を読めません'});}
+    let text;try{text=await readBody(req);}catch{return json(400,{error:'要求を読めません'});}
+    if(text===null)return json(413,{error:'要求が大きすぎます（16KB まで）'});
+    let body;try{body=JSON.parse(text);}catch{return json(400,{error:'要求を読めません'});}
     const {path,start,end}=body||{},question=typeof body?.question==='string'?body.question.trim():'',scene=typeof body?.scene==='string'?body.scene.trim():'';
     if(!tracked.has(path)||!Number.isInteger(start)||!Number.isInteger(end)||start<1||end<start||end-start>=MAX_LINES||question.length>MAX_QUESTION||scene.length>MAX_SCENE)return json(400,{error:'範囲または質問が正しくありません'});
     let all;try{all=await sourceLines(path);}catch{return json(400,{error:'このファイルは読めません'});}
